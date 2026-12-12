@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Склад 3D · 8.1</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Склад 3D · 8.2</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#182633;color:#f5f8fa;font:15px Arial,sans-serif;touch-action:none}
@@ -38,9 +38,19 @@ dialog::backdrop{background:#08192ca8}dialog p{line-height:1.5;color:#c5d8de}dia
 #ui.driving #job{width:min(290px,48vw)}
 @media(max-width:950px),(pointer:coarse){#ctrl button{padding:10px 7px;font-size:13px;min-width:36px}#ui.driving #where{bottom:117px;font-size:11px}#ui.driving #target{font-size:16px}}
 @media(max-width:510px){#ctrl{display:grid;grid-template-columns:repeat(3,auto)}#ui.driving #ride{bottom:142px}#ui.driving #where{bottom:202px}#ui.driving #pad{bottom:8px}}
+#scanner{width:min(500px,90vw);box-sizing:border-box}
+#scanner .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#scanner .choices button{margin:0;min-height:44px}
+#scanner .carton{color:#241508;background:#e6bc89;border:2px solid #ac7747}
+#scanner .carton small{display:block;color:#422c16;margin-top:5px}
+#scanner .carton::after{content:'';display:block;width:52px;height:12px;margin:6px auto 0;background:repeating-linear-gradient(90deg,#241508 0 2px,#fff2d6 2px 4px,#241508 4px 5px,#fff2d6 5px 8px)}
+#scanner .reader{position:relative;height:min(138px,28dvh);background:#091723;border-radius:8px;overflow:hidden}
+#scanner .barcode{position:absolute;inset:30% 14% 30%;display:flex;gap:2px;padding:4px;background:#fff}
+#scanner .laser{position:absolute;left:4%;right:4%;height:3px;background:#ff6551;animation:scan82 1.65s linear infinite alternate}
+@keyframes scan82{0%{top:5%;background:#ff6551}26%{background:#ff6551}27%,72%{background:#6bffb0}73%,100%{background:#ff6551}100%{top:95%}}
 </style>
 <div id="ui">
-<div class="hud" id="job"><small id="step">СКЛАД 3D / 8.1</small><b id="target"></b><span id="sku"></span></div>
+<div class="hud" id="job"><small id="step">СКЛАД 3D / 8.2</small><b id="target"></b><span id="sku"></span></div>
 <div id="rail"><button id="view">Камера</button><button id="full" aria-label="Полный экран">⛶</button><button id="menu" aria-label="Настройки">☰</button></div>
 <div id="aim"></div><div id="marker"></div><div class="hud" id="where"></div>
 <div id="tip">WASD · ходьба　 Shift · бег　 C · камера</div><div id="pad"><div id="nub"></div></div>
@@ -48,9 +58,9 @@ dialog::backdrop{background:#08192ca8}dialog p{line-height:1.5;color:#c5d8de}dia
 <div id="ctrl" hidden><button id="left">← Q</button><button id="right">R →</button><button id="out">Вылет Y</button><button id="in">Назад H</button><button id="up">↑ T</button><button id="down">↓ G</button><button id="brake">Стоп</button></div>
 <button id="act">Проверить</button>
 </div>
-<dialog id="opts"><small>СКЛАД 3D　/　8.1</small><h2>Склад и техника</h2>
+<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><button id="order">ТСД · Начать отбор</button><p>Возьмите первую рохлю с пустым поддоном. У нужной ячейки оставьте рохлю клавишей F. ТСД откроется при подходе к адресу, а укладка — у поддона.</p>
 <p>Пройдите пять контрольных точек или исследуйте склад. К ячейке подойдите со стороны прохода и нажмите «Проверить» или E.</p>
-<p>Двигайтесь джойстиком или стрелками. Обзор — мышью без нажатия или пальцем. Щелчок по складу захватывает мышь, Esc освобождает. Смена камеры — C.</p>
+<p>Двигайтесь джойстиком или стрелками. На телефоне вращайте камеру пальцем. Мышь вращает камеру без нажатия. L захватывает курсор, Esc освобождает. Смена камеры — C.</p>
 <p>F — найти, взять или оставить технику. W/S — ход, A/D — руль, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды зажмите и отпустите T. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
 <div id="fail">Загрузка склада…</div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -196,6 +206,10 @@ for(let s of [-1,1]){
  label(s<0?623:624,s*10,3.3,6.2,7,1.25,Math.PI)
  label(626,s*4.6,3.2,5.8,3.4,1)
 }
+// Маршрут идёт по VH от ворот и по VI обратно.
+const order82=[284,297,315,356,338,323]
+const bins82=stock.map(()=>[])
+
 const wood=[0xc49160,0xe4b575,0xc99462,0xc19872,0xdca466,0xf2cca0]
 for(let i=0;i<15;i++){
  const x=X(i)
@@ -218,12 +232,15 @@ for(let i=0;i<15;i++){
  if(!k)label(n,a-side*.642,1.65,z,.83,.249,-side*Math.PI/2)
  if(k&&random()<.13)continue
  box(a,y+.14,z,1.05,.105,1.67,0x94643f)
- const layers=1+Math.floor(random()*3),h=(.68+random()*.4)/layers
+ const naturalLayers=1+Math.floor(random()*3)
+ const layers=!k&&order82.includes(n)?Math.max(2,naturalLayers):naturalLayers,h=(.68+random()*.4)/layers
  for(let l=0;l<layers;l++)for(let t of [-1,1]){
+ const first82=batch.length
  const b=y+.2+(l+.5)*h,c=z+t*.403
  box(a,b,c,1.02,h-.014,.79,wood[(n+k)%6])
  box(a-side*.516,b,c,.016,h-.01,.085,0xffda94)
  if(l===0){box(a-side*.525,b,c+.18,.02,.154,.224,0xfaf6da);box(a-side*.54,b,c+.18,.012,.043,.15,navy)}
+ if(!k)bins82[n].push([first82,batch.length])
  }
  }
  }
@@ -463,6 +480,7 @@ function mount81(){
  save();dirty81=true
 }
 function handle81(){
+ if(pick.carry)return notify81("Сначала уложите коробку")
  if(unit())park81()
  else if(nearest81()>=0)mount81()
  else {fleet.route=(fleet.route+1)%3;dirty81=true}
@@ -575,7 +593,7 @@ for(const b of el('ctrl').querySelectorAll('button')){
 }
 el('ride').onclick=handle81
 el('fleet').onclick=()=>{
- clear();fleet.driver=-1;Object.assign(fleet,depot());Object.assign(player,{x:-3,z:5.32,yaw:0,pitch:-.32});dirty81=true;job();save();dialog.close()
+ clear();fleet.driver=-1;Object.assign(fleet,depot());weigh82();Object.assign(player,{x:-3,z:5.32,yaw:0,pitch:-.32});dirty81=true;job();save();dialog.close()
 }
 
 function clear(){keys.clear();held81.clear();velocity=0;stroke81=lever=0;dirty81=true;sx=sz=vx=vz=0;look=touch=null;el('nub').style.transform=''}
@@ -594,20 +612,198 @@ function mode(){
 function blocked(x,z,r=.34){
  return walls.some(([l,h,a,b])=>x>l-r&&x<h+r&&z>a-r&&z<b+r)
 }
+const pick=player.pick82??={active:false,stack:[],carry:null,removed:{},rejects:0}
+// Пересорт назначается один раз и переживает перезагрузку. Для второй
+// ячейки оставляем место и для бракованной, и для годной коробки.
+const mispickChance82=.22
+pick.foreign??=Object.fromEntries(order82.map(n=>{
+ const count=Math.random()<mispickChance82?1+Math.floor(Math.random()*2):0
+ return [n,count]
+}))
+const scanner82=el('scanner')
+const picking=()=>pick.active&&pick.stack.length<order82.length
+const left82=n=>bins82[n].length-(pick.removed[n]||0)
+// Чужие коробки занимают первые места. Годные уходят с конца массива.
+for(const n of order82){
+ const mesh=racks[stock[n].r]
+ for(const [from] of bins82[n].slice(0,pick.foreign[n])){
+  mesh.setColorAt(from,new T.Color(0xb19369))
+  mesh.instanceColor.needsUpdate=true
+ }
+}
+function hide82(n,index){
+ const [from,to]=bins82[n][index],mesh=racks[stock[n].r]
+ for(let i=from;i<to;i++)mesh.setMatrixAt(i,new T.Matrix4().makeScale(0,0,0))
+ mesh.instanceMatrix.needsUpdate=true
+}
+function take82(n){
+ if(left82(n)<=pick.foreign[n])throw Error('Пустая ячейка')
+ hide82(n,left82(n)-1)
+ pick.removed[n]=(pick.removed[n]||0)+1
+}
+function weigh82(){
+ fleet.pallets[0].kg=20+pick.stack.reduce((sum,b)=>sum+stock[b.n].grams,0)/1000
+}
+function draw82({n,slot,y,h}){
+ const x=slot%2?.29:-.29,z=slot<2?-.265:.265
+ part(decks[0],x,y+h/2,z,.56,h,.51,wood[n%6])
+ part(decks[0],x,y+h/2,z,.065,h+.002,.512,0xffdb98)
+}
+for(const id of Object.keys(pick.removed)){
+ for(let i=left82(id);i<bins82[id].length;i++)hide82(id,i)
+}
+pick.stack.forEach(draw82)
+weigh82()
+function menu82(title,info,actions,grid=false){
+ scanner82.replaceChildren()
+ const heading=document.createElement('h2'),note=document.createElement('p')
+ heading.textContent=title;note.textContent=info
+ scanner82.append(heading,note)
+ const choices=document.createElement('div')
+ if(grid)choices.className='choices'
+ for(const [label,action,options={}] of actions){
+  const button=document.createElement('button')
+  button.textContent=label;button.onclick=action;button.disabled=!!options.disabled
+  if(options.carton){
+   button.className='carton'
+   const detail=document.createElement('small')
+   detail.textContent=options.carton
+   button.append(detail)
+  }
+  choices.append(button)
+ }
+ scanner82.append(choices)
+ const close=document.createElement('button')
+ close.textContent='Закрыть';close.onclick=()=>scanner82.close()
+ scanner82.append(close)
+ if(!scanner82.open)scanner82.showModal()
+ scanner82.scrollTop=0
+}
+function finish82(){
+ menu82('Заказ собран',pick.stack.length+' коробок · брак '+pick.rejects+' · с поддоном '+fleet.pallets[0].kg.toFixed(2)+' кг. Груз можно перевозить.',[])
+}
+el('order').onclick=()=>{
+ dialog.close()
+ if(pick.stack.length===order82.length)return finish82()
+ pick.active=true;fleet.route=-1
+ el('order').textContent='ТСД · Продолжить отбор'
+ job();save();dirty81=true
+}
+if(pick.active)el('order').textContent=picking()?'ТСД · Продолжить отбор':'ТСД · Итоги'
+function update82(){
+ fleet.route=-1;job();save();dirty81=true;if(scanner82.open)scanner82.close()
+}
+let lastAutoTarget82=''
+function autoPick82(){
+ if(!picking())return
+ const target=goal()
+ if(dist81(player,target)>1.65){lastAutoTarget82='';return}
+ const key=pick.stack.length+':'+(pick.carry===null?'bin':'deck')
+ if(lastAutoTarget82===key)return
+ lastAutoTarget82=key
+ scan82()
+}
+function scan82(warning=''){
+ if(unit()||dist81(player,goal())>1.65)return
+ document.exitPointerLock?.();clear()
+ if(pick.carry!==null)return layout82()
+ const n=order82[pick.stack.length],t=stock[n]
+ const count=pick.foreign[n]
+ const damaged=n===297&&!pick.removed[n]
+ const items=Array.from({length:left82(n)},(_,i)=>({
+  id:i<count?n+2:n,damaged:damaged&&i===left82(n)-1
+ }))
+ // Arrange the shelf by columns so foreign cartons are not always first.
+ items.push(...items.splice(0,n%items.length))
+ const actions=items.map((item,i)=>[
+  stock[item.id].product,()=>reader82(n,item),
+  {carton:'Коробка '+(i+1)+(item.damaged?' · надрыв упаковки':'')}
+ ])
+ menu82('ТСД · '+t.address+'-01',warning+'Задание · '+t.product+' · выберите коробку.',actions,true)
+}
+function reader82(n,item){
+ function read(){
+  const band=barcode.getBoundingClientRect(),line=laser.getBoundingClientRect()
+  if(line.top<band.top||line.bottom>band.bottom){
+   scanner82.querySelector('p').textContent='Луч прошёл мимо. Повторите, когда луч на штрихкоде.'
+   return
+  }
+  if(item.id!==n)return scan82('Пересорт · товар не принят. ')
+  if(item.damaged){
+   return menu82('Брак · '+stock[n].address,'Упаковка повреждена. Отложите коробку и отсканируйте следующую.',[
+    ['Отложить в брак',()=>{take82(n);pick.rejects++;save();scan82()}],
+    ['К ячейке',()=>scan82()]
+   ])
+  }
+  take82(n);pick.carry=n;update82()
+ }
+ menu82('Сканирование', 'Нажмите «Сканировать», когда луч проходит по штрихкоду.',[
+  ['Сканировать',read],['К ячейке',()=>scan82()]
+ ])
+ const reader=document.createElement('div')
+ reader.className='reader';reader.setAttribute('aria-hidden','true')
+ const barcode=document.createElement('div'),laser=document.createElement('div')
+ barcode.className='barcode';laser.className='laser'
+ for(const bit of (4608193000+item.id).toString(2)){
+  const bar=document.createElement('span')
+  bar.style.cssText='background:#101722;flex:'+(bit==='1'?3:1)
+  barcode.append(bar)
+ }
+ reader.append(barcode,laser)
+ scanner82.querySelector('p').after(reader)
+ scanner82.querySelector('button').focus()
+}
+function layout82(){
+ const n=pick.carry,t=stock[n]
+ const slots=['Слева вдали','Справа вдали','Слева вблизи','Справа вблизи']
+ const actions=slots.map((label,slot)=>{
+  const pile=pick.stack.filter(b=>b.slot===slot)
+  const y=pile.reduce((a,b)=>a+b.h,.167),h=t.half?.18:.30
+  // Одинаковое основание обеспечивает полную опору внутри секции.
+  let load=t.grams,error=''
+  for(const b of pile.slice().reverse()){
+   const base=stock[b.n]
+   if(load>Math.max(5000,base.grams*(base.r>=8?3:5)))error='Смятие'
+   load+=base.grams
+  }
+  if(y+h>1.45)error='Высоко'
+  return [label+' · '+(error||pile.length+' шт.'),()=>{
+   if(error)return
+   const box={n,slot,y,h}
+   pick.stack.push(box);pick.carry=null;draw82(box);weigh82()
+   if(!picking()){pick.active=false;el('order').textContent='ТСД · Итоги'}
+   update82()
+   if(!pick.active)finish82()
+  },{disabled:!!error}]
+ })
+ menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)
+}
+
 function goal(){
- const t=tour[player.step]
+ if(picking() && pick.carry){
+ const b=fleet.pallets[0]
+ return {x:b.x,z:b.z,y:.75,t:{address:'Поддон 1',product:stock[pick.carry].product}}
+}
+const t=picking()?stock[order82[pick.stack.length]]:tour[player.step]
  if(!t)return null
  return t.door?{x:2.5,z:13.45,y:2.4,t}:{x:X(t.r)+(t.n%2?-1:1)*1.86,z:-2*Math.floor((t.n-1)/2)-1,y:1.58,t}
 }
 function job(){
  const g=goal()
- el('step').textContent='ОБХОД  /  '+player.step+' ИЗ 5'
+ if(picking()){
+ el('step').textContent='ТСД · '+pick.stack.length+' / '+order82.length
+ el('target').textContent=g.t.address
+ el('sku').textContent=g.t.product
+ return
+}
+el('step').textContent='ОБХОД  /  '+player.step+' ИЗ 5'
  el('target').textContent=g?g.t.address:'Обход завершён'
  el('sku').textContent=g?g.t.product:'Можно продолжить прогулку'
 }
 function check(){
  if(unit())return
  if(el('act').disabled)return
+ if(picking())return scan82()
  player.step=(player.step+1)%6;job();save()
 }
 const dialog=el('opts')
@@ -627,7 +823,7 @@ el('full').onclick=async()=>{
 }
 addEventListener('resize',size)
 addEventListener('keydown',e=>{
- if(dialog.open)return
+ if(dialog.open||scanner82.open)return
  dirty81=true
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()
  if(e.repeat)return
@@ -638,6 +834,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyC')el('view').click()
  if(['KeyE','Space'].includes(e.code))check()
  if(e.code==='KeyM')settings()
+ if(e.code==='KeyL')lockLook82()
 })
 addEventListener('keyup',e=>keys.delete(e.code))
 addEventListener('blur',()=>{clear();save()})
@@ -652,16 +849,18 @@ function steer(e){
 stick.onpointerdown=e=>{touch=e.pointerId;stick.setPointerCapture(touch);steer(e)}
 stick.onpointermove=steer
 stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=e=>{if(touch===e.pointerId){touch=null;sx=sz=0;el('nub').style.transform=''}}
-screen3.onclick=async e=>{if(e.pointerType==='mouse'&&!document.pointerLockElement)try{await screen3.requestPointerLock()}catch{}}
+async function lockLook82(){
+ if(!document.pointerLockElement)try{await screen3.requestPointerLock()}catch{}
+}
 function mouseLook(dx,dy){
- if(dialog.open)return
+ if(dialog.open||scanner82.open)return
  player.yaw-=dx*.0034
  player.pitch=clamp(player.pitch-dy*.003,-1.15,.86)
 }
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===screen3)mouseLook(e.movementX,e.movementY)})
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===screen3||e.target===screen3)mouseLook(e.movementX,e.movementY)})
 screen3.onpointerdown=e=>{if(e.pointerType==='mouse')return;look=[e.pointerId,e.clientX,e.clientY];screen3.setPointerCapture(e.pointerId)}
 screen3.onpointermove=e=>{
- if(e.pointerType==='mouse'){if(!document.pointerLockElement)mouseLook(e.movementX,e.movementY);return}
+ if(e.pointerType==='mouse')return
  if(!look||look[0]!==e.pointerId)return
  player.yaw-=(e.clientX-look[1])*.006
  player.pitch=clamp(player.pitch-(e.clientY-look[2])*.005,-.85,.83)
@@ -713,7 +912,15 @@ function walk(dt){
  cam.updateMatrixWorld()
  el('ui').classList.toggle('driving',!!unit())
  ui81()
- if(unit())return
+ if(unit()){
+  if(picking()){
+   const g=goal(),d=dist81(p,g)
+   const angle=Math.atan2(g.x-p.x,-(g.z-p.z))+p.yaw
+   const arrow='↑↗→↘↓↙←↖'[(Math.round(angle*4/Math.PI)%8+8)%8]
+   el('where').textContent=g.t.address+' · '+(d<3?'Остановитесь и оставьте рохлю · F':arrow+' '+Math.ceil(d)+' м')
+  }
+  return
+ }
  const g=goal(),pin=el('marker'),btn=el('act')
  let place=p.z>6?'Экспедиция':p.z<=0&&p.z>=-40?'Ряд '+row(clamp(Math.round(p.x/pitch)+7,0,14)):'Поперечный проход'
  if(g){
@@ -737,7 +944,7 @@ function walk(dt){
  pin.hidden=!inside;pin.style.left=(proj.x+1)*50+'%';pin.style.top=(1-proj.y)*50+'%'
  pin.textContent=via||g.t.address
  place+='  ·  '+arrow+' '+(via||Math.ceil(distance)+' м')
- btn.disabled=distance>1.65;btn.textContent=btn.disabled?'К цели '+arrow:'Проверить · E'
+ btn.disabled=distance>1.65;btn.textContent=btn.disabled?'К цели '+arrow:picking()?(pick.carry?'Уложить · E':'ТСД · E'):'Проверить · E'
  }else{pin.hidden=true;btn.disabled=false;btn.textContent='Новый обход'}
 if(fleet.route>=0){
  const u=fleet.units[fleet.route],a=u.x-p.x,b=u.z-p.z
@@ -748,11 +955,12 @@ if(fleet.route>=0){
  pin.style.left=(point.x+1)*50+'%';pin.style.top=(1-point.y)*50+'%';pin.textContent=types[fleet.route]
  }
  el('where').textContent=place
+ autoPick82()
 }
 let prevFrame=""
 function frame(now){
  const dt=clamp((now-last)/1000,0,.09);last=now
- if(!dialog.open&&!document.hidden){
+ if(!dialog.open&&!scanner82.open&&!document.hidden){
  const p=player
  const stamp=[p.x,p.z,p.yaw,p.pitch,p.level,p.mode,p.step,innerWidth,innerHeight].join()
  if(dirty81||held81.size||Math.abs(velocity)>.0001||Math.abs(wheelAngle)>.002&&unit()||stroke81>0||stamp!==prevFrame||sx||sz||keys.size||Math.hypot(vx,vz)>.002||Math.abs(Math.sin((p.yaw-actor.rotation.y)/2))>.002){

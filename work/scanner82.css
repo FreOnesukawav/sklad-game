@@ -1,0 +1,10 @@
+#scanner{width:min(500px,90vw);box-sizing:border-box}
+#scanner .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#scanner .choices button{margin:0;min-height:44px}
+#scanner .carton{color:#241508;background:#e6bc89;border:2px solid #ac7747}
+#scanner .carton small{display:block;color:#422c16;margin-top:5px}
+#scanner .carton::after{content:'';display:block;width:52px;height:12px;margin:6px auto 0;background:repeating-linear-gradient(90deg,#241508 0 2px,#fff2d6 2px 4px,#241508 4px 5px,#fff2d6 5px 8px)}
+#scanner .reader{position:relative;height:min(138px,28dvh);background:#091723;border-radius:8px;overflow:hidden}
+#scanner .barcode{position:absolute;inset:30% 14% 30%;display:flex;gap:2px;padding:4px;background:#fff}
+#scanner .laser{position:absolute;left:4%;right:4%;height:3px;background:#ff6551;animation:scan82 1.65s linear infinite alternate}
+@keyframes scan82{0%{top:5%;background:#ff6551}26%{background:#ff6551}27%,72%{background:#6bffb0}73%,100%{background:#ff6551}100%{top:95%}}
