@@ -1,3 +1,4 @@
+import json
 from playwright.sync_api import sync_playwright
 pw=sync_playwright().start()
 b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
@@ -6,8 +7,24 @@ errors=[]
 p.on('pageerror',lambda e:errors.append(str(e)))
 p.route('http://localhost:3000/**',lambda r:r.fulfill(path='82solo.html',content_type='text/html'))
 p.goto('http://localhost:3000/')
-p.set_default_timeout(5000)
+p.set_default_timeout(12000)
 ev=p.evaluate
+assert ev("Math.abs(aisleHalf82/oldHalfAisle82-4/3)<1e-10")
+assert ev("""()=>{
+ const initial={...player}
+ const snapshot=structuredClone(fleet)
+ const allParked=fleet.units.every((u,i)=>u.x===parking82[i].x&&u.z>10&&fits81(u,i))
+ const axle={x:X(7),z:-12,yaw:.22,load:2,h:.15,reach:0}
+ const everyAisle=Array.from({length:15},(_,i)=>X(i)).every(x=>fits81({...axle,x},2))
+ const stacker=fleet.units[2]
+ Object.assign(stacker,{...axle,z:3,yaw:0})
+ const center=stacker.x
+ fleet.driver=2
+ for(let i=0;i<510;i++)drive81(.02,0,-1)
+ const travelled=stacker.z<-11&&stacker.x===center&&stacker.load===2
+ Object.assign(fleet,snapshot);Object.assign(player,initial);clear();walk(0)
+ return allParked&&everyAisle&&travelled
+}""")
 assert ev("picking() && !palletClaimed82() && !decks[0].visible")
 assert ev("stackModels82.map(stack=>stack.count/boards82.length)")==[5,7,10]
 assert ev("printers82.map(printer=>printer.name)")==['Принтер · начало ВБ','Принтер · начало ВК','Принтер · конец ВМ']
@@ -15,7 +32,7 @@ assert ev("palletStations82.every(station=>!blocked(station.spawnX,station.spawn
 assert ev("printers82.every(p=>!walkBlock(p.x,p.z+Math.cos(p.yaw)))")
 assert ev("""()=>{
  const cell=stock[order82[0]]
- Object.assign(player,{x:X(cell.r)+1.86,z:-2*Math.floor((cell.n-1)/2)-1})
+ Object.assign(player,{x:X(cell.r)+aisleHalf82,z:-2*Math.floor((cell.n-1)/2)-1})
  scan82()
  return !scanner82.open && !palletClaimed82()
 }""")
@@ -39,7 +56,7 @@ assert ev("""()=>{
  const followsOrder=el('target').textContent===address&&
   el('where').textContent.includes(address)&&!el('sku').textContent.includes('G')
  const {x,z}=goal()
- Object.assign(truck,{x,z:z-.60})
+ Object.assign(truck,offset81({x,z,yaw:truck.yaw},.60))
  walk(0)
  const canPark=el('where').textContent.includes('F')
  handle81()
@@ -129,6 +146,8 @@ assert ev("pick.finish==='done' && !scanner82.open")
 ev("""()=>{
  Object.assign(fleet,depot())
  pick.finish='assemble'
+ Object.assign(fleet.units[0],{x:0,z:4.82,yaw:0})
+ Object.assign(orderPallet82(),{x:.19,z:1.43,yaw:0})
  weigh82()
  Object.assign(player,fleet.units[0])
  mount81()
@@ -165,7 +184,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8207')
+desktop.goto('http://localhost:3000/?3d&v=8208')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
@@ -206,6 +225,24 @@ assert scene.evaluate('lockedLook82()')
 desktop.keyboard.press('Escape')
 scene.wait_for_function('!lockedLook82()')
 assert scene.locator('#scanner').evaluate('dialog=>dialog.open')
-print('OK: order, wall stations, arm pose, wall camera and modal pointer lock')
+desktop.close()
+legacy=ev("""()=>{
+ const state=structuredClone(player)
+ delete state.layout82
+ Object.assign(state,{x:6.4+1.86,z:-15})
+ Object.assign(state.fleet.pallets[0],{x:6.4+1.86,z:-13,yaw:.7})
+ state.fleet.driver=0
+ state.fleet.units[0].load=0
+ Object.assign(state.pick82,{station:0,finish:'assemble',carry:284})
+ return state
+}""")
+legacy_json=json.dumps(legacy)
+p.add_init_script("localStorage.setItem('sklad.8.walk.1', JSON.stringify("+legacy_json+"))")
+p.reload()
+assert ev("""()=>player.layout82===2 && fleet.driver===-1 && pick.carry===284 &&
+ fleet.units.every((u,i)=>u.x===parking82[i].x&&u.z===parking82[i].z) &&
+ Math.abs(orderPallet82().x-(X(8)+aisleHalf82))<1e-8 &&
+ orderPallet82().z===-13 && orderPallet82().yaw===.7""")
+print('OK: widened aisles, loaded stacker, corner parking, legacy saves and order workflow')
 b.close()
 pw.stop()

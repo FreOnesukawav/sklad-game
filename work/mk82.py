@@ -146,5 +146,52 @@ s=s[:start]+""" const eye=1.63+(p.mode===0?.022*s*Math.sin(stride*2):0)
  cam.rotation.set(clamp(p.pitch-(p.mode===1?.20:0),-1.47,.85),p.yaw,0,'YXZ')"""+s[end:]
 patch("\n ui81()\n", "\n if(completeDelivery82())return\n ui81()\n")
 patch('(id===0&&!palletClaimed82())', "(id===0&&(!palletClaimed82()||pick.finish==='done'))")
+patch('floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(20,12)',Path('layout82').read_text()+'\nfloor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(hallWidth82/5,12)')
+patch('plane(100,60,floor','plane(hallWidth82,60,floor')
+patch('const pitch=6.4,X=i=>(i-7)*pitch,navy=', 'const navy=')
+patch('wall(0,-44.8,100,.3);wall(0,14.8,100,.3)', 'wall(0,-44.8,hallWidth82,.3);wall(0,14.8,hallWidth82,.3)')
+patch('wall(s*49.7,-15,.35,60);wall(s*26,6,47,.26)','wall(s*(hallWidth82/2-.3),-15,.35,60);wall(s*(hallWidth82/4+1.25),6,hallWidth82/2-2.5,.26)')
+patch('for(let x=-48;x<50;x+=4)', 'for(let x=-hallWidth82/2+2;x<hallWidth82/2;x+=4)')
+patch('for(let x=-48;x<49;x+=4)', 'for(let x=-hallWidth82/2+2;x<hallWidth82/2;x+=4)')
+patch('box(0,7.64,z,99,','box(0,7.64,z,hallWidth82-1,')
+patch('box(0,.01,z,97,','box(0,.01,z,hallWidth82-3,')
+patch('roof.scale.set(100,','roof.scale.set(hallWidth82,')
+patch('x+side*2.56', 'x+side*rackOffset82')
+patch('a-.7,a+.7', 'a-rackHalfDepth82,a+rackHalfDepth82')
+patch('x-2.54,2.36', 'x-rackOffset82,2.36')
+patch('x+s*1.59', 'x+s*(aisleHalf82-.27)')
+patch('x+s*1.5,.012','x+s*(aisleHalf82-.36),.012')
+patch('plane(6.4,40,shade,X(i)-3.2', 'plane(pitch,40,shade,X(i)-pitch/2')
+patch('(t.n%2?-1:1)*1.86','(t.n%2?-1:1)*aisleHalf82')
+patch("return {driver:-1,route:-1,units:types.map((_,i)=>({x:-3-2.25*i,z:4.82,yaw:0,h:0,reach:0,load:-1})),pallets:[0,1,2,3].map(i=>({x:-3-2.25*i+(i===0?.19:0),z:1.43,yaw:0,kg:[20,220,420,20][i]}))}", """return {
+  driver:-1,route:-1,
+  units:parking82.map(slot=>({...slot,h:0,reach:0,load:-1})),
+  pallets:trainingDecks82.map((slot,i)=>({...slot,yaw:0,kg:[20,220,420,20][i]}))
+ }""")
+patch('const fleet=player.fleet??=depot()', 'migrateLayout82()\nconst fleet=player.fleet??=depot()')
+start=s.index('for(let j=0;j<4;j++){\n const a=-3-2.25*j')
+end=s.index('flush()',start)
+s=s[:start]+"""parking82.forEach((slot,i)=>{
+ const {x,z}=slot
+ for(const side of [-1,1])box(x+side*1.04,.023,11.4,.045,.008,5.7,0xffc354)
+ box(x,.024,14.24,2.08,.01,.05,0x37e6c3)
+ const map=texture(512,104,g=>{
+  g.fillStyle='#13283d';g.fillRect(0,0,512,104)
+  g.fillStyle='#ffc051';g.font='bold 44px Arial';g.textAlign='center'
+  g.fillText(types[i],256,66,490)
+ })
+ plane(1.93,.4,map,x,.034,z-2.45,0,-Math.PI/2)
+})
+"""+s[end:]
+patch('Object.assign(player,{x:-3,z:5.32,yaw:0,pitch:-.32})', 'Object.assign(player,{x:parking82[0].x,z:8.25,yaw:Math.PI,pitch:-.32})')
+patch("""if(p.z<0){tx=aisle*pitch;tz=1.7;via='Выход'}
+ else if(p.z<6.6){tx=0;tz=p.z<4.8?5:7.6;via='К воротам'}""", """const exit=warehouseExit82(p)
+ if(exit){tx=exit.x;tz=exit.z;via=exit.name}""")
+patch('const u=fleet.units[fleet.route],a=u.x-p.x,b=u.z-p.z', '''const u=fleet.units[fleet.route]
+ const exit=u.z>=6.6?warehouseExit82(p):null
+ const target=exit||u,a=target.x-p.x,b=target.z-p.z''')
+patch("place=types[fleet.route]+' · '", "place=(exit?.name||types[fleet.route])+' · '")
+patch('new T.Vector3(u.x,1.53,u.z).project(cam)', 'new T.Vector3(target.x,1.53,target.z).project(cam)')
+patch('pin.textContent=types[fleet.route]', 'pin.textContent=exit?.name||types[fleet.route]')
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8207'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8208'"))

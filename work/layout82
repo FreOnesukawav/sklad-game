@@ -1,0 +1,42 @@
+const oldPitch82=6.4
+const oldHalfAisle82=1.86
+const rackHalfDepth82=.70
+const aisleHalf82=oldHalfAisle82*4/3
+const rackOffset82=aisleHalf82+rackHalfDepth82
+const pitch=oldPitch82+2*(aisleHalf82-oldHalfAisle82)
+const X=i=>(i-7)*pitch
+const hallWidth82=120
+const parking82=[
+ {x:-52.5,z:11.5,yaw:Math.PI},
+ {x:-55,z:12.25,yaw:0},
+ {x:-57.5,z:12.25,yaw:0}
+]
+const trainingDecks82=[
+ {x:-47,z:12.8},{x:-44.9,z:12.8},{x:-42.8,z:12.8},{x:-40.7,z:12.8}
+]
+
+function remapPosition82(position){
+ // The shipping hall and its numbered gates keep their original coordinates.
+ if(position.z>=6)return
+ const row=Math.max(-7,Math.min(7,Math.round(position.x/oldPitch82)))
+ const offset=position.x-row*oldPitch82
+ const growth=aisleHalf82-oldHalfAisle82
+ position.x=row*pitch+offset+Math.sign(offset)*growth*Math.min(1,Math.abs(offset)/oldHalfAisle82)
+}
+function migrateLayout82(){
+ if(player.layout82===2)return
+ if(player.fleet){
+  remapPosition82(player)
+  const orderDeck=player.fleet.pallets[0]
+  remapPosition82(orderDeck)
+  const parked=depot()
+  parked.pallets[0]=orderDeck
+  player.fleet=parked
+ }
+ player.layout82=2
+}
+function warehouseExit82(position){
+ if(position.z<0)return {x:X(clamp(Math.round(position.x/pitch)+7,0,14)),z:1.7,name:'Выход из ряда'}
+ if(position.z<6.6)return {x:0,z:position.z<4.8?5:7.6,name:'Проезд в экспедицию'}
+ return null
+}
