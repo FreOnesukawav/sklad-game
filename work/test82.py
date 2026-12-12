@@ -7,9 +7,31 @@ p.on('pageerror',lambda e:errors.append(str(e)))
 p.route('http://localhost:3000/**',lambda r:r.fulfill(path='82solo.html',content_type='text/html'))
 p.goto('http://localhost:3000/')
 p.set_default_timeout(5000)
-p.locator('#menu').tap()
-p.locator('#order').tap()
 ev=p.evaluate
+assert ev("picking() && el('target').textContent===stock[order82[0]].address")
+assert ev("""()=>{
+ const start={x:player.x,z:player.z,yaw:player.yaw,pitch:player.pitch}
+ Object.assign(player,fleet.units[0])
+ mount81()
+ const truck=unit()
+ Object.assign(truck,{load:0,h:.15})
+ walk(0)
+ const address=stock[order82[0]].address
+ const followsOrder=el('target').textContent===address&&
+  el('where').textContent.includes(address)&&!el('sku').textContent.includes('G')
+ const {x,z}=goal()
+ Object.assign(truck,{x,z})
+ walk(0)
+ const canPark=el('where').textContent.includes('F')
+ handle81()
+ walk(0)
+ const opened=scanner82.open&&fleet.pallets[0]&&truck.load===0
+ scanner82.close()
+ Object.assign(fleet,depot())
+ Object.assign(player,start)
+ walk(0)
+ return followsOrder&&canPark&&opened
+}""")
 ev("""()=>{
  const click=i=>scanner82.querySelectorAll('button')[i].click()
  const assert=ok=>{if(!ok)throw Error(scanner82.textContent)}
@@ -44,6 +66,7 @@ ev("""()=>{
   assert(pick.carry===n&&left82(n)===before-1-(i===1?1:0))
   reach();click(i%4)
   assert(pick.stack.length===i+1)
+  if(i+1<order82.length)assert(el('target').textContent===stock[order82[i+1]].address)
  }
  assert(scanner82.textContent.includes('Заказ собран'))
 }""")
@@ -83,7 +106,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8203')
+desktop.goto('http://localhost:3000/?3d&v=8204')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)

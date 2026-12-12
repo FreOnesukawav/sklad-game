@@ -1,4 +1,4 @@
-const pick=player.pick82??={active:false,stack:[],carry:null,removed:{},rejects:0}
+const pick=player.pick82??={stack:[],carry:null,removed:{},rejects:0}
 // Пересорт назначается один раз и переживает перезагрузку. Для второй
 // ячейки оставляем место и для бракованной, и для годной коробки.
 const mispickChance82=.22
@@ -7,7 +7,7 @@ pick.foreign??=Object.fromEntries(order82.map(n=>{
  return [n,count]
 }))
 const scanner82=el('scanner')
-const picking=()=>pick.active&&pick.stack.length<order82.length
+const picking=()=>pick.stack.length<order82.length
 const left82=n=>bins82[n].length-(pick.removed[n]||0)
 // Чужие коробки занимают первые места. Годные уходят с конца массива.
 for(const n of order82){
@@ -71,11 +71,10 @@ function finish82(){
 el('order').onclick=()=>{
  dialog.close()
  if(pick.stack.length===order82.length)return finish82()
- pick.active=true;fleet.route=-1
- el('order').textContent='ТСД · Продолжить отбор'
+ fleet.route=-1
  job();save();dirty81=true
 }
-if(pick.active)el('order').textContent=picking()?'ТСД · Продолжить отбор':'ТСД · Итоги'
+if(!picking())el('order').textContent='ТСД · Итоги'
 function update82(){
  fleet.route=-1;job();save();dirty81=true;if(scanner82.open)scanner82.close()
 }
@@ -157,9 +156,9 @@ function layout82(){
    if(error)return
    const box={n,slot,y,h}
    pick.stack.push(box);pick.carry=null;draw82(box);weigh82()
-   if(!picking()){pick.active=false;el('order').textContent='ТСД · Итоги'}
+   if(!picking())el('order').textContent='ТСД · Итоги'
    update82()
-   if(!pick.active)finish82()
+   if(!picking())finish82()
   },{disabled:!!error}]
  })
  menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)

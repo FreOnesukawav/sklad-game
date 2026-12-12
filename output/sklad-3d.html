@@ -58,8 +58,8 @@ dialog::backdrop{background:#08192ca8}dialog p{line-height:1.5;color:#c5d8de}dia
 <div id="ctrl" hidden><button id="left">← Q</button><button id="right">R →</button><button id="out">Вылет Y</button><button id="in">Назад H</button><button id="up">↑ T</button><button id="down">Опустить · G</button><button id="brake">Стоп</button></div>
 <button id="act">Проверить</button>
 </div>
-<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><button id="order">ТСД · Начать отбор</button><p>Возьмите первую рохлю с пустым поддоном. У нужной ячейки оставьте рохлю клавишей F. ТСД откроется при подходе к адресу, а укладка — у поддона.</p>
-<p>Пройдите пять контрольных точек или исследуйте склад. К ячейке подойдите со стороны прохода и нажмите «Проверить» или E.</p>
+<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
+<p>Подойдите к цели пешком для сканирования или укладки.</p>
 <p>Двигайтесь джойстиком или стрелками. Обзор — мышью без нажатия или пальцем. Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор. Смена камеры — C.</p>
 <p>F — найти, взять или оставить технику. W/S — ход, A/D — руль, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды нажмите T. Чтобы опустить груз, нажмите G. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
 <div id="fail">Загрузка склада…</div>
@@ -584,12 +584,13 @@ function ui81(){
  el('up').textContent=i?'↑ T':'Качать · T'
  const info=deckInfo(u)
  let tip='W/S · ход   A/D · поворот   Q/R · сдвиг'
- if(u.load>=0)tip=i===0&&u.h<.149?'Прокачка · '+Math.floor(u.h/.05)+' из 3':u.h<.045?'Поднимите груз':u.h>.21?'Опустите до 20 см для движения':u.reach>.02?'Втяните вилы':'Груз на вилах · G опустить'
+ if(u.load>=0)tip=i===0&&u.h<.149?'Прокачка · '+Math.floor(u.h/.05)+' из 3':u.h<.045?'Поднимите груз':u.h>.21?'Опустите до 20 см для движения':u.reach>.02?'Втяните вилы':'Поддон поднят · W/S — ход'
  else if(u.reach>.02)tip='Втяните вилы для движения'
  else if(u.h>.01)tip='Опустите вилы до пола'
  else if(info&&info.gap<2.6)tip=!info.aligned?(info.angle>.1?'Выровняйте угол · A/D':(info.l>0?'Вправо →':'← Влево')+' '+Math.round(Math.abs(info.l)*100)+' см · Q/R'):info.gap<.075?(i?'Удерживайте ↑':'Нажмите T три раза'):'Вперёд ещё '+Math.round(info.gap*100)+' см'
  el('step').textContent=types[i].toUpperCase()+' · '+(fleet.pallets[u.load]?.kg||0)+' КГ'
  el('target').textContent=Math.abs(velocity*3.6).toFixed(1)+' км/ч'
+ if(picking())job()
  el('sku').textContent=performance.now()<expiry?message:tip
  el('marker').hidden=true
  el('where').textContent='Вилы '+Math.round(u.h*100)+' см'+(i===2?' · вылет '+Math.round(u.reach*100)+' см':'')
@@ -622,7 +623,7 @@ function mode(){
 function blocked(x,z,r=.34){
  return walls.some(([l,h,a,b])=>x>l-r&&x<h+r&&z>a-r&&z<b+r)
 }
-const pick=player.pick82??={active:false,stack:[],carry:null,removed:{},rejects:0}
+const pick=player.pick82??={stack:[],carry:null,removed:{},rejects:0}
 // Пересорт назначается один раз и переживает перезагрузку. Для второй
 // ячейки оставляем место и для бракованной, и для годной коробки.
 const mispickChance82=.22
@@ -631,7 +632,7 @@ pick.foreign??=Object.fromEntries(order82.map(n=>{
  return [n,count]
 }))
 const scanner82=el('scanner')
-const picking=()=>pick.active&&pick.stack.length<order82.length
+const picking=()=>pick.stack.length<order82.length
 const left82=n=>bins82[n].length-(pick.removed[n]||0)
 // Чужие коробки занимают первые места. Годные уходят с конца массива.
 for(const n of order82){
@@ -695,11 +696,10 @@ function finish82(){
 el('order').onclick=()=>{
  dialog.close()
  if(pick.stack.length===order82.length)return finish82()
- pick.active=true;fleet.route=-1
- el('order').textContent='ТСД · Продолжить отбор'
+ fleet.route=-1
  job();save();dirty81=true
 }
-if(pick.active)el('order').textContent=picking()?'ТСД · Продолжить отбор':'ТСД · Итоги'
+if(!picking())el('order').textContent='ТСД · Итоги'
 function update82(){
  fleet.route=-1;job();save();dirty81=true;if(scanner82.open)scanner82.close()
 }
@@ -781,9 +781,9 @@ function layout82(){
    if(error)return
    const box={n,slot,y,h}
    pick.stack.push(box);pick.carry=null;draw82(box);weigh82()
-   if(!picking()){pick.active=false;el('order').textContent='ТСД · Итоги'}
+   if(!picking())el('order').textContent='ТСД · Итоги'
    update82()
-   if(!pick.active)finish82()
+   if(!picking())finish82()
   },{disabled:!!error}]
  })
  menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)
@@ -794,27 +794,20 @@ function goal(){
  const b=fleet.pallets[0]
  return {x:b.x,z:b.z,y:.75,t:{address:'Поддон 1',product:stock[pick.carry].product}}
 }
-const t=picking()?stock[order82[pick.stack.length]]:tour[player.step]
+const t=picking()?stock[order82[pick.stack.length]]:null
  if(!t)return null
  return t.door?{x:2.5,z:13.45,y:2.4,t}:{x:X(t.r)+(t.n%2?-1:1)*1.86,z:-2*Math.floor((t.n-1)/2)-1,y:1.58,t}
 }
 function job(){
  const g=goal()
- if(picking()){
  el('step').textContent='ТСД · '+pick.stack.length+' / '+order82.length
- el('target').textContent=g.t.address
- el('sku').textContent=g.t.product
- return
-}
-el('step').textContent='ОБХОД  /  '+player.step+' ИЗ 5'
- el('target').textContent=g?g.t.address:'Обход завершён'
- el('sku').textContent=g?g.t.product:'Можно продолжить прогулку'
+ el('target').textContent=g?g.t.address:'Заказ собран'
+ el('sku').textContent=g?g.t.product:'Поддон можно перевозить'
 }
 function check(){
- if(unit())return
- if(el('act').disabled)return
- if(picking())return scan82()
- player.step=(player.step+1)%6;job();save()
+ if(unit()||el('act').disabled)return
+ if(picking())scan82()
+ else finish82()
 }
 const dialog=el('opts')
 function settings(){document.exitPointerLock?.();clear();save();dialog.showModal()}
@@ -921,15 +914,8 @@ function walk(dt){
  cam.updateMatrixWorld()
  el('ui').classList.toggle('driving',!!unit())
  ui81()
- if(unit()){
-  if(picking()){
-   const g=goal(),d=dist81(p,g)
-   const angle=Math.atan2(g.x-p.x,-(g.z-p.z))+p.yaw
-   const arrow='↑↗→↘↓↙←↖'[(Math.round(angle*4/Math.PI)%8+8)%8]
-   el('where').textContent=g.t.address+' · '+(d<3?'Остановитесь и оставьте рохлю · F':arrow+' '+Math.ceil(d)+' м')
-  }
-  return
- }
+ if(unit()&&!picking())return
+ if(!unit())job()
  const g=goal(),pin=el('marker'),btn=el('act')
  let place=p.z>6?'Экспедиция':p.z<=0&&p.z>=-40?'Ряд '+row(clamp(Math.round(p.x/pitch)+7,0,14)):'Поперечный проход'
  if(g){
@@ -952,9 +938,11 @@ function walk(dt){
  const arrow='↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8]
  pin.hidden=!inside;pin.style.left=(proj.x+1)*50+'%';pin.style.top=(1-proj.y)*50+'%'
  pin.textContent=via||g.t.address
- place+='  ·  '+arrow+' '+(via||Math.ceil(distance)+' м')
- btn.disabled=distance>1.65;btn.textContent=btn.disabled?'К цели '+arrow:picking()?(pick.carry?'Уложить · E':'ТСД · E'):'Проверить · E'
- }else{pin.hidden=true;btn.disabled=false;btn.textContent='Новый обход'}
+ if(unit()){
+ place=distance<3?'Остановитесь и оставьте рохлю · F':g.t.address+' · '+arrow+' '+(via||Math.ceil(distance)+' м')
+ }else place+='  ·  '+arrow+' '+(via||Math.ceil(distance)+' м')
+ btn.disabled=distance>1.65;btn.textContent=btn.disabled?'К цели '+arrow:(pick.carry!==null?'Уложить · E':'ТСД · E')
+ }else{pin.hidden=true;btn.disabled=false;btn.textContent='Итоги заказа'}
 if(fleet.route>=0){
  const u=fleet.units[fleet.route],a=u.x-p.x,b=u.z-p.z
  const dir=Math.atan2(a*cs-b*sn,-a*sn-b*cs)
@@ -964,7 +952,7 @@ if(fleet.route>=0){
  pin.style.left=(point.x+1)*50+'%';pin.style.top=(1-point.y)*50+'%';pin.textContent=types[fleet.route]
  }
  el('where').textContent=place
- autoPick82()
+ if(!unit())autoPick82()
 }
 let prevFrame=""
 function frame(now){
