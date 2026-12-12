@@ -154,7 +154,7 @@ section aside{display:grid;width:100%;grid-template-columns:1fr 31%;gap:5px;max-
 <div id=shift><strong id=day></strong><div id=quota><span id=norm></span><meter min=0 max=3 value=0></meter></div><div id=rush></div><strong id=pay></strong></div><section><article><canvas id=map width=2480 height=1160></canvas><div id=tools><span id=guide></span><button id=minus>−</button><button id=plus>+</button></div><div id=stick><div id=nub></div></div></article><aside><div class=device><b></b><i></i>ТСД 37</div><div class=lcd><div id=trip><span id=tripText></span><i id=battery37></i></div>
 <div class=line><h2 id=order></h2><b id=count></b></div><progress max=12 value=0></progress><div id=screen></div>
 <div id=gear></div><div id=load></div><p id=msg role=status></p></div><div id=pad><div><button id=action>Забрать товар</button></div></div><div class=keys><button onclick="wms()">WMS</button><button onclick="zoom(-.3)">−</button><button onclick="zoom(.3)">+</button><button onclick="wms();document.querySelectorAll('#body button')[5].click()">Лист</button><button onclick="battery()">АКБ</button><button onclick="ranking()">Топ</button></div><div id=stack></div></aside></section>
-<details id=rates><summary>Оплата и условия смены</summary>За каждую сданную коробку — 3 ₽, за заказ — 50 ₽. За три заказа — премия 500 ₽. Второй заказ срочный. Сдайте его за 180 секунд с первого шага и получите ещё 150 ₽. Если время вышло, сборку можно закончить с обычной оплатой. При нехватке товара вызовите пополнение после сканирования. Поставка занимает 3 секунды.</details><footer>Ячейки 01 и 02 находятся внизу каждого ряда. Вход в зал экспедиции — под VE и VF. При движении вбок персонаж останавливается у нужного ряда. Чтобы пройти дальше, отпустите управление и нажмите снова. Зелёные жилеты — другие сборщики, оранжевая техника — ричтраки. Дайте им проехать. За коробку начисляется 2 опыта, за заказ ещё 20. Каждые 100 опыта повышают уровень. Стрелки, WASD или джойстик — движение. Между рядами проходите сверху или снизу. Пробел или кнопка ТСД — действие. При сканировании поймайте луч на штрихкоде.</footer>
+<details id=rates><summary>Оплата и условия смены</summary>За каждую сданную коробку — 3 ₽, за заказ — 50 ₽. За три заказа — премия 500 ₽. Второй заказ срочный. Сдайте его за 180 секунд с первого шага и получите ещё 150 ₽. Если время вышло, сборку можно закончить с обычной оплатой. При нехватке товара вызовите пополнение после сканирования. Поставка занимает 3 секунды.</details><footer>Ячейки 01 и 02 находятся внизу каждого ряда. Вход в зал экспедиции — под VE и VF. При движении вбок персонаж останавливается у нужного ряда. Чтобы пройти дальше, отпустите управление и нажмите снова. Зелёные жилеты — другие сборщики, оранжевая техника — ричтраки. Дайте им проехать. За коробку начисляется 2 опыта, за заказ ещё 20. Каждые 100 опыта повышают уровень. Стрелки, WASD или джойстик — движение. Внутри ряда нажмите ← / → или A / D либо отклоните джойстик в сторону, чтобы разойтись со сборщиком. Между рядами проходите сверху или снизу. Пробел или кнопка ТСД — действие. При сканировании поймайте луч на штрихкоде.</footer>
 <details class=directory><summary>Справочник товаров · 160 ячеек</summary><div id=catalog></div></details></main><dialog><h2>Заказ сдан!</h2><p id=result></p><div id=receipt></div><button id=next>Следующий заказ →</button></dialog>
 <dialog id=reader><small>ТСД　/　КОНТРОЛЬ КОРОБКИ</small><div id=target></div><div id=parcel><div id=barcode></div><div id=beam></div></div><p id=feedback role=status></p><button id=trigger>Сканировать</button><button id=leave>Закрыть ТСД</button></dialog><dialog id=shop><h2>Магазин смены</h2><div id=products></div><form method=dialog><button>Вернуться</button></form></dialog>
 <dialog id=pack><h2>Укладка на поддон</h2><div id=product36></div><p id=shape></p><div id=deck></div><p id=hint36 role=status></p><div class=buttons36><button id=rotateBox>↻ Поворот · R</button><button id=lay36>Поставить</button></div><small>Перетащите коробку или нажмите на место. На ПК — стрелки или WASD, пробел для установки.</small></dialog><dialog id=panel><h2 id=caption></h2><div id=body></div><button id=back>Назад</button></dialog><script>
@@ -248,10 +248,14 @@ function jack(a,b){
  box(a-8,b-18,16,4,'#e6edf5')
 }
 let glide=null,animation=0,heldKey=''
+const inRow=d=>d>=1&&d<=8
+const side=()=>inRow(y)?(O.lane===-1?-1:1):0
+const playerX=()=>X(x)+15*side()
+const workerSide=z=>z.truck||!inRow(z.d)?0:(z.lane||-1)
 function horizontalPosition(now){
- if(!glide)return X(x)
+ if(!glide)return playerX()
  const t=Math.min(1,Math.max(0,(now-glide.start)/glide.duration))
- return glide.from+(X(x)-glide.from)*t
+ return glide.from+(playerX()-glide.from)*t
 }
 function animateStep(){
  if(!glide)return
@@ -273,7 +277,7 @@ function draw(){
  let a=X(i)
  box(a-60,3,120,41,'#151e2b');label(row(i),a,15,'#eff5ff',19);label(groups[i][0],a,33,'#aec4de',14)
  box(a-60,491,120,23,'#151e2b');label(row(i),a,502,'#eff5ff',19)
- for(let d=0;d<=9;d++)box(a-2,Y(d)-2,4,4,'#718096')
+ for(let j=94;j<486;j+=25)box(a-1,j,2,10,'#8ca3bc88',1)
  for(let n=1;n<=16;n++){
  let b=Y(9-Math.ceil(n/2)),l=a+(n%2?-58:32),it=items.find(t=>(t.done||!bad&&gear===2&&t===current())&&t.r===i&&t.n===n)
  box(l-2,b-24,30,50,'#121c2b',2)
@@ -371,13 +375,28 @@ function update(note){
 }
 function step(a,b){
  if(resume36())return
+ if(inRow(y)&&a!==x){
+ const lane=Math.sign(a-x),now=performance.now()
+ if(lane===side()||now<deadline)return
+ if(busy(x,y,lane))return update('Эта сторона занята. Пройдите дальше.')
+ const from=horizontalPosition(now),heightNow=vertical()
+ cancelAnimationFrame(animation)
+ lastHeading=heading
+ glide={from,b:heightNow,start:now,duration:155}
+ O.lane=lane;deadline=now+155;started ||= Date.now();moves++
+ animation=requestAnimationFrame(animateStep)
+ return update(lane<0?'Слева · нечётные ячейки':'Справа · чётные ячейки')
+ }
  if(a<0||a>9||b<0||b>12)return
  if(b===10&&!door(a)||y===10&&a!==x)return update('Проход между залами под VE и VF.')
  if(b===12&&!gates.includes(a))return update('Ворота 1–8 расположены по центру зала.')
- if(a!==x&&y>0&&y<9)return update('Между рядами можно пройти сверху или снизу.')
+
  if(pending&&current()&&a===current().r&&b!==9&&b!==0)return update('Ряд закрыт до окончания пополнения.')
- if(busy(a,b)){
- const z=bots.find(p=>p.r===a&&p.d===b)
+ let lane=inRow(b)?side()|| (b<y?1:-1):0
+ if(!side()&&lane&&busy(a,b,lane)&&!busy(a,b,-lane))lane*=-1
+ if(busy(a,b,lane)){
+ const z=workers().find(p=>p.r===a&&p.d===b&&(!lane||!workerSide(p)||workerSide(p)===lane))
+ if(lane&&!z.truck)return update(lane>0?'Справа занято. Сместитесь влево.':'Слева занято. Сместитесь вправо.')
  z.yield=[a-x,b-y]
  return update('Проход занят. Пропустите сотрудника.')
  }
@@ -392,7 +411,7 @@ function step(a,b){
  cancelAnimationFrame(animation)
  glide={from:horizontalPosition(now),b:vertical(),start:now,duration}
  if(glide)animation=requestAnimationFrame(animateStep)
- started ||= Date.now();moves++;x=a;y=b;update()
+ started ||= Date.now();moves++;x=a;y=b;O.lane=lane;update()
 }
 const stick=$('#stick'),reader=$('#reader')
 let finger=null,direction='',repeat
@@ -640,7 +659,17 @@ $('#full').onclick=async()=>{
 }
 const speed=()=>Math.round((170+Math.min(240,load()/820+(P.fatigue||0)*.65)*(owned.includes(2)?.2:1))*(owned.includes(0)?.8:1))
 const bots=[{name:"Антон",score:0,r:3,d:3,v:1},{name:"Ирина",score:0,r:7,d:6,v:-1},{r:5,d:1,v:1,truck:true}]
-function busy(a,b){return workers().some(z=>z.r===a&&z.d===b)}
+function busy(a,b,lane=0){return workers().some(z=>z.r===a&&z.d===b&&(!lane||!workerSide(z)||workerSide(z)===lane))}
+function advanceWorker(z,r,d){
+ if(busy(r,d))return false
+ let lane=inRow(d)?workerSide(z)||(d<z.d?1:-1):0
+ if(r===x&&d===y){
+ if(!lane||z.truck||glide)return false
+ lane=-side()
+ }
+ z.lane=lane;z.r=r;z.d=d
+ return true
+}
 setInterval(()=>{
  if(!items||document.hidden||document.querySelector('dialog[open]'))return
  ai()
@@ -657,7 +686,7 @@ function traffic(){
  label('+10',a,b-22,'#8affdf',12)
  }
  for(const z of workers()){
- let a=X(z.r),b=Y(z.d)
+ let a=X(z.r)+workerSide(z)*15,b=Y(z.d)
  if(z.truck){
  box(a-13,b-18,26,35,'#172535');box(a-11,b-15,22,24,'#fb8143');box(a-7,b-11,14,12,'#273446')
  for(let i of [-9,5])box(a+i,b+6,4,16,'#b9c7d9')
@@ -1154,8 +1183,7 @@ function ai(){
  if(r===t.r)d+=Math.sign(t.d-d)
  else if(d===0||d===9)r+=Math.sign(t.r-r)
  else d+=d+t.d>=9?1:-1
- if((r===x&&d===y)||busy(r,d)){z.task=null;continue}
- z.r=r;z.d=d
+ if(!advanceWorker(z,r,d))z.task=null
  }
 }
 let remote=null,account='',dirty=false,serial=Promise.resolve(),netBusy=false
