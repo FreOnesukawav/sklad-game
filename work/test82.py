@@ -51,37 +51,56 @@ state=ev('JSON.stringify(pick)')
 p.reload()
 assert ev('JSON.stringify(pick)')==state
 assert ev('fleet.pallets[0].kg>20 && !picking()')
-assert ev("""()=>{
+ev("""()=>{
  Object.assign(fleet,depot())
  weigh82()
  Object.assign(player,fleet.units[0])
  mount81()
- const u=unit()
  const drive=(key,frames)=>{
   keys.add(key)
-  for(let i=0;i<frames;i++)drive81(.02,0,key==='KeyW'?-1:key==='KeyS'?1:0)
+  for(let i=0;i<frames;i++)drive81(.02,0,key==='KeyW'?-1:0)
   keys.clear()
  }
  drive('KeyR',25)
  drive('KeyW',220)
- for(let i=0;i<3;i++){drive('KeyT',24);drive('idle',20)}
- const start=fleet.pallets[0].z
- drive('KeyS',32)
- drive('KeyB',30)
  walk(0)
- return u.load===0&&Math.abs(start-fleet.pallets[0].z)>.1&&
-  decks[0].position.z===fleet.pallets[0].z&&fleet.pallets[0].kg>20
 }""")
+for height in (.053,.103,.15):
+    p.locator('#up').tap()
+    p.wait_for_function('height=>Math.abs(unit().h-height)<.001',arg=height)
+assert ev('unit().load===0 && fleet.pallets[0].kg>20')
+assert ev("""()=>{
+ const start=fleet.pallets[0].z
+ for(let i=0;i<32;i++)drive81(.02,0,1)
+ keys.add('KeyB')
+ for(let i=0;i<30;i++)drive81(.02,0,0)
+ keys.clear()
+ walk(0)
+ return Math.abs(start-fleet.pallets[0].z)>.1&&decks[0].position.z===fleet.pallets[0].z
+}""")
+p.locator('#down').tap()
+p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8202')
+desktop.goto('http://localhost:3000/?3d&v=8203')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
 yaw=scene.evaluate('player.yaw')
 desktop.mouse.move(460,245)
-assert scene.evaluate('player.yaw')!=yaw
-print('OK: order, wrong SKU, damage, pallet, reload and mouse look')
+assert scene.evaluate('player.yaw')==yaw
+desktop.mouse.click(460,245)
+scene.wait_for_function('document.pointerLockElement===screen3')
+desktop.mouse.move(497,240)
+scene.wait_for_function('yaw=>player.yaw!==yaw',arg=yaw)
+desktop.keyboard.press('Escape')
+scene.wait_for_function('document.pointerLockElement===null')
+yaw=scene.evaluate('player.yaw')
+desktop.mouse.move(510,290)
+assert scene.evaluate('player.yaw')==yaw
+desktop.mouse.click(510,290)
+scene.wait_for_function('document.pointerLockElement===screen3')
+print('OK: order, pallet lift and release by tap, click-to-lock, Escape and relock')
 b.close()
 pw.stop()

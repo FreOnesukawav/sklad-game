@@ -30,15 +30,38 @@ patch('player.step=(player.step', 'if(picking())return scan82()\n player.step=(p
 patch(":'Проверить · E'",":picking()?(pick.carry?'Уложить · E':'ТСД · E'):'Проверить · E'")
 patch('if(dialog.open)return','if(dialog.open||scanner82.open)return')
 patch('</style>',Path('scanner82.css').read_text()+'</style>')
-patch("if(e.code==='KeyM')settings()", """if(e.code==='KeyM')settings()
- if(e.code==='KeyL')lockLook82()""")
-patch("screen3.onclick=async e=>{if(e.pointerType==='mouse'&&!document.pointerLockElement)try{await screen3.requestPointerLock()}catch{}}", """async function lockLook82(){
- if(!document.pointerLockElement)try{await screen3.requestPointerLock()}catch{}
-}""")
-patch("if(document.pointerLockElement===screen3)mouseLook(e.movementX,e.movementY)", "if(document.pointerLockElement===screen3||e.target===screen3)mouseLook(e.movementX,e.movementY)")
+# Mouse input is accepted only while the scene owns pointer lock.
 patch("if(e.pointerType==='mouse'){if(!document.pointerLockElement)mouseLook(e.movementX,e.movementY);return}", "if(e.pointerType==='mouse')return")
-patch('Обзор — мышью без нажатия или пальцем. ', 'На телефоне вращайте камеру пальцем. ')
-patch("Щелчок по складу захватывает мышь, Esc освобождает.", "Мышь вращает камеру без нажатия. L захватывает курсор, Esc освобождает.")
+patch("if(e.code==='Escape')clear()", "if(e.code==='Escape'){document.exitPointerLock?.();clear()}")
+patch("Щелчок по складу захватывает мышь, Esc освобождает.", "Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор.")
+patch('трижды зажмите и отпустите T', 'трижды нажмите T. Чтобы опустить груз, нажмите G')
+patch('Качайте T три раза', 'Нажмите T три раза')
+patch('>↓ G</button>', '>Опустить · G</button>')
+patch("let velocity=0,", "let pumpQueued=false,pumpHeld=false,lowerManual=false\nlet velocity=0,")
+patch("keys.add(e.code)","""keys.add(e.code)
+ if(fleet.driver===0&&e.code==='KeyT')pumpQueued=true
+ if(fleet.driver===0&&e.code==='KeyG')lowerManual=true""")
+patch("b.setPointerCapture(e.pointerId);held81.add(b.id)", """b.setPointerCapture(e.pointerId);held81.add(b.id)
+  if(fleet.driver===0&&b.id==='up')pumpQueued=true
+  if(fleet.driver===0&&b.id==='down')lowerManual=true""")
+patch("function clear(){keys.clear();", "function clear(){pumpQueued=pumpHeld=lowerManual=false;keys.clear();")
+patch("if(dn){\n u.h=", """const pump=manual&&(pumpQueued||(up&&!pumpHeld))
+ pumpQueued=false
+ pumpHeld=!!up
+ if(dn||(manual&&lowerManual)){
+ u.h=""")
+patch("if(u.h===0&&u.load>=0){u.load=-1;notify81('Поддон на полу · сдайте назад')}", """if(u.h===0){
+ lowerManual=false
+ if(u.load>=0){u.load=-1;notify81('Поддон на полу · сдайте назад')}
+ }
+ lever=stroke81
+ return""")
+patch("if(up&&!dn){", "if(manual?pump:up){")
+patch(""" const before=stroke81
+ stroke81=Math.min(1,stroke81+dt*2.35)
+ if(before<1&&stroke81===1)u.h=Math.min(.15,u.h+.05)""", """ stroke81=1
+ u.h=Math.min(.15,u.h+.05)""")
+patch('if(dirty81||held81.size','if(dirty81||pumpQueued||lowerManual||held81.size')
 patch("el('where').textContent=place\n}", "el('where').textContent=place\n autoPick82()\n}")
 patch("if(unit())return\n const g=goal()", """if(unit()){
   if(picking()){
@@ -54,4 +77,4 @@ patch('if(!dialog.open&&!document.hidden)','if(!dialog.open&&!scanner82.open&&!d
 patch('Object.assign(fleet,depot());','Object.assign(fleet,depot());weigh82();')
 patch('function handle81(){','function handle81(){\n if(pick.carry)return notify81("Сначала уложите коробку")')
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8202'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8203'"))
