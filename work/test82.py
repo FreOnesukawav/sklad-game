@@ -164,7 +164,11 @@ ev("""()=>{
   read()
   assert(pick.carry===null&&left82(n)===before&&scanner82.textContent.includes('Пересорт'))
   if(i===1){
-   select(stock[n].product,true);read();assert(pick.carry===null);click(0)
+   assert(tornFace82.visible&&scanner82.querySelector('.carton.torn82'))
+   select(stock[n].product,true)
+   assert(scanner82.querySelector('.reader.torn82 .handScanner82'))
+   read();assert(pick.carry===null);click(0)
+   assert(!tornFace82.visible)
    assert(pick.rejects===1)
   }
   select(stock[n].product);read()
@@ -187,7 +191,7 @@ for label, phase, key in [
     ev("const destination=goal();Object.assign(player,{x:destination.x+.9,z:destination.z});walk(0)")
     p.get_by_role('button',name=label,exact=True).focus()
     p.keyboard.press(key)
-    assert ev('pick.finish')==phase
+    p.wait_for_function('phase=>pick.finish===phase',arg=phase)
 assert ev('wrapBands82.visible && label82.visible')
 # A grounded pallet in the neighbouring bay must not complete the order.
 assert ev("""()=>{
@@ -263,7 +267,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8212')
+desktop.goto('http://localhost:3000/?3d&v=8213')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)

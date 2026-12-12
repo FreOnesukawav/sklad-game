@@ -1,0 +1,105 @@
+let sound82=null
+let wheelTravel82=0,nextReverse82=0
+let heardLift82={unit:null,height:0,reach:0}
+function activateSound82(event){
+ if(event&&!event.isTrusted||player.mute82)return
+ const Audio=window.AudioContext||window.webkitAudioContext
+ if(!Audio)return
+ try{
+  if(!sound82){
+   const context=new Audio()
+   const output=context.createGain()
+   output.gain.value=.29
+   output.connect(context.destination)
+   const size=context.sampleRate
+   const buffer=context.createBuffer(1,size,context.sampleRate)
+   const samples=buffer.getChannelData(0)
+   let previous=0
+   for(let i=0;i<size;i++){
+    previous=previous*.75+(Math.random()*2-1)*.25
+    samples[i]=previous
+   }
+   const rolling=context.createBufferSource(),filter=context.createBiquadFilter(),level=context.createGain()
+   rolling.buffer=buffer;rolling.loop=true
+   filter.type='lowpass';filter.frequency.value=310
+   level.gain.value=0
+   rolling.connect(filter).connect(level).connect(output)
+   rolling.start()
+   sound82={context,output,buffer,filter,level}
+  }
+  if(sound82.context.state!=='running')sound82.context.resume().catch(()=>{})
+ }catch{
+  // Audio may be unavailable in the embedding browser.
+ }
+}
+document.addEventListener('pointerdown',activateSound82)
+document.addEventListener('keydown',activateSound82)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&sound82)sound82.level.gain.setTargetAtTime(0,sound82.context.currentTime,.04)
+})
+
+function tone82(hz,duration,volume=.18,type='sine',delay=0){
+ if(!sound82||player.mute82)return
+ const {context,output}=sound82,at=context.currentTime+delay
+ const wave=context.createOscillator(),level=context.createGain()
+ wave.type=type;wave.frequency.value=hz
+ level.gain.setValueAtTime(.001,at)
+ level.gain.exponentialRampToValueAtTime(volume,at+.018)
+ level.gain.exponentialRampToValueAtTime(.001,at+duration)
+ wave.connect(level).connect(output)
+ wave.start(at);wave.stop(at+duration+.01)
+}
+function noise82(duration,hz,volume,delay=0){
+ if(!sound82||player.mute82)return
+ const {context,output,buffer}=sound82,at=context.currentTime+delay
+ const source=context.createBufferSource(),filter=context.createBiquadFilter(),level=context.createGain()
+ source.buffer=buffer
+ filter.type='bandpass';filter.frequency.value=hz
+ level.gain.setValueAtTime(.002,at)
+ level.gain.exponentialRampToValueAtTime(volume,at+.02)
+ level.gain.exponentialRampToValueAtTime(.002,at+duration)
+ source.connect(filter).connect(level).connect(output)
+ source.start(at);source.stop(at+duration+.01)
+}
+function soundCue82(cue){
+ switch(cue){
+  case 'scan': tone82(1000,.09);tone82(1430,.11,.14,'sine',.085);break
+  case 'reject': tone82(310,.14,.12,'triangle');tone82(225,.19,.12,'triangle',.13);break
+  case 'wrap': for(let i=0;i<4;i++)noise82(.25,1350,.23,i*.28);break
+  case 'print': for(let i=0;i<5;i++)noise82(.12,780,.27,i*.14);tone82(530,.11,.085,'triangle',.76);break
+  case 'label': noise82(.16,1900,.2);break
+ }
+}
+function driveSound82(dt,paused){
+ const truck=unit(),speed=truck&&!paused?Math.abs(velocity):0
+ const hydraulics=truck&&!paused&&heardLift82.unit===truck&&
+  (Math.abs(truck.h-heardLift82.height)>.001||Math.abs(truck.reach-heardLift82.reach)>.001)
+ heardLift82={unit:truck,height:truck?.h||0,reach:truck?.reach||0}
+ if(!sound82)return
+ const {context,filter,level}=sound82,at=context.currentTime
+ const nearby=paused?0:crewDrivers82.reduce((volume,driver)=>{
+  if(!driver.moving)return volume
+  return Math.max(volume,.085*(1-clamp(dist81(player,driver)/10,0,1)))
+ },0)
+ level.gain.setTargetAtTime(player.mute82?0:Math.min(.4,speed*.08)+(hydraulics?.12:0)+nearby,at,.065)
+ filter.frequency.setTargetAtTime(hydraulics?400:270+speed*72,at,.08)
+ if(speed>.08){
+  wheelTravel82+=speed*dt
+  if(wheelTravel82>=2.7){wheelTravel82=0;noise82(.085,260,.22)}
+ }
+ if(truck&&!paused&&vehicleType82(fleet.driver)===2&&velocity<-.18&&at>=nextReverse82){
+  tone82(680,.18,.13,'triangle')
+  nextReverse82=at+.73
+ }
+}
+function refreshSoundButton82(){
+ el('audio82').textContent=player.mute82?'Звук выключен':'Звук включён'
+ if(sound82)sound82.output.gain.setTargetAtTime(player.mute82?0:.29,sound82.context.currentTime,.04)
+}
+el('audio82').onclick=()=>{
+ player.mute82=!player.mute82
+ if(!player.mute82)activateSound82()
+ refreshSoundButton82()
+ save()
+}
+refreshSoundButton82()

@@ -51,6 +51,22 @@ dialog::backdrop{background:#08192ca8}dialog p{line-height:1.5;color:#c5d8de}dia
 dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;outline-offset:2px}
 .equipmentPin82{position:absolute;transform:translate(-50%,-100%);pointer-events:none;padding:4px 7px;border-radius:6px;border:1px solid #8ce2ff;background:#092839e8;color:#cef5ff;font:bold 12px monospace;white-space:nowrap;z-index:2}
 .equipmentPin82.selected{border-color:#ffe8a6;background:#ffc04b;color:#152331}
+#scanner .carton{position:relative;padding-right:24px}
+#scanner .carton.torn82{background:linear-gradient(125deg,#d9a475,#e9bd89 64%,#ad744e)}
+#scanner .carton.torn82::before,#scanner .reader.torn82::before{content:'';position:absolute;pointer-events:none;right:5px;top:3px;width:54px;height:38px;background:repeating-linear-gradient(105deg,#462c23 0 3px,#92603d 4px 6px,#583629 7px 10px);clip-path:polygon(5% 39%,25% 35%,22% 12%,43% 24%,53% 4%,58% 36%,85% 22%,75% 47%,100% 61%,69% 65%,78% 96%,51% 76%,42% 97%,31% 68%,10% 80%,22% 54%)}
+#scanner .reader.torn82{background:linear-gradient(145deg,#895b44,#503527)}
+#scanner .reader.torn82::before{width:93px;height:67px;z-index:2;opacity:.86}
+#scanner .handScanner82{position:absolute;right:6%;bottom:4%;width:43px;height:33px;border-radius:10px 10px 6px 6px;background:#283f52;border:3px solid #6d8491;transform:rotate(-20deg);box-shadow:2px 6px 9px #0005;animation:scannerIn82 .23s ease-out}
+#scanner .handScanner82::after{content:'';position:absolute;inset:5px 8px auto;height:5px;background:#6afdb2;border-radius:4px}
+@keyframes scannerIn82{from{transform:translate(20px,30px) rotate(12deg);opacity:0}}
+.jobAnimation82{--progress:0;position:relative;height:min(118px,26dvh);margin:10px 0;background:#0c1b29;border:1px solid #425766;border-radius:8px;overflow:hidden}
+.jobAnimation82 i{position:absolute;display:block;left:50%;transform:translateX(-50%)}
+.jobAnimation82.print i:first-child{top:18%;width:128px;height:52%;border:5px solid #8194a2;border-radius:9px;background:#384c5d}
+.jobAnimation82.print i:nth-child(2){top:40%;z-index:1;width:90px;height:8px;border-radius:3px;background:#121c24}
+.jobAnimation82.print i:nth-child(3){top:45%;width:71px;height:calc(43% * var(--progress));background:repeating-linear-gradient(90deg,#172331 0 2px,#faf0d7 2px 4px,#172331 4px 5px,#faf0d7 5px 9px) center 72%/75% 40% no-repeat,#faf0d7;box-shadow:0 3px 4px #0006}
+.jobAnimation82.wrap i:first-child{bottom:15%;width:137px;height:8px;background:#a5734d}
+.jobAnimation82.wrap i:nth-child(2){bottom:23%;width:114px;height:53%;background:repeating-linear-gradient(90deg,#ba8d5e 0 49px,#795237 50px 52px)}
+.jobAnimation82.wrap i:nth-child(3){bottom:23%;width:116px;height:calc(53% * var(--progress));border-top:2px solid #b6e4ed;background:repeating-linear-gradient(-13deg,#8ec6d65c 0 8px,#e6faff70 9px 11px,#a3d8e66c 12px 19px)}
 </style>
 <div id="ui">
 <div class="hud" id="job"><small id="step">СКЛАД 3D / 8.2</small><b id="target"></b><span id="sku"></span></div>
@@ -61,7 +77,7 @@ dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;out
 <div id="ctrl" hidden><button id="left">← Q</button><button id="right">R →</button><button id="out">Вылет Y</button><button id="in">Назад H</button><button id="up">↑ T</button><button id="down">Опустить · G</button><button id="brake">Стоп</button></div>
 <button id="act">Проверить</button>
 </div>
-<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><p id="teamStats82" aria-live="polite"></p><p id="fleetStats82"></p><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
+<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><p id="teamStats82" aria-live="polite"></p><p id="fleetStats82"></p><button id="audio82"></button><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
 <p>Подойдите к цели пешком для сканирования или укладки.</p>
 <p>Движение · WASD или джойстик. В окнах · WASD и пробел или Enter. Обзор — мышью без нажатия или пальцем. Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор. Смена камеры — C.</p>
 <p>F — найти, взять или оставить технику. W/S — ход, A/D — руль. На ручной рохле W тянет её за вами, S подаёт вилы к поддону, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды нажмите T. Чтобы опустить груз, нажмите G. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
@@ -967,6 +983,75 @@ function mode(){
 function blocked(x,z,r=.34){
  return walls.some(([l,h,a,b])=>x>l-r&&x<h+r&&z>a-r&&z<b+r)
 }
+const tearDecal82=texture(256,192,g=>{
+ const edge=[[7,90],[40,62],[24,44],[70,48],[76,12],[117,35],[163,24],[158,58],[215,74],[174,103],[194,140],[138,128],[115,164],[74,130],[42,147],[45,114]]
+ function path(){
+  g.beginPath()
+  edge.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))
+  g.closePath()
+ }
+ path();g.fillStyle='#37221b';g.fill()
+ g.lineJoin='round';g.lineWidth=7;g.strokeStyle='#e7c596';g.stroke()
+ g.save();path();g.clip()
+ for(let x=14;x<235;x+=8){
+  g.fillStyle=x%16===14?'#976844':'#573820'
+  g.fillRect(x,10,3,155)
+ }
+ g.restore()
+ g.strokeStyle='#6b432d';g.lineWidth=3
+ g.beginPath();g.moveTo(5,163);g.lineTo(45,111);g.moveTo(173,104);g.lineTo(233,120);g.stroke()
+})
+const tornFace82=plane(.28,.22,tearDecal82,0,0,0,0)
+tornFace82.material.transparent=true
+tornFace82.material.depthWrite=false
+tornFace82.visible=false
+function refreshTorn82(){
+ const id=order82[1]
+ tornFace82.visible=selectingBoxes82()&&!pick.removed[id]
+ if(!tornFace82.visible)return
+ const shelf=stock[id],side=shelf.n%2?-1:1
+ const matrix=new T.Matrix4(),point=new T.Vector3(),scale=new T.Vector3()
+ racks[shelf.r].getMatrixAt(bins82[id].at(-1)[0],matrix)
+ point.setFromMatrixPosition(matrix)
+ scale.setFromMatrixScale(matrix)
+ tornFace82.position.set(point.x-side*.514,point.y+scale.y*.06,point.z-.16)
+ tornFace82.rotation.y=-side*Math.PI/2
+ tornFace82.scale.y=Math.min(1,scale.y/.23)
+}
+
+function workAnimation82(kind,complete,animate,cleanup){
+ const view=document.createElement('div')
+ view.className='jobAnimation82 '+kind
+ view.setAttribute('role','status')
+ view.setAttribute('aria-label',kind==='print'?'Печать этикетки':'Обмотка поддона')
+ for(let i=0;i<3;i++)view.append(document.createElement('i'))
+ scanner82.querySelector('p').after(view)
+ const buttons=[...scanner82.querySelectorAll('button')]
+ buttons.slice(0,-1).forEach(button=>{button.disabled=true})
+ buttons.at(-1)?.focus()
+ soundCue82(kind)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const duration=reduced?120:kind==='print'?1050:1400
+ const begin=performance.now()
+ function frame(now){
+  if(!view.isConnected||!scanner82.open){
+   cleanup()
+   dirty81=true
+   return
+  }
+  const progress=clamp((now-begin)/duration,0,1)
+  view.style.setProperty('--progress',progress)
+  animate(progress)
+  renderer.render(scene,cam)
+  if(progress<1)requestAnimationFrame(frame)
+  else{
+   cleanup()
+   complete()
+  }
+ }
+ requestAnimationFrame(frame)
+}
+
 const hadOrder82=!!player.pick82
 const pick=player.pick82??={stack:[],carry:null,removed:{},rejects:0}
 pick.lines??=hadOrder82?legacyOrder82:generatePlayerOrder82()
@@ -1023,6 +1108,7 @@ function take82(n){
  if(left82(n)<=pick.foreign[n])throw Error('Пустая ячейка')
  hide82(n,left82(n)-1,true)
  pick.removed[n]=(pick.removed[n]||0)+1
+ refreshTorn82()
 }
 function weigh82(){
  fleet.pallets[0].kg=20+pick.stack.reduce((sum,b)=>sum+stock[b.n].grams,0)/1000
@@ -1048,7 +1134,7 @@ function menu82(title,info,actions,grid=false){
   const button=document.createElement('button')
   button.textContent=label;button.onclick=action;button.disabled=!!options.disabled
   if(options.carton){
-   button.className='carton'
+   button.className=options.damaged?'carton torn82':'carton'
    const detail=document.createElement('small')
    detail.textContent=options.carton
    button.append(detail)
@@ -1109,7 +1195,7 @@ function scan82(warning=''){
  items.push(...items.splice(0,n%items.length))
  const actions=items.map((item,i)=>[
   stock[item.id].product,()=>reader82(n,item),
-  {carton:'Коробка '+(i+1)+(item.damaged?' · надрыв упаковки':'')}
+  {carton:'Коробка '+(i+1)+(item.damaged?' · надрыв упаковки':''),damaged:item.damaged}
  ])
  menu82('ТСД · '+t.address+'-01',warning+'Задание · '+t.product+' · выберите коробку.',actions,true)
 }
@@ -1117,23 +1203,26 @@ function reader82(n,item){
  function read(){
   const band=barcode.getBoundingClientRect(),line=laser.getBoundingClientRect()
   if(line.top<band.top||line.bottom>band.bottom){
+   soundCue82('reject')
    scanner82.querySelector('p').textContent='Луч прошёл мимо. Повторите, когда луч на штрихкоде.'
    return
   }
-  if(item.id!==n)return scan82('Пересорт · товар не принят. ')
+  if(item.id!==n){soundCue82('reject');return scan82('Пересорт · товар не принят. ')}
   if(item.damaged){
+   soundCue82('reject')
    return menu82('Брак · '+stock[n].address,'Упаковка повреждена. Отложите коробку и отсканируйте следующую.',[
     ['Отложить в брак',()=>{take82(n);pick.rejects++;save();scan82()}],
     ['К ячейке',()=>scan82()]
    ])
   }
+  soundCue82('scan')
   take82(n);pick.carry=n;update82()
  }
  menu82('Сканирование', 'Нажмите «Сканировать», когда луч проходит по штрихкоду.',[
   ['Сканировать',read],['К ячейке',()=>scan82()]
  ])
  const reader=document.createElement('div')
- reader.className='reader';reader.setAttribute('aria-hidden','true')
+ reader.className=item.damaged?'reader torn82':'reader';reader.setAttribute('aria-hidden','true')
  const barcode=document.createElement('div'),laser=document.createElement('div')
  barcode.className='barcode';laser.className='laser'
  for(const bit of (4608193000+item.id).toString(2)){
@@ -1141,7 +1230,9 @@ function reader82(n,item){
   bar.style.cssText='background:#101722;flex:'+(bit==='1'?3:1)
   barcode.append(bar)
  }
- reader.append(barcode,laser)
+ const handheld=document.createElement('span')
+ handheld.className='handScanner82'
+ reader.append(barcode,laser,handheld)
  scanner82.querySelector('p').after(reader)
  scanner82.querySelector('button').focus()
 }
@@ -1258,24 +1349,29 @@ const stackModels82=palletStations82.map(station=>{
  scene.add(mesh)
  return mesh
 })
+const printerPapers82=new Map()
 for(const printer of printers82){
  const model=joint(scene,printer.x,0,printer.z)
  model.rotation.y=printer.yaw
  part(model,0,.43,0,.82,.86,.55,0x263e50)
  part(model,0,1.02,0,.49,.3,.44,0xdce9ee)
  part(model,0,1.01,.227,.28,.025,.015,0x182b3a)
- part(model,0,.977,.24,.21,.012,.17,0xfaf4db)
+ const paper=part(model,0,.985,.243,.21,.012,.20,0xfffcde)
+ paper.visible=false
+ printerPapers82.set(printer,paper)
 }
 const wrapBands82=joint(decks[0],0,0,0)
 for(const [x,z,w,d] of [[-.574,0,.018,1.05],[.574,0,.018,1.05],[0,-.529,1.16,.018],[0,.529,1.16,.018]]){
  const film=part(wrapBands82,x,.38,z,w,1,d,0xbfe9ef)
  film.material.transparent=true;film.material.opacity=.45;film.material.depthWrite=false
 }
-const labelTexture82=texture(256,128,g=>{
+function paintOrderLabel82(g){
+ const from=row(stock[order82[0]].r),to=row(stock[order82.at(-1)].r)
  g.fillStyle='#fffcde';g.fillRect(0,0,256,128)
- g.fillStyle='#14283b';g.font='bold 30px monospace';g.fillText('VH–VI · 05',12,40)
+ g.fillStyle='#14283b';g.font='bold 30px monospace';g.fillText(from+'–'+to+' · 05',12,40)
  for(let i=0;i<36;i++)g.fillRect(13+i*6,59,i%3+1,51)
-})
+}
+const labelTexture82=texture(256,128,paintOrderLabel82)
 const label82=plane(.22,.13,labelTexture82,.3,.38,.55,0)
 decks[0].add(label82)
 function refreshDispatch82(){
@@ -1289,6 +1385,7 @@ function refreshDispatch82(){
   band.scale.y=height
  }
  label82.visible=['deliver','done'].includes(pick.finish)
+ refreshTorn82()
 }
 refreshDispatch82()
 
@@ -1352,9 +1449,34 @@ function dispatchMenu82(){
  }
  const [action,next]=steps[pick.finish]
  menu82(g.t.address,g.t.product,[[action,()=>{
-  pick.finish=next
-  refreshDispatch82()
-  update82()
+  const complete=()=>{
+   pick.finish=next
+   refreshDispatch82()
+   update82()
+  }
+  if(pick.finish==='wrap'){
+   const height=Math.max(.24,...pick.stack.map(box=>box.y+box.h))-.167
+   wrapBands82.visible=true
+   return workAnimation82('wrap',complete,progress=>{
+    for(const band of wrapBands82.children){
+     const visibleHeight=Math.max(.004,height*progress)
+     band.position.y=.167+visibleHeight/2
+     band.scale.y=visibleHeight
+    }
+   },refreshDispatch82)
+  }
+  if(pick.finish==='print'){
+   paintOrderLabel82(labelTexture82.image.getContext('2d'))
+   labelTexture82.needsUpdate=true
+   const paper=printerPapers82.get(nearestStation82(printers82))
+   paper.visible=true
+   return workAnimation82('print',complete,progress=>{
+    paper.position.z=.19+progress*.104
+    paper.scale.z=Math.max(.012,progress*.20)
+   },()=>{paper.visible=false})
+  }
+  soundCue82('label')
+  complete()
  }]])
 }
 
@@ -1978,6 +2100,112 @@ function showEquipment82(){
  })
 }
 
+let sound82=null
+let wheelTravel82=0,nextReverse82=0
+let heardLift82={unit:null,height:0,reach:0}
+function activateSound82(event){
+ if(event&&!event.isTrusted||player.mute82)return
+ const Audio=window.AudioContext||window.webkitAudioContext
+ if(!Audio)return
+ try{
+  if(!sound82){
+   const context=new Audio()
+   const output=context.createGain()
+   output.gain.value=.29
+   output.connect(context.destination)
+   const size=context.sampleRate
+   const buffer=context.createBuffer(1,size,context.sampleRate)
+   const samples=buffer.getChannelData(0)
+   let previous=0
+   for(let i=0;i<size;i++){
+    previous=previous*.75+(Math.random()*2-1)*.25
+    samples[i]=previous
+   }
+   const rolling=context.createBufferSource(),filter=context.createBiquadFilter(),level=context.createGain()
+   rolling.buffer=buffer;rolling.loop=true
+   filter.type='lowpass';filter.frequency.value=310
+   level.gain.value=0
+   rolling.connect(filter).connect(level).connect(output)
+   rolling.start()
+   sound82={context,output,buffer,filter,level}
+  }
+  if(sound82.context.state!=='running')sound82.context.resume().catch(()=>{})
+ }catch{
+  // Audio may be unavailable in the embedding browser.
+ }
+}
+document.addEventListener('pointerdown',activateSound82)
+document.addEventListener('keydown',activateSound82)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&sound82)sound82.level.gain.setTargetAtTime(0,sound82.context.currentTime,.04)
+})
+
+function tone82(hz,duration,volume=.18,type='sine',delay=0){
+ if(!sound82||player.mute82)return
+ const {context,output}=sound82,at=context.currentTime+delay
+ const wave=context.createOscillator(),level=context.createGain()
+ wave.type=type;wave.frequency.value=hz
+ level.gain.setValueAtTime(.001,at)
+ level.gain.exponentialRampToValueAtTime(volume,at+.018)
+ level.gain.exponentialRampToValueAtTime(.001,at+duration)
+ wave.connect(level).connect(output)
+ wave.start(at);wave.stop(at+duration+.01)
+}
+function noise82(duration,hz,volume,delay=0){
+ if(!sound82||player.mute82)return
+ const {context,output,buffer}=sound82,at=context.currentTime+delay
+ const source=context.createBufferSource(),filter=context.createBiquadFilter(),level=context.createGain()
+ source.buffer=buffer
+ filter.type='bandpass';filter.frequency.value=hz
+ level.gain.setValueAtTime(.002,at)
+ level.gain.exponentialRampToValueAtTime(volume,at+.02)
+ level.gain.exponentialRampToValueAtTime(.002,at+duration)
+ source.connect(filter).connect(level).connect(output)
+ source.start(at);source.stop(at+duration+.01)
+}
+function soundCue82(cue){
+ switch(cue){
+  case 'scan': tone82(1000,.09);tone82(1430,.11,.14,'sine',.085);break
+  case 'reject': tone82(310,.14,.12,'triangle');tone82(225,.19,.12,'triangle',.13);break
+  case 'wrap': for(let i=0;i<4;i++)noise82(.25,1350,.23,i*.28);break
+  case 'print': for(let i=0;i<5;i++)noise82(.12,780,.27,i*.14);tone82(530,.11,.085,'triangle',.76);break
+  case 'label': noise82(.16,1900,.2);break
+ }
+}
+function driveSound82(dt,paused){
+ const truck=unit(),speed=truck&&!paused?Math.abs(velocity):0
+ const hydraulics=truck&&!paused&&heardLift82.unit===truck&&
+  (Math.abs(truck.h-heardLift82.height)>.001||Math.abs(truck.reach-heardLift82.reach)>.001)
+ heardLift82={unit:truck,height:truck?.h||0,reach:truck?.reach||0}
+ if(!sound82)return
+ const {context,filter,level}=sound82,at=context.currentTime
+ const nearby=paused?0:crewDrivers82.reduce((volume,driver)=>{
+  if(!driver.moving)return volume
+  return Math.max(volume,.085*(1-clamp(dist81(player,driver)/10,0,1)))
+ },0)
+ level.gain.setTargetAtTime(player.mute82?0:Math.min(.4,speed*.08)+(hydraulics?.12:0)+nearby,at,.065)
+ filter.frequency.setTargetAtTime(hydraulics?400:270+speed*72,at,.08)
+ if(speed>.08){
+  wheelTravel82+=speed*dt
+  if(wheelTravel82>=2.7){wheelTravel82=0;noise82(.085,260,.22)}
+ }
+ if(truck&&!paused&&vehicleType82(fleet.driver)===2&&velocity<-.18&&at>=nextReverse82){
+  tone82(680,.18,.13,'triangle')
+  nextReverse82=at+.73
+ }
+}
+function refreshSoundButton82(){
+ el('audio82').textContent=player.mute82?'Звук выключен':'Звук включён'
+ if(sound82)sound82.output.gain.setTargetAtTime(player.mute82?0:.29,sound82.context.currentTime,.04)
+}
+el('audio82').onclick=()=>{
+ player.mute82=!player.mute82
+ if(!player.mute82)activateSound82()
+ refreshSoundButton82()
+ save()
+}
+refreshSoundButton82()
+
 let prevFrame="",teamElapsed82=0
 function frame(now){
  const dt=clamp((now-last)/1000,0,.09);last=now
@@ -1995,6 +2223,7 @@ function frame(now){
  }
  if(now-autoSave>2400){autoSave=now;save()}
  }
+ driveSound82(dt,dialog.open||scanner82.open||document.hidden)
  requestAnimationFrame(frame)
 }
 size();mode();job();stepTeam82(0);walk(0);renderer.render(scene,cam);el('fail').hidden=true

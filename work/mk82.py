@@ -316,5 +316,10 @@ patch("for(let k=0;k<4;k++){\n const y=shelfY82(k)", """box(a-side*.56,shelfY82(
  for(let k=0;k<4;k++){
  const y=shelfY82(k)""")
 patch("y:1.58,t}","y:shelfY82(1)+.20,t}")
+patch('const hadOrder82=',Path('work-animation82').read_text()+'\nconst hadOrder82=')
+patch('<p id="fleetStats82"></p>', '<p id="fleetStats82"></p><button id="audio82"></button>')
+patch('let prevFrame="",teamElapsed82=0',Path('audio82').read_text()+'\nlet prevFrame="",teamElapsed82=0')
+patch(' if(now-autoSave>2400){autoSave=now;save()}\n }\n requestAnimationFrame(frame)',
+      ' if(now-autoSave>2400){autoSave=now;save()}\n }\n driveSound82(dt,dialog.open||scanner82.open||document.hidden)\n requestAnimationFrame(frame)')
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8212'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8213'"))

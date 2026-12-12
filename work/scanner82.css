@@ -11,3 +11,19 @@
 dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;outline-offset:2px}
 .equipmentPin82{position:absolute;transform:translate(-50%,-100%);pointer-events:none;padding:4px 7px;border-radius:6px;border:1px solid #8ce2ff;background:#092839e8;color:#cef5ff;font:bold 12px monospace;white-space:nowrap;z-index:2}
 .equipmentPin82.selected{border-color:#ffe8a6;background:#ffc04b;color:#152331}
+#scanner .carton{position:relative;padding-right:24px}
+#scanner .carton.torn82{background:linear-gradient(125deg,#d9a475,#e9bd89 64%,#ad744e)}
+#scanner .carton.torn82::before,#scanner .reader.torn82::before{content:'';position:absolute;pointer-events:none;right:5px;top:3px;width:54px;height:38px;background:repeating-linear-gradient(105deg,#462c23 0 3px,#92603d 4px 6px,#583629 7px 10px);clip-path:polygon(5% 39%,25% 35%,22% 12%,43% 24%,53% 4%,58% 36%,85% 22%,75% 47%,100% 61%,69% 65%,78% 96%,51% 76%,42% 97%,31% 68%,10% 80%,22% 54%)}
+#scanner .reader.torn82{background:linear-gradient(145deg,#895b44,#503527)}
+#scanner .reader.torn82::before{width:93px;height:67px;z-index:2;opacity:.86}
+#scanner .handScanner82{position:absolute;right:6%;bottom:4%;width:43px;height:33px;border-radius:10px 10px 6px 6px;background:#283f52;border:3px solid #6d8491;transform:rotate(-20deg);box-shadow:2px 6px 9px #0005;animation:scannerIn82 .23s ease-out}
+#scanner .handScanner82::after{content:'';position:absolute;inset:5px 8px auto;height:5px;background:#6afdb2;border-radius:4px}
+@keyframes scannerIn82{from{transform:translate(20px,30px) rotate(12deg);opacity:0}}
+.jobAnimation82{--progress:0;position:relative;height:min(118px,26dvh);margin:10px 0;background:#0c1b29;border:1px solid #425766;border-radius:8px;overflow:hidden}
+.jobAnimation82 i{position:absolute;display:block;left:50%;transform:translateX(-50%)}
+.jobAnimation82.print i:first-child{top:18%;width:128px;height:52%;border:5px solid #8194a2;border-radius:9px;background:#384c5d}
+.jobAnimation82.print i:nth-child(2){top:40%;z-index:1;width:90px;height:8px;border-radius:3px;background:#121c24}
+.jobAnimation82.print i:nth-child(3){top:45%;width:71px;height:calc(43% * var(--progress));background:repeating-linear-gradient(90deg,#172331 0 2px,#faf0d7 2px 4px,#172331 4px 5px,#faf0d7 5px 9px) center 72%/75% 40% no-repeat,#faf0d7;box-shadow:0 3px 4px #0006}
+.jobAnimation82.wrap i:first-child{bottom:15%;width:137px;height:8px;background:#a5734d}
+.jobAnimation82.wrap i:nth-child(2){bottom:23%;width:114px;height:53%;background:repeating-linear-gradient(90deg,#ba8d5e 0 49px,#795237 50px 52px)}
+.jobAnimation82.wrap i:nth-child(3){bottom:23%;width:116px;height:calc(53% * var(--progress));border-top:2px solid #b6e4ed;background:repeating-linear-gradient(-13deg,#8ec6d65c 0 8px,#e6faff70 9px 11px,#a3d8e66c 12px 19px)}

@@ -1,0 +1,68 @@
+const tearDecal82=texture(256,192,g=>{
+ const edge=[[7,90],[40,62],[24,44],[70,48],[76,12],[117,35],[163,24],[158,58],[215,74],[174,103],[194,140],[138,128],[115,164],[74,130],[42,147],[45,114]]
+ function path(){
+  g.beginPath()
+  edge.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))
+  g.closePath()
+ }
+ path();g.fillStyle='#37221b';g.fill()
+ g.lineJoin='round';g.lineWidth=7;g.strokeStyle='#e7c596';g.stroke()
+ g.save();path();g.clip()
+ for(let x=14;x<235;x+=8){
+  g.fillStyle=x%16===14?'#976844':'#573820'
+  g.fillRect(x,10,3,155)
+ }
+ g.restore()
+ g.strokeStyle='#6b432d';g.lineWidth=3
+ g.beginPath();g.moveTo(5,163);g.lineTo(45,111);g.moveTo(173,104);g.lineTo(233,120);g.stroke()
+})
+const tornFace82=plane(.28,.22,tearDecal82,0,0,0,0)
+tornFace82.material.transparent=true
+tornFace82.material.depthWrite=false
+tornFace82.visible=false
+function refreshTorn82(){
+ const id=order82[1]
+ tornFace82.visible=selectingBoxes82()&&!pick.removed[id]
+ if(!tornFace82.visible)return
+ const shelf=stock[id],side=shelf.n%2?-1:1
+ const matrix=new T.Matrix4(),point=new T.Vector3(),scale=new T.Vector3()
+ racks[shelf.r].getMatrixAt(bins82[id].at(-1)[0],matrix)
+ point.setFromMatrixPosition(matrix)
+ scale.setFromMatrixScale(matrix)
+ tornFace82.position.set(point.x-side*.514,point.y+scale.y*.06,point.z-.16)
+ tornFace82.rotation.y=-side*Math.PI/2
+ tornFace82.scale.y=Math.min(1,scale.y/.23)
+}
+
+function workAnimation82(kind,complete,animate,cleanup){
+ const view=document.createElement('div')
+ view.className='jobAnimation82 '+kind
+ view.setAttribute('role','status')
+ view.setAttribute('aria-label',kind==='print'?'Печать этикетки':'Обмотка поддона')
+ for(let i=0;i<3;i++)view.append(document.createElement('i'))
+ scanner82.querySelector('p').after(view)
+ const buttons=[...scanner82.querySelectorAll('button')]
+ buttons.slice(0,-1).forEach(button=>{button.disabled=true})
+ buttons.at(-1)?.focus()
+ soundCue82(kind)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const duration=reduced?120:kind==='print'?1050:1400
+ const begin=performance.now()
+ function frame(now){
+  if(!view.isConnected||!scanner82.open){
+   cleanup()
+   dirty81=true
+   return
+  }
+  const progress=clamp((now-begin)/duration,0,1)
+  view.style.setProperty('--progress',progress)
+  animate(progress)
+  renderer.render(scene,cam)
+  if(progress<1)requestAnimationFrame(frame)
+  else{
+   cleanup()
+   complete()
+  }
+ }
+ requestAnimationFrame(frame)
+}
