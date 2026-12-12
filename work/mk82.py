@@ -260,5 +260,27 @@ patch("const stack=fleet.driver===2,manual=fleet.driver===0", "const type=vehicl
 patch("return index===0?offset81", "return vehicleType82(index)===0?offset81")
 patch("id===0?-.60:0", "vehicleType82(id)===0?-.60:0")
 patch("id===2?.56:.4", "vehicleType82(id)===2?.56:.4")
+start=s.index('function walkBlock(x,z){')
+end=s.index('function nearest81(){',start)
+s=s[:start]+Path('motion82').read_text()+'\n'+s[end:]
+patch('if(fits81({...u,yaw},i))', 'if(fits81({...u,yaw},i,u))')
+patch('if(fits81({...u,reach},fleet.driver))', 'if(fits81({...u,reach},fleet.driver,u))')
+start=s.index(' const n=Math.max(1,Math.ceil(Math.abs(velocity*dt)/.035))')
+end=s.index(' const operator=operator82(u,i)',start)
+s=s[:start]+""" const along=velocity*dt,lateral=locked?0:side*dt*.38
+ const n=Math.max(1,Math.ceil(Math.hypot(along,lateral)/.035))
+ for(let j=0;j<n;j++){
+  const options=[[along/n,lateral/n]]
+  if(along&&lateral)options.push([along/n,0],[0,lateral/n])
+  const next=options.map(([forward,shift])=>offset81(u,forward,shift))
+   .find(candidate=>fits81({...u,...candidate},i,u))
+  if(!next){velocity=0;break}
+  Object.assign(u,next)
+ }
+"""+s[end:]
+patch("let prevFrame=\"\",teamElapsed82=0",Path('equipment-markers82').read_text()+'\nlet prevFrame="",teamElapsed82=0')
+patch(" cam.updateMatrixWorld()\n el('ui')", " cam.updateMatrixWorld()\n showEquipment82()\n el('ui')")
+patch("pin.hidden=point.z>1||point.z<0||", "pin.hidden=!exit||point.z>1||point.z<-1||")
+patch("'Техника · F'", "fleet.route>=0?'Следующая · F':'Найти технику · F'")
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8210'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8211'"))

@@ -48,6 +48,38 @@ assert ev("""()=>{
  Object.assign(fleet,snapshot);Object.assign(player,initial);clear();walk(0)
  return reached&&electricMoves
 }""")
+assert ev("""()=>{
+ const snapshot=structuredClone(fleet)
+ const initial={...player}
+ const truck=fleet.units[1]
+ Object.assign(truck,{x:0,z:-8,yaw:0,load:-1,h:0,reach:0})
+ Object.assign(fleet.pallets[1],{x:.23,z:-10.78,yaw:.18})
+ fleet.driver=1
+ const next=sign=>({...truck,...offset81(truck,sign*.03)})
+ const palletExit=!fits81(truck,1)&&fits81(next(-1),1,truck)&&!fits81(next(1),1,truck)
+ for(let i=0;i<60;i++)drive81(.02,0,1)
+ const leftPallet=truck.z>-7.8
+ Object.assign(fleet.pallets[1],snapshot.pallets[1])
+ Object.assign(truck,{x:0,z:-8,yaw:0})
+ Object.assign(fleet.units[2],{x:0,z:-9.59,yaw:0,h:0,reach:0,load:-1})
+ clear()
+ const vehicleExit=!fits81(truck,1)&&fits81(next(-1),1,truck)&&!fits81(next(1),1,truck)
+ for(let i=0;i<60;i++)drive81(.02,0,1)
+ const leftVehicle=truck.z>-7.8
+ Object.assign(fleet,snapshot);Object.assign(player,initial);clear();walk(0)
+ return palletExit&&leftPallet&&vehicleExit&&leftVehicle
+}"""), ev("[fleet.units,parking82]")
+assert ev("""()=>{
+ const initial={...player}
+ Object.assign(player,{x:-20,z:10,yaw:Math.PI/2,pitch:0})
+ handle81();walk(0)
+ const visible=equipmentPins82.filter(marker=>!marker.hidden)
+ const result=fleet.route===0&&visible.some(marker=>marker.classList.contains('selected'))&&
+  visible.every(marker=>marker.textContent.includes('м'))
+ fleet.route=-1
+ Object.assign(player,initial);walk(0)
+ return result
+}""")
 assert ev("picking() && !palletClaimed82() && !decks[0].visible")
 assert ev("stackModels82.map(stack=>stack.count/boards82.length)")==[5,7,10]
 assert ev("printers82.map(printer=>printer.name)")==['Принтер · начало ВБ','Принтер · начало ВК','Принтер · конец ВМ']
@@ -217,7 +249,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8210')
+desktop.goto('http://localhost:3000/?3d&v=8211')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
@@ -263,7 +295,9 @@ legacy=ev("""()=>{
  const state=structuredClone(player)
  delete state.layout82
  state.layout82=2
+ delete state.parking8211
  state.fleet.units=state.fleet.units.slice(0,3)
+ Object.assign(state.fleet.units[1],oldParking82[1])
  Object.assign(state,{x:6.4+1.86,z:-15})
  Object.assign(state.fleet.pallets[0],{x:6.4+1.86,z:-13,yaw:.7})
  state.fleet.driver=0
@@ -275,7 +309,7 @@ legacy_json=json.dumps(legacy)
 p.add_init_script("localStorage.setItem('sklad.8.walk.1', JSON.stringify("+legacy_json+"))")
 p.reload()
 assert ev("""()=>player.layout82===2 && fleet.driver===0 && pick.carry===284 &&
- fleet.units.length===6 && fleet.units.slice(3).every((u,i)=>u.x===parking82[i+3].x&&u.z===parking82[i+3].z) &&
+ fleet.units.length===6 && fleet.units[1].x===parking82[1].x && fleet.units.slice(3).every((u,i)=>u.x===parking82[i+3].x&&u.z===parking82[i+3].z) &&
  vehicleType82(5)===1""")
 assert ev("""()=>{
  fleet.driver=-1

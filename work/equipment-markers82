@@ -1,0 +1,25 @@
+const equipmentPins82=parking82.map(()=>{
+ const marker=document.createElement('span')
+ marker.className='equipmentPin82'
+ marker.hidden=true
+ el('ui').append(marker)
+ return marker
+})
+const equipmentNames82=['Рохля','Электророхля','Штабелёр']
+function showEquipment82(){
+ const seeking=!unit()&&(fleet.route>=0||(pick.finish==='deliver'&&!atGate82()))
+ equipmentPins82.forEach((marker,i)=>{
+  marker.hidden=true
+  if(!seeking)return
+  const vehicle=fleet.units[i]
+  const distance=dist81(player,vehicle)
+  if(distance>75)return
+  const position=new T.Vector3(vehicle.x,vehicleType82(i)===2?3.5:1.75,vehicle.z).project(cam)
+  if(position.z<=-1||position.z>=1||Math.abs(position.x)>.92||Math.abs(position.y)>.85)return
+  marker.hidden=false
+  marker.classList.toggle('selected',i===fleet.route)
+  marker.style.left=(position.x+1)*50+'%'
+  marker.style.top=(1-position.y)*50+'%'
+  marker.textContent=equipmentNames82[vehicleType82(i)]+' · '+Math.ceil(distance)+' м'
+ })
+}

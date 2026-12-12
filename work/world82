@@ -49,6 +49,8 @@ dialog::backdrop{background:#08192ca8}dialog p{line-height:1.5;color:#c5d8de}dia
 #scanner .laser{position:absolute;left:4%;right:4%;height:3px;background:#ff6551;animation:scan82 1.65s linear infinite alternate}
 @keyframes scan82{0%{top:5%;background:#ff6551}26%{background:#ff6551}27%,72%{background:#6bffb0}73%,100%{background:#ff6551}100%{top:95%}}
 dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;outline-offset:2px}
+.equipmentPin82{position:absolute;transform:translate(-50%,-100%);pointer-events:none;padding:4px 7px;border-radius:6px;border:1px solid #8ce2ff;background:#092839e8;color:#cef5ff;font:bold 12px monospace;white-space:nowrap;z-index:2}
+.equipmentPin82.selected{border-color:#ffe8a6;background:#ffc04b;color:#152331}
 </style>
 <div id="ui">
 <div class="hud" id="job"><small id="step">СКЛАД 3D / 8.2</small><b id="target"></b><span id="sku"></span></div>
@@ -145,19 +147,19 @@ const storageDeckY82=tier=>shelfY82(tier)+.04
 const rackHeight82=shelfY82(4)
 const stackerLift82=storageDeckY82(3)+.09
 const teamRows82=[2,6,11]
-const parking82=[
+const oldParking82=[
  {x:-52.5,z:11.5,yaw:Math.PI,type:0},
  {x:-55,z:12.25,yaw:0,type:1},
  {x:-57.5,z:12.25,yaw:0,type:2},
- // One electric jack is reserved above, plus one per picker as an alternative.
  ...teamRows82.map((_,i)=>({x:-50+2.5*i,z:8.05,yaw:Math.PI,type:1}))
 ]
+const parking82=oldParking82.map(slot=>({...slot,x:slot.x+23.5}))
 const vehicleType82=index=>parking82[index]?.type
 function reserveUnit82(slot){
  return {...slot,h:0,reach:0,load:-1}
 }
 const trainingDecks82=[
- {x:-47,z:12.8},{x:-44.9,z:12.8},{x:-42.8,z:12.8},{x:-40.7,z:12.8}
+ {x:-44,z:12.8},{x:-41.8,z:12.8},{x:-39.6,z:12.8},{x:-37.4,z:12.8}
 ]
 
 function remapPosition82(position){
@@ -171,10 +173,19 @@ function remapPosition82(position){
 function migrateLayout82(){
  if(player.layout82===2){
   if(player.fleet){
+   if(!player.parking8211){
+    player.fleet.units.forEach((u,i)=>{
+     const old=oldParking82[i]
+     if(old&&i!==player.fleet.driver&&u.load<0&&Math.hypot(u.x-old.x,u.z-old.z)<.15){
+      Object.assign(u,reserveUnit82(parking82[i]))
+     }
+    })
+   }
    for(const slot of parking82.slice(player.fleet.units.length)){
     player.fleet.units.push(reserveUnit82(slot))
    }
   }
+  player.parking8211=true
   return
  }
  if(player.fleet){
@@ -185,6 +196,7 @@ function migrateLayout82(){
   parked.pallets[0]=orderDeck
   player.fleet=parked
  }
+ player.parking8211=true
  player.layout82=2
 }
 function warehouseExit82(position){
@@ -546,25 +558,73 @@ function obstacles81(p,id,feet=false){
 }
 function walkBlock(x,z){
  if(blocked(x,z)||dispatchObstacle82(x,z,.27)||obstacles81({x,z},-1,true))return true
- return fleet.pallets.some((b,i)=>{if(i===0&&!palletClaimed82())return false;const a=relative(b,{x,z});return Math.abs(a.d)<.8&&Math.abs(a.l)<.85})
+ return fleet.pallets.some((b,i)=>{
+  if(i===0&&!palletClaimed82())return false
+  const a=relative(b,{x,z})
+  return Math.abs(a.d)<.8&&Math.abs(a.l)<.85
+ })
 }
-function fits81(p,id){
- const loaded=p.load>=0,tip=2.34+p.reach
- for(const d of [vehicleType82(id)===0?-.60:0,0,.48,1,1.45+p.reach,tip-.15]){
- const a=offset81(p,d)
- if(blocked(a.x,a.z,d<=0?.31:d>=1.45?(loaded?.66:vehicleType82(id)===2?.56:.4):.43)||dispatchObstacle82(a.x,a.z,d>=1.45&&loaded?.62:.35)||obstacles81(a,id))return false
- }
- for(let i=0;i<fleet.pallets.length;i++){
- if(p.load===i||(i===0&&!palletClaimed82()))continue
- const a=relative(p,fleet.pallets[i])
- if(a.d<-.86||a.d>tip+.6||Math.abs(a.l)>1.14)continue
- if(a.d<1.6&&Math.abs(a.l)<.94)return false
- if(a.d<tip+.535&&a.d>.6){
- if(loaded||p.h>.017||a.d<1.775+p.reach||Math.abs(a.l)+a.angle*.56>=.082)return false
- }
- }
- return true
+
+function truckPoints82(p,id){
+ const type=vehicleType82(id)
+ const offsets=type===0?[-.60,0,.48,1,1.45+p.reach,2.19+p.reach]:[0,.48,1,1.45+p.reach,2.19+p.reach]
+ return offsets.map(d=>({
+  ...offset81(p,d),
+  radius:d<=0?.31:d>=1.45?(p.load>=0?.66:type===2?.56:.4):.43,
+  fixtureRadius:d>=1.45&&p.load>=0?.62:.35
+ }))
 }
+
+function palletOverlap82(p,pallet){
+ const {d,l,angle}=relative(p,pallet),side=Math.abs(l)
+ const depth=2.34+p.reach+.535
+ if(d<-.86||d>depth||side>=1.14)return 0
+ if(d<1.6&&side<.94)return Math.min(d+.86,depth-d,1.14-side)
+ if(d>.6&&(p.load>=0||p.h>.017||d<1.775+p.reach||side+angle*.56>=.082)){
+  return Math.min(d+.86,depth-d,1.14-side)
+ }
+ return 0
+}
+function truckContacts82(p,id,points){
+ const contacts={}
+ const addVehicle=(other,key)=>{
+  if(dist81(other,p)>5.5+other.reach+p.reach)return
+  let depth=0
+  for(let d=.94;d<=2.37+other.reach;d+=.27){
+   const spot=offset81(other,d)
+   for(const point of points)depth=Math.max(depth,.85-dist81(point,spot))
+  }
+  if(depth>0)contacts[key]=depth
+ }
+ fleet.units.forEach((other,i)=>{if(i!==id)addVehicle(other,'truck'+i)})
+ const teamRigs=[
+  ...crewPickers82.map(agent=>agent.jack),
+  ...crewDrivers82.map(agent=>agent.rig)
+ ]
+ teamRigs.forEach(({root},i)=>addVehicle({
+  x:root.position.x,z:root.position.z,yaw:root.rotation.y,reach:0
+ },'crew'+i))
+ fleet.pallets.forEach((pallet,i)=>{
+  if(i===p.load||(i===0&&!palletClaimed82()))return
+  const depth=palletOverlap82(p,pallet)
+  if(depth>0)contacts['pallet'+i]=depth
+ })
+ return contacts
+}
+function fits81(p,id,previous=null){
+ const points=truckPoints82(p,id)
+ if(points.some(point=>blocked(point.x,point.z,point.radius)||
+  dispatchObstacle82(point.x,point.z,point.fixtureRadius)))return false
+ const contacts=truckContacts82(p,id,points)
+ const obstacles=Object.keys(contacts)
+ if(!obstacles.length)return true
+ if(!previous)return false
+ // Let a truck back or slide out of an overlap. Never admit a new obstacle
+ // or increase a penetration that was already present.
+ const existing=truckContacts82(previous,id,truckPoints82(previous,id))
+ return obstacles.every(key=>existing[key]>0&&contacts[key]<=existing[key]+.00001)
+}
+
 function nearest81(){
  let best=-1,min=1.65
  fleet.units.forEach((u,i)=>{const d=dist81(player,operator82(u,i));if(d<min){best=i;min=d}})
@@ -600,7 +660,7 @@ function hydraulics(dt){
  if(stack){
  const ext=+!!(pressed('KeyY')||held81.has('out'))- +!!(pressed('KeyH')||held81.has('in'))
  const reach=clamp(u.reach+ext*dt*.53,0,.82)
- if(fits81({...u,reach},fleet.driver))u.reach=reach
+ if(fits81({...u,reach},fleet.driver,u))u.reach=reach
  }
  const pump=manual&&(pumpQueued||(up&&!pumpHeld))
  pumpQueued=false
@@ -652,13 +712,17 @@ function drive81(dt,x,z){
  const side=pressed('KeyR')-pressed('KeyQ')+Number(held81.has('right'))-Number(held81.has('left'))
  const direction=clamp(x,-1,1)
  const yaw=u.yaw-(locked?0:direction*dt*1.55/(1+Math.abs(velocity)*.5))
- if(fits81({...u,yaw},i)){p.yaw+=yaw-u.yaw;u.yaw=yaw}
+ if(fits81({...u,yaw},i,u)){p.yaw+=yaw-u.yaw;u.yaw=yaw}
  wheelAngle+=(-direction*.45-wheelAngle)*Math.min(1,dt*9)
- const n=Math.max(1,Math.ceil(Math.abs(velocity*dt)/.035))
+ const along=velocity*dt,lateral=locked?0:side*dt*.38
+ const n=Math.max(1,Math.ceil(Math.hypot(along,lateral)/.035))
  for(let j=0;j<n;j++){
- const next=offset81(u,velocity*dt/n,locked?0:side*dt*.38/n)
- if(!fits81({...u,...next},i)){velocity=0;break}
- Object.assign(u,next)
+  const options=[[along/n,lateral/n]]
+  if(along&&lateral)options.push([along/n,0],[0,lateral/n])
+  const next=options.map(([forward,shift])=>offset81(u,forward,shift))
+   .find(candidate=>fits81({...u,...candidate},i,u))
+  if(!next){velocity=0;break}
+  Object.assign(u,next)
  }
  const operator=operator82(u,i)
  p.x=operator.x;p.z=operator.z
@@ -713,7 +777,7 @@ function render81(dt){
 }
 function ui81(){
  const u=unit(),i=vehicleType82(fleet.driver),near=nearest81()
- el('ride').textContent=u?'Оставить · F':near>=0?'Взять · '+types[vehicleType82(near)]:'Техника · F'
+ el('ride').textContent=u?'Оставить · F':near>=0?'Взять · '+types[vehicleType82(near)]:fleet.route>=0?'Следующая · F':'Найти технику · F'
  el('ctrl').hidden=!u;el('act').hidden=!!u
  el('tip').hidden=!!u
  if(!u)return
@@ -1301,6 +1365,7 @@ function walk(dt){
  const deep=cam.position.z<-4&&cam.position.z>-36&&Math.abs(cam.position.x-p.x)<2
  racks.forEach((m,i)=>m.visible=Math.abs(X(i)-p.x)<(top?26:deep?[8,14,22][p.level]:[21,34,55][p.level]))
  cam.updateMatrixWorld()
+ showEquipment82()
  el('ui').classList.toggle('driving',!!unit())
  if(completeDelivery82())return
  ui81()
@@ -1342,7 +1407,7 @@ if(fleet.route>=0){
  const dir=Math.atan2(a*cs-b*sn,-a*sn-b*cs)
  place=(exit?.name||types[vehicleType82(fleet.route)])+' · '+'↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8]+' '+Math.ceil(Math.hypot(a,b))+' м'
  const point=new T.Vector3(target.x,1.53,target.z).project(cam)
- pin.hidden=point.z>1||point.z<0||Math.abs(point.x)>.84||Math.abs(point.y)>.8
+ pin.hidden=!exit||point.z>1||point.z<-1||Math.abs(point.x)>.84||Math.abs(point.y)>.8
  pin.style.left=(point.x+1)*50+'%';pin.style.top=(1-point.y)*50+'%';pin.textContent=exit?.name||types[vehicleType82(fleet.route)]
  }
  el('where').textContent=place
@@ -1740,6 +1805,32 @@ function showTeamStats82(){
   name+' · свободно '+free+' из '+total).join(' / ')
  el('teamStats82').textContent='Собрано командой: '+orders+' · Принято паллет: '+accepted+
   ' · Размещено: '+stored+' · Пополнено коробок: '+replenished
+}
+
+const equipmentPins82=parking82.map(()=>{
+ const marker=document.createElement('span')
+ marker.className='equipmentPin82'
+ marker.hidden=true
+ el('ui').append(marker)
+ return marker
+})
+const equipmentNames82=['Рохля','Электророхля','Штабелёр']
+function showEquipment82(){
+ const seeking=!unit()&&(fleet.route>=0||(pick.finish==='deliver'&&!atGate82()))
+ equipmentPins82.forEach((marker,i)=>{
+  marker.hidden=true
+  if(!seeking)return
+  const vehicle=fleet.units[i]
+  const distance=dist81(player,vehicle)
+  if(distance>75)return
+  const position=new T.Vector3(vehicle.x,vehicleType82(i)===2?3.5:1.75,vehicle.z).project(cam)
+  if(position.z<=-1||position.z>=1||Math.abs(position.x)>.92||Math.abs(position.y)>.85)return
+  marker.hidden=false
+  marker.classList.toggle('selected',i===fleet.route)
+  marker.style.left=(position.x+1)*50+'%'
+  marker.style.top=(1-position.y)*50+'%'
+  marker.textContent=equipmentNames82[vehicleType82(i)]+' · '+Math.ceil(distance)+' м'
+ })
 }
 
 let prevFrame="",teamElapsed82=0

@@ -1,0 +1,68 @@
+function walkBlock(x,z){
+ if(blocked(x,z)||dispatchObstacle82(x,z,.27)||obstacles81({x,z},-1,true))return true
+ return fleet.pallets.some((b,i)=>{
+  if(i===0&&!palletClaimed82())return false
+  const a=relative(b,{x,z})
+  return Math.abs(a.d)<.8&&Math.abs(a.l)<.85
+ })
+}
+
+function truckPoints82(p,id){
+ const type=vehicleType82(id)
+ const offsets=type===0?[-.60,0,.48,1,1.45+p.reach,2.19+p.reach]:[0,.48,1,1.45+p.reach,2.19+p.reach]
+ return offsets.map(d=>({
+  ...offset81(p,d),
+  radius:d<=0?.31:d>=1.45?(p.load>=0?.66:type===2?.56:.4):.43,
+  fixtureRadius:d>=1.45&&p.load>=0?.62:.35
+ }))
+}
+
+function palletOverlap82(p,pallet){
+ const {d,l,angle}=relative(p,pallet),side=Math.abs(l)
+ const depth=2.34+p.reach+.535
+ if(d<-.86||d>depth||side>=1.14)return 0
+ if(d<1.6&&side<.94)return Math.min(d+.86,depth-d,1.14-side)
+ if(d>.6&&(p.load>=0||p.h>.017||d<1.775+p.reach||side+angle*.56>=.082)){
+  return Math.min(d+.86,depth-d,1.14-side)
+ }
+ return 0
+}
+function truckContacts82(p,id,points){
+ const contacts={}
+ const addVehicle=(other,key)=>{
+  if(dist81(other,p)>5.5+other.reach+p.reach)return
+  let depth=0
+  for(let d=.94;d<=2.37+other.reach;d+=.27){
+   const spot=offset81(other,d)
+   for(const point of points)depth=Math.max(depth,.85-dist81(point,spot))
+  }
+  if(depth>0)contacts[key]=depth
+ }
+ fleet.units.forEach((other,i)=>{if(i!==id)addVehicle(other,'truck'+i)})
+ const teamRigs=[
+  ...crewPickers82.map(agent=>agent.jack),
+  ...crewDrivers82.map(agent=>agent.rig)
+ ]
+ teamRigs.forEach(({root},i)=>addVehicle({
+  x:root.position.x,z:root.position.z,yaw:root.rotation.y,reach:0
+ },'crew'+i))
+ fleet.pallets.forEach((pallet,i)=>{
+  if(i===p.load||(i===0&&!palletClaimed82()))return
+  const depth=palletOverlap82(p,pallet)
+  if(depth>0)contacts['pallet'+i]=depth
+ })
+ return contacts
+}
+function fits81(p,id,previous=null){
+ const points=truckPoints82(p,id)
+ if(points.some(point=>blocked(point.x,point.z,point.radius)||
+  dispatchObstacle82(point.x,point.z,point.fixtureRadius)))return false
+ const contacts=truckContacts82(p,id,points)
+ const obstacles=Object.keys(contacts)
+ if(!obstacles.length)return true
+ if(!previous)return false
+ // Let a truck back or slide out of an overlap. Never admit a new obstacle
+ // or increase a penetration that was already present.
+ const existing=truckContacts82(previous,id,truckPoints82(previous,id))
+ return obstacles.every(key=>existing[key]>0&&contacts[key]<=existing[key]+.00001)
+}
