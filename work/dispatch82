@@ -118,6 +118,7 @@ function completeDelivery82(){
  clear()
  refreshDispatch82()
  el('order').textContent='ТСД · Итоги'
+ queueOrder82()
  update82()
  finish82()
  return true

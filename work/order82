@@ -1,3 +1,24 @@
-// Маршрут идёт по VH от ворот и по VI обратно.
-const order82=[284,297,315,356,338,323]
+const legacyOrder82=[284,297,315,356,338,323]
+let order82=legacyOrder82
 const bins82=stock.map(()=>[])
+
+function randomAddresses82(pool,count){
+ const candidates=[...pool]
+ for(let i=candidates.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[candidates[i],candidates[j]]=[candidates[j],candidates[i]]
+ }
+ return candidates.slice(0,count)
+}
+
+function generatePlayerOrder82(){
+ const pair=[3,7,9,13][Math.floor(Math.random()*4)]
+ const lines=[]
+ for(const r of [pair,pair+1]){
+  const bins=Array.from({length:30},(_,i)=>r*40+i+2)
+  const chosen=randomAddresses82(bins,3)
+  chosen.sort((a,b)=>r===pair?a-b:b-a)
+  lines.push(...chosen)
+ }
+ return lines
+}

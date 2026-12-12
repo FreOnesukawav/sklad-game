@@ -1,4 +1,7 @@
+const hadOrder82=!!player.pick82
 const pick=player.pick82??={stack:[],carry:null,removed:{},rejects:0}
+pick.lines??=hadOrder82?legacyOrder82:generatePlayerOrder82()
+order82=pick.lines
 if(!('station' in pick)){
  pick.station=pick.stack.length||pick.carry!==null?-1:null
  if(fleet.driver===0)player.yaw+=Math.PI
@@ -12,30 +15,44 @@ pick.finish??=pick.stack.length===order82.length?'wrap':'assemble'
 // Пересорт назначается один раз и переживает перезагрузку. Для второй
 // ячейки оставляем место и для бракованной, и для годной коробки.
 const mispickChance82=.22
-pick.foreign??=Object.fromEntries(order82.map(n=>{
- const count=Math.random()<mispickChance82?1+Math.floor(Math.random()*2):0
- return [n,count]
-}))
+function drawForeign82(){
+ for(const n of order82){
+  const mesh=racks[stock[n].r]
+  for(const [from] of bins82[n].slice(0,pick.foreign[n])){
+   mesh.setColorAt(from,new T.Color(0xb19369))
+   mesh.instanceColor.needsUpdate=true
+  }
+ }
+}
+function orderForeign82(){
+ return Object.fromEntries(order82.map(n=>[
+  n,Math.random()<mispickChance82?1+Math.floor(Math.random()*2):0
+ ]))
+}
+pick.foreign??=orderForeign82()
 const scanner82=el('scanner')
 const picking=()=>pick.finish!=='done'
 const selectingBoxes82=()=>palletClaimed82()&&pick.finish==='assemble'
 const left82=n=>bins82[n].length-(pick.removed[n]||0)
-// Чужие коробки занимают первые места. Годные уходят с конца массива.
-for(const n of order82){
- const mesh=racks[stock[n].r]
- for(const [from] of bins82[n].slice(0,pick.foreign[n])){
-  mesh.setColorAt(from,new T.Color(0xb19369))
-  mesh.instanceColor.needsUpdate=true
- }
-}
-function hide82(n,index){
+const removedMatrices82=[]
+const orderCartons82=joint(decks[0],0,0,0)
+drawForeign82()
+function hide82(n,index,remember=false){
  const [from,to]=bins82[n][index],mesh=racks[stock[n].r]
- for(let i=from;i<to;i++)mesh.setMatrixAt(i,new T.Matrix4().makeScale(0,0,0))
+ const zero=new T.Matrix4().makeScale(0,0,0)
+ for(let i=from;i<to;i++){
+  if(remember){
+   const matrix=new T.Matrix4()
+   mesh.getMatrixAt(i,matrix)
+   removedMatrices82.push({mesh,index:i,matrix})
+  }
+  mesh.setMatrixAt(i,zero)
+ }
  mesh.instanceMatrix.needsUpdate=true
 }
 function take82(n){
  if(left82(n)<=pick.foreign[n])throw Error('Пустая ячейка')
- hide82(n,left82(n)-1)
+ hide82(n,left82(n)-1,true)
  pick.removed[n]=(pick.removed[n]||0)+1
 }
 function weigh82(){
@@ -43,11 +60,11 @@ function weigh82(){
 }
 function draw82({n,slot,y,h}){
  const x=slot%2?.29:-.29,z=slot<2?-.265:.265
- part(decks[0],x,y+h/2,z,.56,h,.51,wood[n%6])
- part(decks[0],x,y+h/2,z,.065,h+.002,.512,0xffdb98)
+ part(orderCartons82,x,y+h/2,z,.56,h,.51,wood[n%6])
+ part(orderCartons82,x,y+h/2,z,.065,h+.002,.512,0xffdb98)
 }
 for(const id of Object.keys(pick.removed)){
- for(let i=left82(id);i<bins82[id].length;i++)hide82(id,i)
+ for(let i=left82(id);i<bins82[id].length;i++)hide82(id,i,true)
 }
 pick.stack.forEach(draw82)
 weigh82()
@@ -77,7 +94,10 @@ function menu82(title,info,actions,grid=false){
  scanner82.scrollTop=0
 }
 function finish82(){
- menu82('Заказ сдан',pick.stack.length+' коробок · брак '+pick.rejects+' · ворота 5.',[])
+ const ready=nextOrderReady82()
+ menu82('Заказ сдан',pick.stack.length+' коробок · брак '+pick.rejects+' · ворота 5.',[
+  [ready?'Принять новый заказ':'Ожидаем следующий заказ',startNewOrder82,{disabled:!ready}]
+ ])
 }
 el('order').onclick=()=>{
  dialog.close()
@@ -85,7 +105,7 @@ el('order').onclick=()=>{
  fleet.route=-1
  job();save();dirty81=true
 }
-if(!picking())el('order').textContent='ТСД · Итоги'
+if(!picking()){el('order').textContent='ТСД · Итоги';queueOrder82()}
 function update82(){
  fleet.route=-1;job();save();dirty81=true;if(scanner82.open)scanner82.close()
 }
@@ -112,7 +132,7 @@ function scan82(warning=''){
  if(pick.carry!==null)return layout82()
  const n=order82[pick.stack.length],t=stock[n]
  const count=pick.foreign[n]
- const damaged=n===297&&!pick.removed[n]
+ const damaged=n===order82[1]&&!pick.removed[n]
  const items=Array.from({length:left82(n)},(_,i)=>({
   id:i<count?n+2:n,damaged:damaged&&i===left82(n)-1
  }))
@@ -179,4 +199,43 @@ function layout82(){
   },{disabled:!!error}]
  })
  menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)
+}
+
+function nextOrderReady82(){
+ return pick.finish==='done'&&pick.nextAt!==undefined&&Date.now()>=pick.nextAt
+}
+function queueOrder82(){
+ pick.nextAt??=Date.now()+5000+Math.floor(Math.random()*8000)
+ const arrival=pick.nextAt
+ setTimeout(()=>{
+  if(pick.nextAt!==arrival||!nextOrderReady82())return
+  dirty81=true
+  el('order').textContent='ТСД · Новый заказ'
+  if(scanner82.open&&scanner82.querySelector('h2')?.textContent==='Заказ сдан')finish82()
+ },Math.max(0,pick.nextAt-Date.now())+10)
+}
+function startNewOrder82(){
+ if(!nextOrderReady82())return
+ for(const {mesh,index,matrix} of removedMatrices82.splice(0)){
+  mesh.setMatrixAt(index,matrix)
+  mesh.instanceMatrix.needsUpdate=true
+ }
+ for(const n of order82){
+  const mesh=racks[stock[n].r]
+  for(const [from] of bins82[n].slice(0,pick.foreign[n])){
+   mesh.setColorAt(from,new T.Color(wood[n%6]))
+   mesh.instanceColor.needsUpdate=true
+  }
+ }
+ for(const mesh of orderCartons82.children)mesh.material.dispose()
+ orderCartons82.clear()
+ order82=generatePlayerOrder82()
+ Object.assign(pick,{lines:order82,station:null,finish:'assemble',stack:[],carry:null,removed:{},rejects:0,
+  foreign:orderForeign82()})
+ delete pick.nextAt
+ drawForeign82()
+ weigh82()
+ refreshDispatch82()
+ el('order').textContent='ТСД · Текущий заказ'
+ update82()
 }

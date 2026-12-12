@@ -8,7 +8,7 @@ def patch(a,b):
  s=s.replace(a,b)
 patch('const wood=', Path('order82').read_text()+'\nconst wood=')
 patch('const layers=1+Math.floor(random()*3),h=', '''const naturalLayers=1+Math.floor(random()*3)
- const layers=!k&&order82.includes(n)?Math.max(2,naturalLayers):naturalLayers,h=''')
+ const layers=!k?Math.max(2,naturalLayers):naturalLayers,h=''')
 patch('const b=y+.2','const first82=batch.length\n const b=y+.2')
 patch('.043,.15,navy)}','.043,.15,navy)}\n if(!k)bins82[n].push([first82,batch.length])')
 patch('<dialog id="opts">','<dialog id="scanner"></dialog><dialog id="opts">')
@@ -27,8 +27,8 @@ end=s.index('const dialog=',start)
 s=s[:start]+"""function job(){
  const g=goal()
  el('step').textContent='ТСД · '+pick.stack.length+' / '+order82.length
- el('target').textContent=g?g.t.address:'Заказ сдан'
- el('sku').textContent=g?g.t.product:'Ворота 5'
+ el('target').textContent=g?g.t.address:nextOrderReady82()?'Новый заказ':'Заказ сдан'
+ el('sku').textContent=g?g.t.product:nextOrderReady82()?'Откройте ТСД, чтобы принять':'Ожидаем следующий заказ'
 }
 function check(){
  if(unit()||el('act').disabled)return
@@ -193,5 +193,20 @@ patch('const u=fleet.units[fleet.route],a=u.x-p.x,b=u.z-p.z', '''const u=fleet.u
 patch("place=types[fleet.route]+' · '", "place=(exit?.name||types[fleet.route])+' · '")
 patch('new T.Vector3(u.x,1.53,u.z).project(cam)', 'new T.Vector3(target.x,1.53,target.z).project(cam)')
 patch('pin.textContent=types[fleet.route]', 'pin.textContent=exit?.name||types[fleet.route]')
+patch('const wood=',Path('team-bins82').read_text()+'\nconst wood=')
+patch('box(a,y+.14,z,1.05,.105,1.67,0x94643f)', '''const crewStorage=k===1&&teamStorage82.has(n)
+ if(!crewStorage)box(a,y+.14,z,1.05,.105,1.67,0x94643f)''')
+patch('for(let l=0;l<layers;l++)for(let t of [-1,1]){', 'if(crewStorage)continue\n for(let l=0;l<layers;l++)for(let t of [-1,1]){')
+patch('<button id="order">','<p id="teamStats82" aria-live="polite"></p><button id="order">')
+patch('function settings(){clear();save();', 'function settings(){clear();showTeamStats82();save();')
+patch('let prevFrame=""',Path('team82').read_text()+'\nlet prevFrame="",teamElapsed82=0')
+patch(' const p=player\n const stamp=', """ const p=player
+ teamElapsed82+=dt
+ const teamFrame=teamElapsed82>=.04
+ const teamVisible=teamFrame&&stepTeam82(teamElapsed82)
+ if(teamFrame)teamElapsed82=0
+ const stamp=""")
+patch('if(dirty81||pumpQueued','if(teamVisible||dirty81||pumpQueued')
+patch('size();mode();job();walk(0);','size();mode();job();stepTeam82(0);walk(0);')
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8208'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8209'"))

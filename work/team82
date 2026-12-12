@@ -1,0 +1,378 @@
+// The crew works separate orders in VC, VG and VL while the player uses VH and VI.
+const teamStats82={orders:0,accepted:0,stored:0,replenished:0}
+const teamStock82=new Map([...teamStorage82].map(id=>[id,{missing:[],stored:0}]))
+const crewBoxes82=[]
+const crew82=[]
+const crewLabels82=new Map()
+function crewName82(agent,role){
+ if(!crewLabels82.has(role)){
+  const map=texture(256,64,g=>{
+   g.fillStyle='#13283d';g.fillRect(0,0,256,64)
+   g.textAlign='center';g.fillStyle='#fff1cc'
+   g.font='bold 28px Arial';g.fillText(role,128,42)
+  })
+  crewLabels82.set(role,new T.SpriteMaterial({map}))
+ }
+ const name=new T.Sprite(crewLabels82.get(role))
+ name.position.y=2.04;name.scale.set(1.45,.36,1)
+ agent.model.root.add(name)
+}
+
+
+function crewWorker82(color,female=false){
+ const root=joint(scene,0,0,0)
+ const skinTone=female?0xb67e62:skin
+ part(root,0,1.14,0,.39,.5,.28,color)
+ part(root,0,1.31,-.149,.3,.06,.02,0xffe98a)
+ part(root,0,1.54,0,.29,.32,.28,skinTone,true)
+ part(root,0,1.69,0,.36,.15,.34,female?0x2a8799:gold,true)
+ if(female)part(root,0,1.5,.15,.13,.16,.12,0x513b33,true)
+ const legs=[],arms=[]
+ for(const side of [-1,1]){
+  const leg=joint(root,side*.116,.89,0)
+  part(leg,0,-.37,0,.16,.74,.19,cloth)
+  part(leg,0,-.76,-.044,.17,.13,.28,boot)
+  legs.push(leg)
+  const arm=joint(root,side*.248,1.35,0)
+  part(arm,0,-.235,0,.11,.44,.12,color)
+  part(arm,0,-.455,0,.095,.12,.1,skinTone,true)
+  arms.push(arm)
+ }
+ return {root,legs,arms,phase:0}
+}
+
+function crewRig82(type){
+ const rig=buildTruck(type)
+ for(const hand of rig.hands){
+  hand.grip.visible=hand.upper.visible=hand.fore.visible=false
+ }
+ return rig
+}
+
+function crewPallet82(color){
+ const root=joint(scene,0,0,0)
+ buildPallet82(root)
+ const boxes=[]
+ for(let i=0;i<4;i++){
+  const x=i%2?.28:-.28,z=i<2?-.25:.25
+  const carton=joint(root,x,.318,z)
+  part(carton,0,0,0,.54,.30,.48,color)
+  part(carton,0,.151,0,.063,.008,.485,0xecc88d)
+  boxes.push(carton)
+ }
+ const cargo={root,boxes}
+ crewBoxes82.push(cargo)
+ return cargo
+}
+
+function showCrewPallet82(cargo,point,height,yaw,count){
+ cargo.root.position.set(point.x,height,point.z)
+ cargo.root.rotation.y=yaw
+ cargo.count=count
+ cargo.boxes.forEach((box,i)=>{box.visible=i<count})
+}
+
+function crewAgent82(point,color,speed,female=false){
+ const model=crewWorker82(color,female)
+ const agent={...point,yaw:point.yaw||0,model,speed,path:[],wait:0,next:null,working:false}
+ crew82.push(agent)
+ return agent
+}
+
+function shelfPoint82(id){
+ const t=stock[id]
+ return {x:X(t.r),z:-2*Math.floor((t.n-1)/2)-1,r:t.r,side:t.n%2?-1:1}
+}
+
+function crewRoute82(agent,target){
+ const path=[]
+ const fromHall=agent.z>6.5,toHall=target.z>6.5
+ if(agent.z<0&&target.r!==agent.r){
+  path.push({x:X(agent.r),z:agent.z},{x:X(agent.r),z:2.55})
+ }
+ if(fromHall&&!toHall){
+  path.push({x:-1.1,z:8.5},{x:-1.1,z:3.85})
+ }else if(!fromHall&&toHall){
+  path.push({x:1.1,z:3.85},{x:1.1,z:8.5})
+ }
+ if(target.r!==undefined&&(target.r!==agent.r||fromHall)){
+  path.push({x:X(target.r),z:2.55})
+ }
+ if(target.r!==undefined&&target.z<0)path.push({x:X(target.r),z:target.z})
+ path.push(target)
+ return path
+}
+
+function sendCrew82(agent,target,arrive){
+ agent.path=crewRoute82(agent,target)
+ agent.next=()=>{
+  agent.r=target.r
+  arrive()
+ }
+ agent.working=false
+}
+
+function crewWait82(agent,seconds,next,working=false){
+ agent.wait=seconds
+ agent.next=next
+ agent.working=working
+}
+
+function playerAhead82(agent,dx,dz,distance){
+ // Stop briefly if the player or their load is directly ahead.
+ if(distance<.03)return false
+ const points=[player]
+ const truck=unit()
+ if(truck)points.push(...(truck.load>=0?[fleet.pallets[truck.load]]:[]),truck)
+ return points.some(point=>{
+  const x=point.x-agent.x,z=point.z-agent.z
+  const along=(x*dx+z*dz)/distance,lateral=Math.abs(x*dz-z*dx)/distance
+  return along>.04&&along<1.6&&lateral<(truck?.84:.68)
+ })
+}
+
+function advanceCrewAgent82(agent,dt){
+ agent.moving=false
+ if(agent.wait>0){
+  agent.wait-=dt
+  if(agent.wait>0)return
+ }
+ while(agent.path.length){
+  const target=agent.path[0],dx=target.x-agent.x,dz=target.z-agent.z
+  const distance=Math.hypot(dx,dz)
+  if(distance<.025){agent.path.shift();continue}
+  const angle=Math.atan2(-dx,-dz)
+  agent.yaw+=Math.atan2(Math.sin(angle-agent.yaw),Math.cos(angle-agent.yaw))*Math.min(1,dt*7)
+  if(playerAhead82(agent,dx,dz,distance))return
+  const step=Math.min(distance,agent.speed*dt)/distance
+  agent.x+=dx*step;agent.z+=dz*step;agent.moving=true
+  return
+ }
+ const next=agent.next
+ agent.next=null
+ agent.working=false
+ if(next)next()
+}
+
+function animateCrew82(agent,dt){
+ const {root,legs,arms}=agent.model
+ root.visible=dist81(agent,player)<35
+ root.position.set(agent.x,0,agent.z)
+ root.rotation.y=agent.yaw
+ agent.model.phase+=dt*(agent.moving?8:4)
+ const stride=Math.sin(agent.model.phase)*(agent.moving?.51:0)
+ legs.forEach((leg,i)=>{leg.rotation.x=(i===0?stride:-stride)})
+ arms.forEach((arm,i)=>{arm.rotation.x=agent.working?(i===0?-1.03:-.47):(i===0?-stride:stride)})
+}
+
+function crewTake82(id){
+ const cell=teamStock82.get(id)
+ const index=bins82[id].length-cell.missing.length-1
+ if(index<0)return false
+ const [from,to]=bins82[id][index],mesh=racks[stock[id].r]
+ const matrices=[]
+ for(let i=from;i<to;i++){
+  const matrix=new T.Matrix4()
+  mesh.getMatrixAt(i,matrix);matrices.push(matrix)
+ }
+ cell.missing.push({from,matrices})
+ hide82(id,index)
+ return true
+}
+
+function crewRefill82(id){
+ const cell=teamStock82.get(id),mesh=racks[stock[id].r]
+ while(cell.stored&&cell.missing.length){
+  const {from,matrices}=cell.missing.pop()
+  matrices.forEach((matrix,i)=>mesh.setMatrixAt(from+i,matrix))
+  cell.stored--
+  teamStats82.replenished++
+ }
+ mesh.instanceMatrix.needsUpdate=true
+}
+
+function nextCrewPick82(agent){
+ if(!agent.order.length){
+  const available=teamBins82[agent.lane].filter(id=>teamStock82.get(id).missing.length<bins82[id].length)
+  if(available.length<3)return crewWait82(agent,2,()=>nextCrewPick82(agent))
+  agent.order=randomAddresses82(available,Math.random()<.5?3:4).sort((a,b)=>a-b)
+ }
+ const id=agent.order[0]
+ if(teamStock82.get(id).missing.length>=bins82[id].length)return crewWait82(agent,2,()=>nextCrewPick82(agent))
+ const shelf=shelfPoint82(id)
+ const target={...shelf,x:shelf.x+shelf.side*1.36}
+ sendCrew82(agent,target,()=>{
+  agent.yaw=-shelf.side*Math.PI/2
+  crewWait82(agent,1.8,()=>{
+   if(!crewTake82(id))return nextCrewPick82(agent)
+   agent.order.shift()
+   agent.boxes++
+   if(agent.order.length)return nextCrewPick82(agent)
+   const gate={x:(agent.lane+1.5)*5,z:11.5}
+   sendCrew82(agent,gate,()=>{
+    teamStats82.orders++
+    agent.staged={...gate,yaw:agent.yaw}
+    crewWait82(agent,6+Math.random()*12,()=>{
+     agent.boxes=0;agent.staged=null
+     nextCrewPick82(agent)
+    })
+   })
+  },true)
+ })
+}
+
+const crewPickers82=teamRows82.map((r,lane)=>{
+ const agent=crewAgent82({x:X(r),z:-2,r},0xf3a730,2.4)
+ crewName82(agent,'Наборщик')
+ Object.assign(agent,{lane,order:[],boxes:0,staged:null,cargo:crewPallet82(0xc49362)})
+ agent.jack=crewRig82(0)
+ crewWait82(agent,1+Math.random()*5,()=>nextCrewPick82(agent))
+ return agent
+})
+
+const inbound82=teamRows82.map((_,i)=>({
+ lane:i,point:{x:(i-3.5)*5,z:11.75},cargo:crewPallet82(0xbb9a69),
+ phase:'scheduled',delay:2+i*4,id:null
+}))
+
+function nextReceipt82(agent){
+ const lot=inbound82.find(l=>l.lane%2===agent.lane&&l.phase==='waiting')
+ if(!lot)return crewWait82(agent,1,()=>nextReceipt82(agent))
+ lot.phase='inspection'
+ sendCrew82(agent,{x:lot.point.x+1.2,z:lot.point.z-.3},()=>{
+  agent.yaw=Math.PI/2
+  crewWait82(agent,3,()=>{
+   lot.phase='accepted'
+   teamStats82.accepted++
+   nextReceipt82(agent)
+  },true)
+ })
+}
+const crewReceivers82=[0,1].map(lane=>{
+ const agent=crewAgent82({x:-19+lane*11,z:12.9},0x349eb0,2.05,true)
+ crewName82(agent,'Приёмщица')
+ agent.lane=lane
+ crewWait82(agent,1,()=>nextReceipt82(agent))
+ return agent
+})
+
+const storedModels82=new Map([...teamStorage82].map(id=>[id,crewPallet82(0xbb9a69)]))
+
+function rackPosition82(id){
+ const shelf=shelfPoint82(id)
+ return {x:shelf.x+shelf.side*rackOffset82,z:shelf.z}
+}
+function shelfTransfer82(agent,id,drop){
+ const shelf=shelfPoint82(id)
+ sendCrew82(agent,{...shelf,x:shelf.x+shelf.side*1.34},()=>{
+  agent.yaw=-shelf.side*Math.PI/2
+  agent.lifting=drop?'up':'down'
+  if(!drop)agent.refill=id
+  crewWait82(agent,2,()=>{
+   agent.lifting=null
+   agent.refill=null
+   agent.lift=.12
+   if(drop){
+    teamStock82.get(id).stored=4
+    agent.lot.phase='stored'
+    agent.lot.delay=20
+    agent.lot=null
+    teamStats82.stored++
+   }else crewRefill82(id)
+   nextCrewDrive82(agent)
+  },true)
+ })
+}
+function nextCrewDrive82(agent){
+ const bins=teamBins82[agent.lane]
+ const refill=bins.find(id=>{const cell=teamStock82.get(id);return cell.stored&&cell.missing.length>=2})
+ if(refill!==undefined)return shelfTransfer82(agent,refill,false)
+ const lot=inbound82[agent.lane]
+ if(lot.phase!=='accepted')return crewWait82(agent,1.6,()=>nextCrewDrive82(agent))
+ const id=lot.id
+ sendCrew82(agent,{x:lot.point.x,z:lot.point.z-1.79},()=>{
+  agent.yaw=Math.PI
+  lot.phase='hauling'
+  agent.lot=lot
+  shelfTransfer82(agent,id,true)
+ })
+}
+
+const crewDrivers82=teamRows82.map((_,lane)=>{
+ const agent=crewAgent82({x:-19+lane*5,z:8.2,yaw:Math.PI},0xdf6342,3.8)
+ crewName82(agent,'Водитель')
+ Object.assign(agent,{lane,rig:crewRig82(2),lot:null,lift:.12,lifting:null,refill:null,
+  refillCargo:crewPallet82(0xbb9a69)})
+ crewWait82(agent,2,()=>nextCrewDrive82(agent))
+ return agent
+})
+
+function stepTeam82(dt){
+ for(const lot of inbound82){
+  if(lot.phase==='scheduled'||lot.phase==='stored'){
+   lot.delay-=dt
+   if(lot.delay<=0){
+    const space=teamBins82[lot.lane].filter(id=>!teamStock82.get(id).stored)
+    space.sort((a,b)=>teamStock82.get(b).missing.length-teamStock82.get(a).missing.length)
+    if(space.length){
+     lot.id=space[0]
+     lot.phase='waiting'
+    }else lot.delay=2
+   }
+  }
+ }
+ for(const agent of crew82){
+  advanceCrewAgent82(agent,dt)
+  animateCrew82(agent,dt)
+ }
+ for(const agent of crewPickers82){
+  const jack=offset81({x:agent.x,z:agent.z,yaw:agent.yaw},-1.0)
+  agent.jack.root.position.set(jack.x,0,jack.z)
+  agent.jack.root.rotation.y=agent.yaw+Math.PI
+  agent.jack.root.visible=agent.model.root.visible
+  const cargoPosition=agent.staged||offset81({x:agent.x,z:agent.z,yaw:agent.yaw},-2.79)
+  showCrewPallet82(agent.cargo,cargoPosition,0,agent.staged?.yaw??agent.yaw,agent.boxes)
+  agent.cargo.active=true
+ }
+ for(const lot of inbound82){
+  lot.cargo.active=['waiting','inspection','accepted','hauling'].includes(lot.phase)
+  if(lot.phase!=='hauling')showCrewPallet82(lot.cargo,lot.point,0,Math.PI,4)
+ }
+ for(const agent of crewDrivers82){
+  if(agent.lifting)agent.lift=agent.lifting==='up'?2-agent.wait*.94:.12+agent.wait*.94
+  agent.rig.root.position.set(agent.x,0,agent.z)
+  agent.rig.root.rotation.y=agent.yaw
+  agent.rig.carriage.position.y=agent.lift
+  agent.rig.root.visible=agent.model.root.visible
+  for(const wheel of agent.rig.wheels){
+   if(agent.moving)wheel.hub.rotation.x-=agent.speed*dt/wheel.r
+  }
+  for(const leg of agent.model.legs)leg.rotation.x=0
+  for(const arm of agent.model.arms)arm.rotation.x=-1.05
+  agent.refillCargo.active=agent.refill!==null
+  if(agent.refillCargo.active){
+   const cell=teamStock82.get(agent.refill)
+   showCrewPallet82(agent.refillCargo,offset81(agent,1.79),agent.lift,agent.yaw,cell.stored)
+  }
+  if(agent.lot)showCrewPallet82(agent.lot.cargo,offset81(agent,1.79),agent.lift,agent.yaw,4)
+  // The driver stands at the rear controls.
+  const operator=offset81(agent,-.51)
+  agent.model.root.position.set(operator.x,0,operator.z)
+ }
+ for(const [id,cargo] of storedModels82){
+  const cell=teamStock82.get(id)
+  cargo.active=cell.stored>0&&!crewDrivers82.some(driver=>driver.refill===id)
+  if(cargo.active)showCrewPallet82(cargo,rackPosition82(id),1.69,Math.PI/2,cell.stored)
+ }
+ for(const cargo of crewBoxes82){
+  const {x,z}=cargo.root.position
+  cargo.root.visible=!!cargo.active&&dist81({x,z},player)<36
+ }
+ return crew82.some(agent=>agent.model.root.visible)
+}
+
+function showTeamStats82(){
+ const {orders,accepted,stored,replenished}=teamStats82
+ el('teamStats82').textContent='Собрано командой: '+orders+' · Принято паллет: '+accepted+
+  ' · Размещено: '+stored+' · Пополнено коробок: '+replenished
+}

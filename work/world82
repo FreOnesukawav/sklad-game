@@ -59,7 +59,7 @@ dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;out
 <div id="ctrl" hidden><button id="left">← Q</button><button id="right">R →</button><button id="out">Вылет Y</button><button id="in">Назад H</button><button id="up">↑ T</button><button id="down">Опустить · G</button><button id="brake">Стоп</button></div>
 <button id="act">Проверить</button>
 </div>
-<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
+<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><p id="teamStats82" aria-live="polite"></p><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
 <p>Подойдите к цели пешком для сканирования или укладки.</p>
 <p>Движение · WASD или джойстик. В окнах · WASD и пробел или Enter. Обзор — мышью без нажатия или пальцем. Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор. Смена камеры — C.</p>
 <p>F — найти, взять или оставить технику. W/S — ход, A/D — руль. На ручной рохле W тянет её за вами, S подаёт вилы к поддону, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды нажмите T. Чтобы опустить груз, нажмите G. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
@@ -241,9 +241,34 @@ for(let s of [-1,1]){
  label(s<0?623:624,s*10,3.3,6.2,7,1.25,Math.PI)
  label(626,s*4.6,3.2,5.8,3.4,1)
 }
-// Маршрут идёт по VH от ворот и по VI обратно.
-const order82=[284,297,315,356,338,323]
+const legacyOrder82=[284,297,315,356,338,323]
+let order82=legacyOrder82
 const bins82=stock.map(()=>[])
+
+function randomAddresses82(pool,count){
+ const candidates=[...pool]
+ for(let i=candidates.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[candidates[i],candidates[j]]=[candidates[j],candidates[i]]
+ }
+ return candidates.slice(0,count)
+}
+
+function generatePlayerOrder82(){
+ const pair=[3,7,9,13][Math.floor(Math.random()*4)]
+ const lines=[]
+ for(const r of [pair,pair+1]){
+  const bins=Array.from({length:30},(_,i)=>r*40+i+2)
+  const chosen=randomAddresses82(bins,3)
+  chosen.sort((a,b)=>r===pair?a-b:b-a)
+  lines.push(...chosen)
+ }
+ return lines
+}
+
+const teamRows82=[2,6,11]
+const teamBins82=teamRows82.map(r=>[5,9,13,17].map(n=>r*40+n-1))
+const teamStorage82=new Set(teamBins82.flat())
 
 const wood=[0xc49160,0xe4b575,0xc99462,0xc19872,0xdca466,0xf2cca0]
 for(let i=0;i<15;i++){
@@ -266,9 +291,11 @@ for(let i=0;i<15;i++){
  const z=-j*2-1,n=i*40+j*2+(side>0?1:0)
  if(!k)label(n,a-side*.642,1.65,z,.83,.249,-side*Math.PI/2)
  if(k&&random()<.13)continue
- box(a,y+.14,z,1.05,.105,1.67,0x94643f)
+ const crewStorage=k===1&&teamStorage82.has(n)
+ if(!crewStorage)box(a,y+.14,z,1.05,.105,1.67,0x94643f)
  const naturalLayers=1+Math.floor(random()*3)
- const layers=!k&&order82.includes(n)?Math.max(2,naturalLayers):naturalLayers,h=(.68+random()*.4)/layers
+ const layers=!k?Math.max(2,naturalLayers):naturalLayers,h=(.68+random()*.4)/layers
+ if(crewStorage)continue
  for(let l=0;l<layers;l++)for(let t of [-1,1]){
  const first82=batch.length
  const b=y+.2+(l+.5)*h,c=z+t*.403
@@ -701,7 +728,10 @@ function mode(){
 function blocked(x,z,r=.34){
  return walls.some(([l,h,a,b])=>x>l-r&&x<h+r&&z>a-r&&z<b+r)
 }
+const hadOrder82=!!player.pick82
 const pick=player.pick82??={stack:[],carry:null,removed:{},rejects:0}
+pick.lines??=hadOrder82?legacyOrder82:generatePlayerOrder82()
+order82=pick.lines
 if(!('station' in pick)){
  pick.station=pick.stack.length||pick.carry!==null?-1:null
  if(fleet.driver===0)player.yaw+=Math.PI
@@ -715,30 +745,44 @@ pick.finish??=pick.stack.length===order82.length?'wrap':'assemble'
 // Пересорт назначается один раз и переживает перезагрузку. Для второй
 // ячейки оставляем место и для бракованной, и для годной коробки.
 const mispickChance82=.22
-pick.foreign??=Object.fromEntries(order82.map(n=>{
- const count=Math.random()<mispickChance82?1+Math.floor(Math.random()*2):0
- return [n,count]
-}))
+function drawForeign82(){
+ for(const n of order82){
+  const mesh=racks[stock[n].r]
+  for(const [from] of bins82[n].slice(0,pick.foreign[n])){
+   mesh.setColorAt(from,new T.Color(0xb19369))
+   mesh.instanceColor.needsUpdate=true
+  }
+ }
+}
+function orderForeign82(){
+ return Object.fromEntries(order82.map(n=>[
+  n,Math.random()<mispickChance82?1+Math.floor(Math.random()*2):0
+ ]))
+}
+pick.foreign??=orderForeign82()
 const scanner82=el('scanner')
 const picking=()=>pick.finish!=='done'
 const selectingBoxes82=()=>palletClaimed82()&&pick.finish==='assemble'
 const left82=n=>bins82[n].length-(pick.removed[n]||0)
-// Чужие коробки занимают первые места. Годные уходят с конца массива.
-for(const n of order82){
- const mesh=racks[stock[n].r]
- for(const [from] of bins82[n].slice(0,pick.foreign[n])){
-  mesh.setColorAt(from,new T.Color(0xb19369))
-  mesh.instanceColor.needsUpdate=true
- }
-}
-function hide82(n,index){
+const removedMatrices82=[]
+const orderCartons82=joint(decks[0],0,0,0)
+drawForeign82()
+function hide82(n,index,remember=false){
  const [from,to]=bins82[n][index],mesh=racks[stock[n].r]
- for(let i=from;i<to;i++)mesh.setMatrixAt(i,new T.Matrix4().makeScale(0,0,0))
+ const zero=new T.Matrix4().makeScale(0,0,0)
+ for(let i=from;i<to;i++){
+  if(remember){
+   const matrix=new T.Matrix4()
+   mesh.getMatrixAt(i,matrix)
+   removedMatrices82.push({mesh,index:i,matrix})
+  }
+  mesh.setMatrixAt(i,zero)
+ }
  mesh.instanceMatrix.needsUpdate=true
 }
 function take82(n){
  if(left82(n)<=pick.foreign[n])throw Error('Пустая ячейка')
- hide82(n,left82(n)-1)
+ hide82(n,left82(n)-1,true)
  pick.removed[n]=(pick.removed[n]||0)+1
 }
 function weigh82(){
@@ -746,11 +790,11 @@ function weigh82(){
 }
 function draw82({n,slot,y,h}){
  const x=slot%2?.29:-.29,z=slot<2?-.265:.265
- part(decks[0],x,y+h/2,z,.56,h,.51,wood[n%6])
- part(decks[0],x,y+h/2,z,.065,h+.002,.512,0xffdb98)
+ part(orderCartons82,x,y+h/2,z,.56,h,.51,wood[n%6])
+ part(orderCartons82,x,y+h/2,z,.065,h+.002,.512,0xffdb98)
 }
 for(const id of Object.keys(pick.removed)){
- for(let i=left82(id);i<bins82[id].length;i++)hide82(id,i)
+ for(let i=left82(id);i<bins82[id].length;i++)hide82(id,i,true)
 }
 pick.stack.forEach(draw82)
 weigh82()
@@ -780,7 +824,10 @@ function menu82(title,info,actions,grid=false){
  scanner82.scrollTop=0
 }
 function finish82(){
- menu82('Заказ сдан',pick.stack.length+' коробок · брак '+pick.rejects+' · ворота 5.',[])
+ const ready=nextOrderReady82()
+ menu82('Заказ сдан',pick.stack.length+' коробок · брак '+pick.rejects+' · ворота 5.',[
+  [ready?'Принять новый заказ':'Ожидаем следующий заказ',startNewOrder82,{disabled:!ready}]
+ ])
 }
 el('order').onclick=()=>{
  dialog.close()
@@ -788,7 +835,7 @@ el('order').onclick=()=>{
  fleet.route=-1
  job();save();dirty81=true
 }
-if(!picking())el('order').textContent='ТСД · Итоги'
+if(!picking()){el('order').textContent='ТСД · Итоги';queueOrder82()}
 function update82(){
  fleet.route=-1;job();save();dirty81=true;if(scanner82.open)scanner82.close()
 }
@@ -815,7 +862,7 @@ function scan82(warning=''){
  if(pick.carry!==null)return layout82()
  const n=order82[pick.stack.length],t=stock[n]
  const count=pick.foreign[n]
- const damaged=n===297&&!pick.removed[n]
+ const damaged=n===order82[1]&&!pick.removed[n]
  const items=Array.from({length:left82(n)},(_,i)=>({
   id:i<count?n+2:n,damaged:damaged&&i===left82(n)-1
  }))
@@ -882,6 +929,45 @@ function layout82(){
   },{disabled:!!error}]
  })
  menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)
+}
+
+function nextOrderReady82(){
+ return pick.finish==='done'&&pick.nextAt!==undefined&&Date.now()>=pick.nextAt
+}
+function queueOrder82(){
+ pick.nextAt??=Date.now()+5000+Math.floor(Math.random()*8000)
+ const arrival=pick.nextAt
+ setTimeout(()=>{
+  if(pick.nextAt!==arrival||!nextOrderReady82())return
+  dirty81=true
+  el('order').textContent='ТСД · Новый заказ'
+  if(scanner82.open&&scanner82.querySelector('h2')?.textContent==='Заказ сдан')finish82()
+ },Math.max(0,pick.nextAt-Date.now())+10)
+}
+function startNewOrder82(){
+ if(!nextOrderReady82())return
+ for(const {mesh,index,matrix} of removedMatrices82.splice(0)){
+  mesh.setMatrixAt(index,matrix)
+  mesh.instanceMatrix.needsUpdate=true
+ }
+ for(const n of order82){
+  const mesh=racks[stock[n].r]
+  for(const [from] of bins82[n].slice(0,pick.foreign[n])){
+   mesh.setColorAt(from,new T.Color(wood[n%6]))
+   mesh.instanceColor.needsUpdate=true
+  }
+ }
+ for(const mesh of orderCartons82.children)mesh.material.dispose()
+ orderCartons82.clear()
+ order82=generatePlayerOrder82()
+ Object.assign(pick,{lines:order82,station:null,finish:'assemble',stack:[],carry:null,removed:{},rejects:0,
+  foreign:orderForeign82()})
+ delete pick.nextAt
+ drawForeign82()
+ weigh82()
+ refreshDispatch82()
+ el('order').textContent='ТСД · Текущий заказ'
+ update82()
 }
 
 const palletStations82=[
@@ -1004,6 +1090,7 @@ function completeDelivery82(){
  clear()
  refreshDispatch82()
  el('order').textContent='ТСД · Итоги'
+ queueOrder82()
  update82()
  finish82()
  return true
@@ -1049,15 +1136,15 @@ function goal(){
 function job(){
  const g=goal()
  el('step').textContent='ТСД · '+pick.stack.length+' / '+order82.length
- el('target').textContent=g?g.t.address:'Заказ сдан'
- el('sku').textContent=g?g.t.product:'Ворота 5'
+ el('target').textContent=g?g.t.address:nextOrderReady82()?'Новый заказ':'Заказ сдан'
+ el('sku').textContent=g?g.t.product:nextOrderReady82()?'Откройте ТСД, чтобы принять':'Ожидаем следующий заказ'
 }
 function check(){
  if(unit()||el('act').disabled)return
  interact82()
 }
 const dialog=el('opts')
-function settings(){clear();save();dialog.showModal()}
+function settings(){clear();showTeamStats82();save();dialog.showModal()}
 function lockedLook82(){
  return document.pointerLockElement===screen3
 }
@@ -1229,13 +1316,396 @@ if(fleet.route>=0){
  el('where').textContent=place
  if(!unit())autoPick82()
 }
-let prevFrame=""
+// The crew works separate orders in VC, VG and VL while the player uses VH and VI.
+const teamStats82={orders:0,accepted:0,stored:0,replenished:0}
+const teamStock82=new Map([...teamStorage82].map(id=>[id,{missing:[],stored:0}]))
+const crewBoxes82=[]
+const crew82=[]
+const crewLabels82=new Map()
+function crewName82(agent,role){
+ if(!crewLabels82.has(role)){
+  const map=texture(256,64,g=>{
+   g.fillStyle='#13283d';g.fillRect(0,0,256,64)
+   g.textAlign='center';g.fillStyle='#fff1cc'
+   g.font='bold 28px Arial';g.fillText(role,128,42)
+  })
+  crewLabels82.set(role,new T.SpriteMaterial({map}))
+ }
+ const name=new T.Sprite(crewLabels82.get(role))
+ name.position.y=2.04;name.scale.set(1.45,.36,1)
+ agent.model.root.add(name)
+}
+
+
+function crewWorker82(color,female=false){
+ const root=joint(scene,0,0,0)
+ const skinTone=female?0xb67e62:skin
+ part(root,0,1.14,0,.39,.5,.28,color)
+ part(root,0,1.31,-.149,.3,.06,.02,0xffe98a)
+ part(root,0,1.54,0,.29,.32,.28,skinTone,true)
+ part(root,0,1.69,0,.36,.15,.34,female?0x2a8799:gold,true)
+ if(female)part(root,0,1.5,.15,.13,.16,.12,0x513b33,true)
+ const legs=[],arms=[]
+ for(const side of [-1,1]){
+  const leg=joint(root,side*.116,.89,0)
+  part(leg,0,-.37,0,.16,.74,.19,cloth)
+  part(leg,0,-.76,-.044,.17,.13,.28,boot)
+  legs.push(leg)
+  const arm=joint(root,side*.248,1.35,0)
+  part(arm,0,-.235,0,.11,.44,.12,color)
+  part(arm,0,-.455,0,.095,.12,.1,skinTone,true)
+  arms.push(arm)
+ }
+ return {root,legs,arms,phase:0}
+}
+
+function crewRig82(type){
+ const rig=buildTruck(type)
+ for(const hand of rig.hands){
+  hand.grip.visible=hand.upper.visible=hand.fore.visible=false
+ }
+ return rig
+}
+
+function crewPallet82(color){
+ const root=joint(scene,0,0,0)
+ buildPallet82(root)
+ const boxes=[]
+ for(let i=0;i<4;i++){
+  const x=i%2?.28:-.28,z=i<2?-.25:.25
+  const carton=joint(root,x,.318,z)
+  part(carton,0,0,0,.54,.30,.48,color)
+  part(carton,0,.151,0,.063,.008,.485,0xecc88d)
+  boxes.push(carton)
+ }
+ const cargo={root,boxes}
+ crewBoxes82.push(cargo)
+ return cargo
+}
+
+function showCrewPallet82(cargo,point,height,yaw,count){
+ cargo.root.position.set(point.x,height,point.z)
+ cargo.root.rotation.y=yaw
+ cargo.count=count
+ cargo.boxes.forEach((box,i)=>{box.visible=i<count})
+}
+
+function crewAgent82(point,color,speed,female=false){
+ const model=crewWorker82(color,female)
+ const agent={...point,yaw:point.yaw||0,model,speed,path:[],wait:0,next:null,working:false}
+ crew82.push(agent)
+ return agent
+}
+
+function shelfPoint82(id){
+ const t=stock[id]
+ return {x:X(t.r),z:-2*Math.floor((t.n-1)/2)-1,r:t.r,side:t.n%2?-1:1}
+}
+
+function crewRoute82(agent,target){
+ const path=[]
+ const fromHall=agent.z>6.5,toHall=target.z>6.5
+ if(agent.z<0&&target.r!==agent.r){
+  path.push({x:X(agent.r),z:agent.z},{x:X(agent.r),z:2.55})
+ }
+ if(fromHall&&!toHall){
+  path.push({x:-1.1,z:8.5},{x:-1.1,z:3.85})
+ }else if(!fromHall&&toHall){
+  path.push({x:1.1,z:3.85},{x:1.1,z:8.5})
+ }
+ if(target.r!==undefined&&(target.r!==agent.r||fromHall)){
+  path.push({x:X(target.r),z:2.55})
+ }
+ if(target.r!==undefined&&target.z<0)path.push({x:X(target.r),z:target.z})
+ path.push(target)
+ return path
+}
+
+function sendCrew82(agent,target,arrive){
+ agent.path=crewRoute82(agent,target)
+ agent.next=()=>{
+  agent.r=target.r
+  arrive()
+ }
+ agent.working=false
+}
+
+function crewWait82(agent,seconds,next,working=false){
+ agent.wait=seconds
+ agent.next=next
+ agent.working=working
+}
+
+function playerAhead82(agent,dx,dz,distance){
+ // Stop briefly if the player or their load is directly ahead.
+ if(distance<.03)return false
+ const points=[player]
+ const truck=unit()
+ if(truck)points.push(...(truck.load>=0?[fleet.pallets[truck.load]]:[]),truck)
+ return points.some(point=>{
+  const x=point.x-agent.x,z=point.z-agent.z
+  const along=(x*dx+z*dz)/distance,lateral=Math.abs(x*dz-z*dx)/distance
+  return along>.04&&along<1.6&&lateral<(truck?.84:.68)
+ })
+}
+
+function advanceCrewAgent82(agent,dt){
+ agent.moving=false
+ if(agent.wait>0){
+  agent.wait-=dt
+  if(agent.wait>0)return
+ }
+ while(agent.path.length){
+  const target=agent.path[0],dx=target.x-agent.x,dz=target.z-agent.z
+  const distance=Math.hypot(dx,dz)
+  if(distance<.025){agent.path.shift();continue}
+  const angle=Math.atan2(-dx,-dz)
+  agent.yaw+=Math.atan2(Math.sin(angle-agent.yaw),Math.cos(angle-agent.yaw))*Math.min(1,dt*7)
+  if(playerAhead82(agent,dx,dz,distance))return
+  const step=Math.min(distance,agent.speed*dt)/distance
+  agent.x+=dx*step;agent.z+=dz*step;agent.moving=true
+  return
+ }
+ const next=agent.next
+ agent.next=null
+ agent.working=false
+ if(next)next()
+}
+
+function animateCrew82(agent,dt){
+ const {root,legs,arms}=agent.model
+ root.visible=dist81(agent,player)<35
+ root.position.set(agent.x,0,agent.z)
+ root.rotation.y=agent.yaw
+ agent.model.phase+=dt*(agent.moving?8:4)
+ const stride=Math.sin(agent.model.phase)*(agent.moving?.51:0)
+ legs.forEach((leg,i)=>{leg.rotation.x=(i===0?stride:-stride)})
+ arms.forEach((arm,i)=>{arm.rotation.x=agent.working?(i===0?-1.03:-.47):(i===0?-stride:stride)})
+}
+
+function crewTake82(id){
+ const cell=teamStock82.get(id)
+ const index=bins82[id].length-cell.missing.length-1
+ if(index<0)return false
+ const [from,to]=bins82[id][index],mesh=racks[stock[id].r]
+ const matrices=[]
+ for(let i=from;i<to;i++){
+  const matrix=new T.Matrix4()
+  mesh.getMatrixAt(i,matrix);matrices.push(matrix)
+ }
+ cell.missing.push({from,matrices})
+ hide82(id,index)
+ return true
+}
+
+function crewRefill82(id){
+ const cell=teamStock82.get(id),mesh=racks[stock[id].r]
+ while(cell.stored&&cell.missing.length){
+  const {from,matrices}=cell.missing.pop()
+  matrices.forEach((matrix,i)=>mesh.setMatrixAt(from+i,matrix))
+  cell.stored--
+  teamStats82.replenished++
+ }
+ mesh.instanceMatrix.needsUpdate=true
+}
+
+function nextCrewPick82(agent){
+ if(!agent.order.length){
+  const available=teamBins82[agent.lane].filter(id=>teamStock82.get(id).missing.length<bins82[id].length)
+  if(available.length<3)return crewWait82(agent,2,()=>nextCrewPick82(agent))
+  agent.order=randomAddresses82(available,Math.random()<.5?3:4).sort((a,b)=>a-b)
+ }
+ const id=agent.order[0]
+ if(teamStock82.get(id).missing.length>=bins82[id].length)return crewWait82(agent,2,()=>nextCrewPick82(agent))
+ const shelf=shelfPoint82(id)
+ const target={...shelf,x:shelf.x+shelf.side*1.36}
+ sendCrew82(agent,target,()=>{
+  agent.yaw=-shelf.side*Math.PI/2
+  crewWait82(agent,1.8,()=>{
+   if(!crewTake82(id))return nextCrewPick82(agent)
+   agent.order.shift()
+   agent.boxes++
+   if(agent.order.length)return nextCrewPick82(agent)
+   const gate={x:(agent.lane+1.5)*5,z:11.5}
+   sendCrew82(agent,gate,()=>{
+    teamStats82.orders++
+    agent.staged={...gate,yaw:agent.yaw}
+    crewWait82(agent,6+Math.random()*12,()=>{
+     agent.boxes=0;agent.staged=null
+     nextCrewPick82(agent)
+    })
+   })
+  },true)
+ })
+}
+
+const crewPickers82=teamRows82.map((r,lane)=>{
+ const agent=crewAgent82({x:X(r),z:-2,r},0xf3a730,2.4)
+ crewName82(agent,'Наборщик')
+ Object.assign(agent,{lane,order:[],boxes:0,staged:null,cargo:crewPallet82(0xc49362)})
+ agent.jack=crewRig82(0)
+ crewWait82(agent,1+Math.random()*5,()=>nextCrewPick82(agent))
+ return agent
+})
+
+const inbound82=teamRows82.map((_,i)=>({
+ lane:i,point:{x:(i-3.5)*5,z:11.75},cargo:crewPallet82(0xbb9a69),
+ phase:'scheduled',delay:2+i*4,id:null
+}))
+
+function nextReceipt82(agent){
+ const lot=inbound82.find(l=>l.lane%2===agent.lane&&l.phase==='waiting')
+ if(!lot)return crewWait82(agent,1,()=>nextReceipt82(agent))
+ lot.phase='inspection'
+ sendCrew82(agent,{x:lot.point.x+1.2,z:lot.point.z-.3},()=>{
+  agent.yaw=Math.PI/2
+  crewWait82(agent,3,()=>{
+   lot.phase='accepted'
+   teamStats82.accepted++
+   nextReceipt82(agent)
+  },true)
+ })
+}
+const crewReceivers82=[0,1].map(lane=>{
+ const agent=crewAgent82({x:-19+lane*11,z:12.9},0x349eb0,2.05,true)
+ crewName82(agent,'Приёмщица')
+ agent.lane=lane
+ crewWait82(agent,1,()=>nextReceipt82(agent))
+ return agent
+})
+
+const storedModels82=new Map([...teamStorage82].map(id=>[id,crewPallet82(0xbb9a69)]))
+
+function rackPosition82(id){
+ const shelf=shelfPoint82(id)
+ return {x:shelf.x+shelf.side*rackOffset82,z:shelf.z}
+}
+function shelfTransfer82(agent,id,drop){
+ const shelf=shelfPoint82(id)
+ sendCrew82(agent,{...shelf,x:shelf.x+shelf.side*1.34},()=>{
+  agent.yaw=-shelf.side*Math.PI/2
+  agent.lifting=drop?'up':'down'
+  if(!drop)agent.refill=id
+  crewWait82(agent,2,()=>{
+   agent.lifting=null
+   agent.refill=null
+   agent.lift=.12
+   if(drop){
+    teamStock82.get(id).stored=4
+    agent.lot.phase='stored'
+    agent.lot.delay=20
+    agent.lot=null
+    teamStats82.stored++
+   }else crewRefill82(id)
+   nextCrewDrive82(agent)
+  },true)
+ })
+}
+function nextCrewDrive82(agent){
+ const bins=teamBins82[agent.lane]
+ const refill=bins.find(id=>{const cell=teamStock82.get(id);return cell.stored&&cell.missing.length>=2})
+ if(refill!==undefined)return shelfTransfer82(agent,refill,false)
+ const lot=inbound82[agent.lane]
+ if(lot.phase!=='accepted')return crewWait82(agent,1.6,()=>nextCrewDrive82(agent))
+ const id=lot.id
+ sendCrew82(agent,{x:lot.point.x,z:lot.point.z-1.79},()=>{
+  agent.yaw=Math.PI
+  lot.phase='hauling'
+  agent.lot=lot
+  shelfTransfer82(agent,id,true)
+ })
+}
+
+const crewDrivers82=teamRows82.map((_,lane)=>{
+ const agent=crewAgent82({x:-19+lane*5,z:8.2,yaw:Math.PI},0xdf6342,3.8)
+ crewName82(agent,'Водитель')
+ Object.assign(agent,{lane,rig:crewRig82(2),lot:null,lift:.12,lifting:null,refill:null,
+  refillCargo:crewPallet82(0xbb9a69)})
+ crewWait82(agent,2,()=>nextCrewDrive82(agent))
+ return agent
+})
+
+function stepTeam82(dt){
+ for(const lot of inbound82){
+  if(lot.phase==='scheduled'||lot.phase==='stored'){
+   lot.delay-=dt
+   if(lot.delay<=0){
+    const space=teamBins82[lot.lane].filter(id=>!teamStock82.get(id).stored)
+    space.sort((a,b)=>teamStock82.get(b).missing.length-teamStock82.get(a).missing.length)
+    if(space.length){
+     lot.id=space[0]
+     lot.phase='waiting'
+    }else lot.delay=2
+   }
+  }
+ }
+ for(const agent of crew82){
+  advanceCrewAgent82(agent,dt)
+  animateCrew82(agent,dt)
+ }
+ for(const agent of crewPickers82){
+  const jack=offset81({x:agent.x,z:agent.z,yaw:agent.yaw},-1.0)
+  agent.jack.root.position.set(jack.x,0,jack.z)
+  agent.jack.root.rotation.y=agent.yaw+Math.PI
+  agent.jack.root.visible=agent.model.root.visible
+  const cargoPosition=agent.staged||offset81({x:agent.x,z:agent.z,yaw:agent.yaw},-2.79)
+  showCrewPallet82(agent.cargo,cargoPosition,0,agent.staged?.yaw??agent.yaw,agent.boxes)
+  agent.cargo.active=true
+ }
+ for(const lot of inbound82){
+  lot.cargo.active=['waiting','inspection','accepted','hauling'].includes(lot.phase)
+  if(lot.phase!=='hauling')showCrewPallet82(lot.cargo,lot.point,0,Math.PI,4)
+ }
+ for(const agent of crewDrivers82){
+  if(agent.lifting)agent.lift=agent.lifting==='up'?2-agent.wait*.94:.12+agent.wait*.94
+  agent.rig.root.position.set(agent.x,0,agent.z)
+  agent.rig.root.rotation.y=agent.yaw
+  agent.rig.carriage.position.y=agent.lift
+  agent.rig.root.visible=agent.model.root.visible
+  for(const wheel of agent.rig.wheels){
+   if(agent.moving)wheel.hub.rotation.x-=agent.speed*dt/wheel.r
+  }
+  for(const leg of agent.model.legs)leg.rotation.x=0
+  for(const arm of agent.model.arms)arm.rotation.x=-1.05
+  agent.refillCargo.active=agent.refill!==null
+  if(agent.refillCargo.active){
+   const cell=teamStock82.get(agent.refill)
+   showCrewPallet82(agent.refillCargo,offset81(agent,1.79),agent.lift,agent.yaw,cell.stored)
+  }
+  if(agent.lot)showCrewPallet82(agent.lot.cargo,offset81(agent,1.79),agent.lift,agent.yaw,4)
+  // The driver stands at the rear controls.
+  const operator=offset81(agent,-.51)
+  agent.model.root.position.set(operator.x,0,operator.z)
+ }
+ for(const [id,cargo] of storedModels82){
+  const cell=teamStock82.get(id)
+  cargo.active=cell.stored>0&&!crewDrivers82.some(driver=>driver.refill===id)
+  if(cargo.active)showCrewPallet82(cargo,rackPosition82(id),1.69,Math.PI/2,cell.stored)
+ }
+ for(const cargo of crewBoxes82){
+  const {x,z}=cargo.root.position
+  cargo.root.visible=!!cargo.active&&dist81({x,z},player)<36
+ }
+ return crew82.some(agent=>agent.model.root.visible)
+}
+
+function showTeamStats82(){
+ const {orders,accepted,stored,replenished}=teamStats82
+ el('teamStats82').textContent='Собрано командой: '+orders+' · Принято паллет: '+accepted+
+  ' · Размещено: '+stored+' · Пополнено коробок: '+replenished
+}
+
+let prevFrame="",teamElapsed82=0
 function frame(now){
  const dt=clamp((now-last)/1000,0,.09);last=now
  if(!dialog.open&&!scanner82.open&&!document.hidden){
  const p=player
+ teamElapsed82+=dt
+ const teamFrame=teamElapsed82>=.04
+ const teamVisible=teamFrame&&stepTeam82(teamElapsed82)
+ if(teamFrame)teamElapsed82=0
  const stamp=[p.x,p.z,p.yaw,p.pitch,p.level,p.mode,p.step,innerWidth,innerHeight].join()
- if(dirty81||pumpQueued||lowerManual||held81.size||Math.abs(velocity)>.0001||Math.abs(wheelAngle)>.002&&unit()||stroke81>0||stamp!==prevFrame||sx||sz||keys.size||Math.hypot(vx,vz)>.002||Math.abs(Math.sin((p.yaw-actor.rotation.y)/2))>.002){
+ if(teamVisible||dirty81||pumpQueued||lowerManual||held81.size||Math.abs(velocity)>.0001||Math.abs(wheelAngle)>.002&&unit()||stroke81>0||stamp!==prevFrame||sx||sz||keys.size||Math.hypot(vx,vz)>.002||Math.abs(Math.sin((p.yaw-actor.rotation.y)/2))>.002){
  dirty81=false;prevFrame=stamp
  walk(dt);renderer.render(scene,cam)
  if(Math.hypot(vx,vz)<.002)vx=vz=0
@@ -1244,6 +1714,6 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-size();mode();job();walk(0);renderer.render(scene,cam);el('fail').hidden=true
+size();mode();job();stepTeam82(0);walk(0);renderer.render(scene,cam);el('fail').hidden=true
 requestAnimationFrame(frame)
 </script></html>

@@ -143,9 +143,19 @@ assert p.locator('#scanner h2').inner_text()=='Заказ сдан'
 p.keyboard.press('Escape')
 p.reload()
 assert ev("pick.finish==='done' && !scanner82.open")
+assert ev("""()=>{
+ const before=order82.join(',')
+ pick.nextAt=0
+ startNewOrder82()
+ return picking()&&!palletClaimed82()&&order82.length===6&&
+  order82.join(',')!==before&&new Set(order82).size===6&&order82.every(id=>!teamStorage82.has(id))
+}""")
+
 ev("""()=>{
  Object.assign(fleet,depot())
  pick.finish='assemble'
+ pick.station=0
+ refreshDispatch82()
  Object.assign(fleet.units[0],{x:0,z:4.82,yaw:0})
  Object.assign(orderPallet82(),{x:.19,z:1.43,yaw:0})
  weigh82()
@@ -164,7 +174,7 @@ assert ev('deckInfo(unit())?.aligned && Math.abs(deckInfo(unit()).gap)<.075'), e
 for height in (.053,.103,.15):
     p.locator('#up').tap()
     p.wait_for_function('height=>Math.abs(unit().h-height)<.001',arg=height)
-assert ev('unit().load===0 && fleet.pallets[0].kg>20')
+assert ev('unit().load===0 && fleet.pallets[0].kg===20')
 assert ev("""()=>{
  const [holding,free]=rigs[0].hands
  return holding.s===-1&&holding.upper.visible&&holding.fore.visible&&!free.upper.visible&&
@@ -184,7 +194,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8208')
+desktop.goto('http://localhost:3000/?3d&v=8209')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
@@ -243,6 +253,23 @@ assert ev("""()=>player.layout82===2 && fleet.driver===-1 && pick.carry===284 &&
  fleet.units.every((u,i)=>u.x===parking82[i].x&&u.z===parking82[i].z) &&
  Math.abs(orderPallet82().x-(X(8)+aisleHalf82))<1e-8 &&
  orderPallet82().z===-13 && orderPallet82().yaw===.7""")
-print('OK: widened aisles, loaded stacker, corner parking, legacy saves and order workflow')
+assert ev("""()=>{
+ Object.assign(player,{x:46,z:12})
+ const supply=teamStock82.size
+ let visibleOnRack=false
+ const deliveries=new Set()
+ const stockedDrivers=new Set()
+ for(let i=0;i<3200;i++){
+  stepTeam82(.10)
+  if(i%20!==0)continue
+  for(const driver of crewDrivers82)if(driver.lot)deliveries.add(driver.lane)
+  for(const driver of crewDrivers82)if(driver.refill!==null)stockedDrivers.add(driver.lane)
+  visibleOnRack ||= [...teamStock82.values()].some(cell=>cell.stored>0)
+ }
+ return supply===12&&crewPickers82.length===3&&crewDrivers82.length===3&&crewReceivers82.length===2&&
+  deliveries.size===3&&stockedDrivers.size===3&&visibleOnRack&&teamStats82.orders>=3&&
+  teamStats82.accepted>=3&&teamStats82.stored>=3&&teamStats82.replenished>=6
+}"""), ev("[teamStats82,crewDrivers82.map(a=>[a.x,a.z]),inbound82.map(lot=>lot.phase)]")
+print('OK: random orders, receipt, storage, replenishment and full player workflow')
 b.close()
 pw.stop()
