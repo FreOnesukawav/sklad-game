@@ -159,15 +159,35 @@ section aside{display:grid;width:100%;grid-template-columns:1fr 31%;gap:5px;max-
 .racks span{font:bold 15px monospace;color:#fff}
 .racks .cartons{display:grid;grid-template-columns:repeat(10,1fr);width:100%;gap:2px;min-height:19px;margin:8px 0}
 .cartons i{height:17px;background:linear-gradient(90deg,#c88f50 38%,#efce91 38% 60%,#c88f50 60%);box-shadow:inset 0 -3px #744425}
+#panel:has(.bay60),#panel:has(.mast60){width:min(98vw,540px);padding:14px}
+#panel:has(.bay60) .menuPad,#panel:has(.mast60) .menuPad,#panel:has(.mast60) #back{display:none}
+.bay60{position:relative;overflow:hidden;border:9px solid #456d89;border-block:15px solid #ec9033;background:linear-gradient(#101824,#384452);box-shadow:inset 0 15px 30px #000a,0 6px 0 #101826;perspective:560px;padding:12px 9px 24px}
+.bay60:after{content:'';position:absolute;bottom:0;left:0;width:100%;height:24px;background:repeating-linear-gradient(90deg,#b98855 0 9%,#67432a 9% 10%);transform:rotateX(35deg)}
+.bay60>div:first-child{background:#edf5f1;color:#182e3c;font:bold 14px monospace;padding:4px;width:max-content;margin:0 auto 20px;transform:rotateX(-14deg)}
+.bay60>div:nth-child(2){display:grid;grid-template-columns:repeat(3,1fr);gap:5px;min-height:128px;align-content:end;transform:rotateX(5deg)}
+#body .bay60 button{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0;gap:3px;color:#2f210e;font: bold clamp(10px,2.7vw,13px) Arial;background:linear-gradient(90deg,transparent 42%,#fff3 42% 58%,transparent 58%),linear-gradient(#eec989,#b9844d);border:1px solid #8e5f32;border-radius:2px;box-shadow:inset 0 4px #fff4,0 5px 6px #0008;padding:8px 1px;height:clamp(89px,16vh,124px)}
+#body .bay60 button.cursor{z-index:2;transform:translateZ(12px);outline:3px solid #5affdb!important}
+.bay60 button strong{background:var(--brand);width:96%;padding:3px 0;color:#132133;text-transform:uppercase}
+.bay60 button i{width:60%;height:15px;background:repeating-linear-gradient(90deg,#142333 0 1px,white 1px 3px,#142333 3px 6px,white 6px 7px);border:2px solid white}
+.bay60 button small{color:#282119;font:11px monospace}
+#profile60,.mast60{display:block;width:100%;min-width:0;border-radius:8px;background:#101d2a;margin:auto}
+#profile60{max-height:16dvh;object-fit:contain}
+#deck .carton{font-size:10px}
+.mast60{width:min(100%,63dvh);touch-action:none}
+.drive60{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#body .drive60 button{margin:0;padding:12px 1px;font-size:18px;touch-action:none;user-select:none}
+#body .drive60 button:active{background:#ffc062;color:#122130}
+#body .drive60 button.cursor{outline:0!important}
+#panel:has(.mast60) p{font:14px/1.3 Arial}
 </style>
 <main><nav><button id=wms>WMS</button><button id=rank>Топ</button><button id=network>Сеть</button><button id=market></button><button id=audio></button><button id=full aria-label="Полный экран">⛶</button></nav><div id=warning></div><header><i></i><h1 style="margin-right:auto">СКЛАД<span style="color:#ffbc42"> / 15</span></h1><div><small>ВРЕМЯ</small><b id=timer>00:00</b></div><div><small>ШАГИ</small><b id=steps>0</b></div><div><small>СДАНО</small><b id=score>0</b></div></header>
-<div id=shift><strong id=day></strong><div id=quota><span id=norm></span><meter min=0 max=3 value=0></meter></div><div id=rush></div><strong id=rate50></strong><strong id=pay></strong></div><section><article><canvas id=map width=1 height=1></canvas><div id=tools><span id=guide></span><button id=minus>−</button><button id=plus>+</button></div><div id=stick><div id=nub></div></div></article><aside><div class=device><b></b><i></i>ТСД 50</div><div class=lcd><div id=trip><span id=tripText></span><i id=battery37></i></div>
+<div id=shift><strong id=day></strong><div id=quota><span id=norm></span><meter min=0 max=3 value=0></meter></div><div id=rush></div><strong id=rate50></strong><strong id=pay></strong></div><section><article><canvas id=map width=1 height=1></canvas><div id=tools><span id=guide></span><button id=minus>−</button><button id=plus>+</button></div><div id=stick><div id=nub></div></div></article><aside><div class=device><b></b><i></i>ТСД 60</div><div class=lcd><div id=trip><span id=tripText></span><i id=battery37></i></div>
 <div class=line><h2 id=order></h2><b id=count></b></div><progress max=15 value=0></progress><div id=screen></div>
-<div id=gear></div><div id=load></div><p id=msg role=status></p></div><div id=pad><div><button id=action>Забрать товар</button></div></div><div class=keys><button id=dispatch50>WMS</button><button onclick="zoom(-.3)">−</button><button onclick="zoom(.3)">+</button><button onclick="wms();document.querySelectorAll('#body button')[5].click()">Лист</button><button onclick="battery()">АКБ</button><button onclick="ranking()">Топ</button></div><div id=stack></div></aside></section>
-<details id=rates><summary>Оплата и условия смены</summary>За каждую сданную коробку — 3 ₽, за заказ — 50 ₽. За три заказа — премия 500 ₽. Второй заказ срочный. Сдайте его за 180 секунд с первого шага и получите ещё 150 ₽. Если время вышло, сборку можно закончить с обычной оплатой. При нехватке товара вызовите пополнение после сканирования. Водитель штабелёра опускает товар с яруса 02 на ярус 01. В WMS можно посмотреть оба остатка.</details><footer>Ячейки 01 и 02 находятся внизу каждого ряда. Вход в зал экспедиции — под VH и VI. При движении вбок персонаж останавливается у нужного ряда. Чтобы пройти дальше, отпустите управление и нажмите снова. Бирюзовая машина убирает разлитый товар. Знак ! отмечает препятствие. После получения рохли откройте WMS → Поручения для дополнительной работы. Зелёные жилеты — другие сборщики, оранжевая техника — ричтраки. Дайте им проехать. За коробку начисляется 2 опыта, за заказ ещё 20. Каждые 100 опыта повышают уровень. Стрелки, WASD или джойстик — движение. Отбор идёт змейкой по адресам заказа: VA 01–40, VB 40–01, VC 01–40 и далее. Внутри ряда, удерживая движение вперёд, нажмите ← / → или A / D либо отклоните джойстик в сторону, чтобы разойтись со сборщиком. Между рядами проходите сверху или снизу. Пробел или кнопка ТСД — действие. При сканировании поймайте луч на штрихкоде.</footer>
+<div id=gear></div><div id=load></div><p id=msg role=status></p></div><div id=pad><div><button id=action>Забрать товар</button></div></div><div class=keys><button id=dispatch50>WMS</button><button onclick="zoom(-.3)">−</button><button onclick="zoom(.3)">+</button><button onclick="wms();document.querySelectorAll('#body button')[5]?.click()">Лист</button><button onclick="battery()">АКБ</button><button onclick="ranking()">Топ</button></div><div id=stack></div></aside></section>
+<details id=rates><summary>Оплата и условия смены</summary>За каждую сданную коробку — 3 ₽, за заказ — 50 ₽. За три заказа — премия 500 ₽. Второй заказ срочный. Сдайте его за 180 секунд с первого шага и получите ещё 150 ₽. Если время вышло, сборку можно закончить с обычной оплатой. При нехватке товара вызовите пополнение после сканирования. Водитель штабелёра опускает товар с ярусов 02–04 на ярус 01. В WMS можно посмотреть оба остатка.</details><footer>Ячейки 01 и 02 находятся внизу каждого ряда. Вход в зал экспедиции — под VH и VI. При движении вбок персонаж останавливается у нужного ряда. Чтобы пройти дальше, отпустите управление и нажмите снова. Бирюзовая машина убирает разлитый товар. Знак ! отмечает препятствие. После получения рохли откройте WMS → Поручения для дополнительной работы. Зелёные жилеты — другие сборщики, оранжевая техника — ричтраки. Дайте им проехать. За коробку начисляется 2 опыта, за заказ ещё 20. Каждые 100 опыта повышают уровень. Стрелки, WASD или джойстик — движение. Отбор идёт змейкой по адресам заказа: VA 01–40, VB 40–01, VC 01–40 и далее. Внутри ряда, удерживая движение вперёд, нажмите ← / → или A / D либо отклоните джойстик в сторону, чтобы разойтись со сборщиком. Между рядами проходите сверху или снизу. Пробел или кнопка ТСД — действие. При сканировании поймайте луч на штрихкоде.</footer>
 <details class=directory><summary>Справочник товаров · 600 ячеек</summary><div id=catalog></div></details></main><dialog><h2>Заказ сдан!</h2><p id=result></p><div id=receipt></div><button id=next>Следующий заказ →</button></dialog>
 <dialog id=reader><small>ТСД　/　КОНТРОЛЬ КОРОБКИ</small><div id=target></div><div id=parcel><div id=barcode></div><div id=beam></div></div><p id=feedback role=status></p><button id=trigger>Сканировать</button><button id=leave>Закрыть ТСД</button></dialog><dialog id=shop><h2>Магазин смены</h2><div id=products></div><form method=dialog><button>Вернуться</button></form></dialog>
-<dialog id=pack><h2>Укладка на поддон</h2><div id=product36></div><p id=shape></p><div id=deck></div><p id=hint36 role=status></p><div class=buttons36><button id=rotateBox>↻ Поворот · R</button><button id=lay36>Поставить</button></div><small>Перетащите коробку или нажмите на место. На ПК — стрелки или WASD, пробел для установки.</small></dialog><dialog id=panel><h2 id=caption></h2><div id=body></div><button id=back>Назад</button></dialog><script>
+<dialog id=pack><h2>Укладка на поддон</h2><div id=product36></div><p id=shape></p><div id=deck></div><canvas id=profile60 width=720 height=200></canvas><p id=hint36 role=status></p><div class=buttons36><button id=rotateBox>↻ Поворот · R</button><button id=lay36>Поставить</button></div><small>Перетащите коробку или нажмите на место. На ПК — стрелки или WASD, пробел для установки.</small></dialog><dialog id=panel><h2 id=caption></h2><div id=body></div><button id=back>Назад</button></dialog><script>
 const $=s=>document.querySelector(s),canvas=$('#map'),pad=n=>String(n).padStart(2,'0'),dialog=$('dialog')
 const actors=canvas.getContext('2d'),floorMap=document.createElement('canvas')
 let c=actors,floorReady=false
@@ -209,7 +229,7 @@ let shift=1,paid=0,delivered=0,distance=0,mass=0,calls=0,seconds=0,rush=false,pe
 const inventory={}
 function supply(t,n){
  inventory[t.address]=n
- $('#q'+t.address).textContent=n+' кор. · хранение '+upper(t)+' · '+reserve(t)+' кор.'
+ $('#q'+t.address).textContent=n+' кор. · хранение 02–04 · '+tiers(t).join(' / ')+' кор.'
 }
 function beginShift(){
  initStorage()
@@ -237,7 +257,7 @@ function current(){
 const cargo=()=>items.reduce((g,t)=>g+t.picked*t.grams,0)
 const boxes=()=>items.reduce((n,t)=>n+t.picked,0)
 const readyForFilm=()=>gear===2&&!bad&&!current()&&wrap<3
-const destination=()=>O.job?jobPoint():readyForFilm()?[x,y]:bad?[1,21]:gear===0?[2,21]:gear===1?[14,21]:current()?[current().r,current().d]:O.seal?[gates[gate],24]:[0,21]
+const destination=()=>O.driver?driverGoal():O.job?jobPoint():readyForFilm()?[x,y]:bad?[1,21]:gear===0?[2,21]:gear===1?[14,21]:current()?[current().r,current().d]:O.seal?[gates[gate],24]:[0,21]
 const door=r=>r===7||r===8
 function waypoint(){
  const [r,d]=destination()
@@ -396,7 +416,7 @@ function draw(){
  box(X(r)-47,570,94,30,active?'#ffbd49':'#182232')
  label(title,X(r),586,active?'#182232':'#becde6',15)
  }
- if(!gear)jack(X(2)-30,546)
+ if(!gear&&!O.driver)jack(X(2)-30,546)
  for(let j=0;j<3;j++)pallet(X(14)+29,551-j*5)
  c.restore();drawHazards()
  traffic()
@@ -480,6 +500,7 @@ function jobs(){
  button('Отменить поручение',()=>{delete O.job;exit('Возвращайтесь к отбору.')})
  return
  }
+ if(O.driver)return driverOptions()
  if(gear!==1||resume36()||pending){line('Возьмите рохлю и откройте задания до подхвата пустого поддона.');return}
  jobNames.forEach((name,i)=>name&&button(name+' · +'+(60+i*15)+' ₽',()=>{
  const t=one(stock.filter(q=>i!==5||inventory[q.address]>0))
@@ -528,6 +549,14 @@ function jobAct(){
 
 function drawPlayer(){
  let a=horizontalPosition(performance.now()),b=vertical()
+ if(O.driver){
+ c.save();c.translate(a,b);c.rotate(towAngle())
+ box(-14,-22,28,45,'#101824');box(-12,-20,24,39,'#ffaf2e')
+ box(-9,-16,18,19,'#18638c');box(-6,-13,12,10,'#fafafa')
+ for(const p of [-11,7])box(p,4,4,33,'#b6ccd9')
+ if(O.driver.loaded){pallet(0,24);box(-11,12,22,20,'#bf8642');box(-3,12,6,20,'#f5d49d')}
+ c.restore();return
+ }
  const foot=glide?Math.sin((moves+Math.min(1,(performance.now()-glide.start)/glide.duration))*Math.PI*2)*5:0
  box(a-14,b+7,29,16,'#08121b55',8)
  c.save();c.translate(a,b)
@@ -542,9 +571,9 @@ function drawPlayer(){
  b+=12;jack(a,b+13);box(a-12,b+19,5,7,"#111");box(a+8,b+19,5,7,"#111")
  if(gear===2){
  pallet(a,b+15);if(O.plastic)box(a-13,b+5,26,20,'#80a8df')
- const stackHeight=levels.length
+ const stackHeight=Math.ceil((height()-15)/30)
  for(let k=0;k<stackHeight;k++){
- const layer=levels[k],idx=layer.find(id=>id)
+ const idx=cargoPlan()[Math.min(k,cargoPlan().length-1)]?.id
  if(!idx)continue
  box(a-13,b+19-k*4,26,7,'#5c3f30',1)
  box(a-12,b+18-k*4,24,5,colors[idx-1],1)
@@ -580,12 +609,17 @@ function update(note){
  const t=current(),k=items.filter(v=>v.done).length,n=countLoad()
  $('#count').textContent=k+'/'+items.length;$('progress').max=items.length;$('progress').value=k
  const dispatcher=$('#dispatch50')
- dispatcher.textContent=gear===1?'Задания':'WMS'
- dispatcher.onclick=gear===1?jobs:wms
+ dispatcher.textContent=O.driver?'Рейс':gear===0?'Водитель':gear===1?'Задания':'WMS'
+ dispatcher.onclick=!gear?driverOptions:gear===1?jobs:wms
  dispatcher.style.background=gear===1?'#00665d':''
- $('#gear').textContent=(gear?'✓':'○')+' Рохля　 '+(gear===2?'✓':'○')+' Поддон　 '+(wrap===3?'✓':'○')+' Плёнка'
+ $('#gear').textContent=O.driver?'ШТАБЕЛЁР · '+(P.runs||0)+' рейсов':(gear?'✓':'○')+' Рохля　 '+(gear===2?'✓':'○')+' Поддон　 '+(wrap===3?'✓':'○')+' Плёнка'
  let title,desc,info,action
- if(O.job){
+ if(O.driver){
+ const d=O.driver
+ title=driverLabel(d);desc=(d.inbound?'Размещение':'Пополнение')+' · '+d.t.product
+ info=d.amount+' кор. · '+kg(d.amount*d.t.grams+15000)+' · '+(d.loaded?'Груз на вилах':'Пустой ход')
+ action=d.mast?'Продолжить манёвр':d.loaded?'Поставить паллет':'Забрать паллет'
+ }else if(O.job){
  const j=O.job
  title=j.i===2&&!j.dock?'Пост брака · VB':j.toGate||j.dock?'Ворота '+(j.g+1):j.t.address
  desc=jobNames[j.i]+' · '+j.t.product
@@ -598,7 +632,7 @@ function update(note){
  title=t.address+' '+(t.n%2?'←':'→');desc=t.product
  info='Взято '+t.picked+' из '+t.qty+' кор. · '+kg(t.grams)+'/кор.<br>Всего по позиции '+kg(t.qty*t.grams)
  info+='<br>Отбор · '+inventory[t.address]+' кор.　Хранение · '+reserve(t)+' кор.'
- action='Сканировать коробку '+(t.picked+1)+' из '+t.qty
+ action='Осмотреть · коробка '+(t.picked+1)+' из '+t.qty
  if(pending){
  action='Штабелёр в работе'
  info+='<br><span id=liftStatus>'+liftStatus()+'</span>'
@@ -614,7 +648,7 @@ function update(note){
  }
  if(gear===2)info+=' · '+height()+' см · '+O.stab+'%'
  $('#screen').innerHTML='<b>'+title+'</b>'+desc+'<small>'+info+'</small>'
- $('#msg').textContent=note||(O.job?jobInstruction():readyForFilm()?'Можно остаться на месте.':!here()?'Следуйте к отмеченной точке.':t&&gear===2?'Ячейка найдена. Сканируйте коробку.':'Вы на месте. Нажмите кнопку или пробел.')
+ $('#msg').textContent=note||(O.driver?(here()?'Управляйте вилами кнопкой действия':'Следуйте к адресу на ТСД.'):O.job?jobInstruction():readyForFilm()?'Можно остаться на месте.':!here()?'Следуйте к отмеченной точке.':t&&gear===2?'Ячейка найдена. Выберите коробку в ячейке.':'Вы на месте. Нажмите кнопку или пробел.')
  $('#action').disabled=!here()||!!pending
  $('#action').textContent=here()?action:'Цель · '+title
  if(resume36()){
@@ -631,6 +665,7 @@ function update(note){
  $('#film').style.zIndex=1
 }
 function step(a,b){
+ if(O.driver?.mast)return update('Закончите работу с вилами. Нажмите действие.')
  if(resume36())return
  if(inRow(y)&&a!==x){
  const lane=Math.sign(a-x),now=performance.now()
@@ -661,7 +696,9 @@ function step(a,b){
  }
  if(performance.now()<deadline)return
  lastHeading=heading;heading=Math.atan2(a-x,y-b)
- if(countLoad()&&O.stab<75&&lastHeading!==heading&&!wrap&&!O.fallen&&Math.random()<.3){
+ const turn=Math.abs(Math.sin((heading-lastHeading)/2))
+ const accel=(.42*1000/speed())**2*turn/(9.81*1.6)
+ if(countLoad()&&accel>(O.accel??.42)&&!wrap&&!O.fallen){
  O.fallen=true;O.restoreLoad=true;issue(300);return recover36()}
  P.walk+=a===x?2:4
  P.fatigue=Math.min(100,(P.fatigue||0)+(P.night?2:1))
@@ -749,12 +786,41 @@ function sweep(now){
  frame=requestAnimationFrame(sweep)
 }
 function aligned(){return beamY>=topY&&beamY<=topY+(owned.includes(1)?46:34)}
+function inspectBin(t,notice=''){
+ if(!t.shelf60){
+ const neighbors=[t.n-2,t.n+2].filter(n=>n>=1&&n<=40)
+ const nearby=stock[t.r*40+one(neighbors)-1]
+ t.shelf60={other:Math.random()<.22?nearby.n:0,slot:pick(Math.min(5,inventory[t.address])+1)}
+ }
+ const s=t.shelf60
+ if(t.front&&t.front.address!==t.address&&t.front.r===t.r&&Math.abs(t.front.n-t.n)===2)s.other=t.front.n
+ t.front=null
+ menu('Осмотр · '+t.address+'-01',notice||'Найдите '+t.product+'. Выберите коробку для сканирования.')
+ const bay=document.createElement('div');bay.className='bay60';body.append(bay)
+ const header=document.createElement('div');header.textContent='▌▏▌▌▏▏  '+t.address+'-01    /    ОТБОР';bay.append(header)
+ const boxes=document.createElement('div');bay.append(boxes)
+ const face=Array(Math.min(6-(s.other?1:0),inventory[t.address])).fill(t.n)
+ if(s.other)face.splice(Math.min(s.slot,face.length),0,s.other)
+ for(const n of face){
+ const actual=stock[t.r*40+n-1]
+ const b=document.createElement('button')
+ b.style.setProperty('--brand',colors[actual.r])
+ const name=actual.product.split('«')[1]?.replace('»','')||actual.product
+ b.innerHTML='<strong>'+groups[t.r][0]+'</strong><span>'+name+'</span><i></i><small>'+String(3100+actual.r*40+n)+'</small>'
+ b.setAttribute('aria-label',actual.product)
+ b.onclick=()=>{
+ t.front=actual;t.manual=Math.random()<.1;t.entered=false
+ panel.close();openReader(t)
+ }
+ boxes.append(b)
+ }
+ line('Задание · '+t.product+' · код '+(3100+t.r*40+t.n))
+ store()
+}
 function prepare(t,message){
  if(!t.front){
- const wrong=Math.random()<.15&&!t.justRejected
+ t.front=stock[t.r*40+t.n-1]
  t.manual=Math.random()<.1
- t.front=wrong?stock[(t.r*40+t.n+Math.floor(Math.random()*599))%600]:stock[t.r*40+t.n-1]
- t.justRejected=false
  }
  const code=(256+t.front.r*40+t.front.n-1).toString(2)
  $('#barcode').innerHTML=code.split('').map(bit=>'<div style="flex:'+ (bit==='1'?3:1)+';background:#101722;margin:0 2px"></div>').join('')
@@ -787,7 +853,7 @@ function readBox(){
  const actual=t.front;t.front=null
  if(actual.address!==t.address){
  P.streak=0;tone(false);rejected++;t.justRejected=true
- prepare(t,'Пересорт! '+actual.address+' · '+actual.product+'. Коробка отложена. Сканируйте следующую.')
+ reader.close();t.shelf60.other=0;inspectBin(t,'Пересорт · '+actual.address+' · '+actual.product+'. Коробка отложена.')
  return
  }
  reader.close()
@@ -809,6 +875,7 @@ function act(){
  if(O.notice)return incident()
  if(O.restoreLoad)return recover36()
  if(!here())return update('Подойдите к цели с помощью клавиатуры или джойстика.')
+ if(O.driver)return mastScreen()
  if(O.job)return jobAct()
  if(bad){bad=false;return update("Брак принят. Вернитесь за заменой.")}
  if(pending)return update("Дождитесь пополнения.")
@@ -821,7 +888,7 @@ function act(){
  if(!inventory[t.address]){
  return reserve(t)?refill(t):shortage(t)
  }
- return openReader(t)
+ return inspectBin(t)
  }
  if(wrap<3)return film()
  if(!O.seal)return printTag()
@@ -894,13 +961,13 @@ function restore(){
  if(!data)return reset()
  ;({wallet,xp,owned,sound,bad,broken,queued,turned,levels,restock,x,y,items,started,moves,total,shift,paid,delivered,distance,mass,calls,seconds,rush,gear,gate,wrap,rejected}=data)
  Object.assign(P,data.P||{})
- if(!data.P?.storage)initStorage()
+ if(!data.P?.storage)initStorage();else migrateTiers()
  if(!data.P?.wideAisles&&data.P?.zoom===1.65)P.zoom=1.27
  for(const t of items)t.d=21-Math.ceil(t.n/2)
  if(!data.layout&&y>0&&y<9)y=9-y
  if(data.layout!==50&&y>0){if(y===10)x=x===4?7:8;else if(y===12)x+=3;y+=12}
  if(data.O)O=data.O;else {P.chosen=shift;newTrip()}
- if(O.job?.i===0)delete O.job
+ convertStack();if(O.job?.i===0)delete O.job
  if(!data.snake&&!O.close){
  const active=items.filter(t=>!t.done).sort((a,b)=>(a.defer||0)-(b.defer||0))[0]
  if(active&&(queued||bad||restock||active.picked||active.front))O.inProgress=active.address
@@ -917,11 +984,148 @@ function restore(){
  if(queued)packing();else if(P.chosen!==shift)chooseShift()
 }
 let delivery=null
-const reserve=t=>P.storage[t.address]??0
-const upper=t=>t.address+'-02'
+const tiers=t=>P.storage[t.address]
+const reserve=t=>tiers(t).reduce((a,b)=>a+b,0)
+const sourceTier=t=>tiers(t).findIndex(q=>q>0)
+const upper=(t,i=sourceTier(t))=>t.address+'-'+pad(i+2)
 function initStorage(){
- P.storage=Object.fromEntries(stock.map(t=>[t.address,10*(2+pick(2))]))
+ P.storage=Object.fromEntries(stock.map(t=>[t.address,[10,10,pick(2)*10]]))
 }
+function migrateTiers(){
+ for(const t of stock){
+ const n=P.storage[t.address]??0
+ if(!Array.isArray(n))P.storage[t.address]=[Math.min(10,n),Math.min(10,Math.max(0,n-10)),Math.max(0,n-20)]
+ }
+}
+const driverGoal=()=>{
+ const d=O.driver
+ return d.inbound&&!d.loaded?[gates[d.g],24]:[d.t.r,d.t.d]
+}
+function driverOptions(){
+ menu('Водитель штабелёра','Отбор можно продолжить после рейса. Выполнено рейсов · '+(P.runs||0))
+ if(O.driver){
+ button('Продолжить рейс',()=>exit())
+ button('Отменить пустой рейс',()=>{delete O.driver;exit()},O.driver.loaded||O.driver.mast?.taken)
+ return
+ }
+ if(gear||pending||O.job||resume36()){line('Выберите работу до получения рохли, в начале заказа.');return}
+ for(const inbound of [false,true]){
+ const pool=stock.filter(t=>inbound?tiers(t).includes(0):reserve(t)&&inventory[t.address]<=4)
+ const candidates=pool.filter(t=>!hazards().some(h=>h.r===t.r&&h.d===t.d))
+ if(!candidates.length)continue
+ const t=one(candidates),tier=one(tiers(t).map((q,i)=>i).filter(i=>inbound?!tiers(t)[i]:tiers(t)[i]>0))
+ const g=pick(8)
+ button((inbound?'Размещение · ворота '+(g+1)+' → ':'Пополнение · ')+upper(t,tier)+(inbound?'':' → '+t.address+'-01')+' · +150 ₽',()=>{
+ O.driver={t,tier,g,inbound,loaded:false,amount:inbound?10:tiers(t)[tier]}
+ exit('Штабелёр получен. Следуйте к адресу на ТСД.')
+ })
+ }
+ button('Вернуться к отбору',()=>exit())
+}
+function driverLevel(d){return d.inbound?(d.loaded?d.tier+1:0):(d.loaded?0:d.tier+1)}
+function driverLabel(d){
+ return d.inbound&&!d.loaded?'Ворота '+(d.g+1):d.t.address+'-'+pad(driverLevel(d)+1)
+}
+function driverDone(d){
+ if(!d.loaded){
+ if(!d.inbound){tiers(d.t)[d.tier]-=d.amount;supply(d.t,inventory[d.t.address])}
+ d.loaded=true;delete d.mast
+ exit(d.inbound?'Отвезите паллет на хранение.':'Выставьте паллет на ярус отбора 01.')
+ return
+ }
+ if(d.inbound)tiers(d.t)[d.tier]+=d.amount
+ supply(d.t,inventory[d.t.address]+(d.inbound?0:d.amount))
+ P.runs=(P.runs||0)+1;wallet+=150;paid+=150;P.earned+=150;xp+=20;delete O.driver
+ dashboard();tone(true);exit('Рейс завершён · +150 ₽ · +20 опыта. WMS — следующий рейс.')
+}
+let mastGame=null
+function mastScreen(){
+ const d=O.driver,level=driverLevel(d),target=18+level*145
+ const m=d.mast??={z:20,x:0,taken:false}
+ const mass=d.amount*d.t.grams/1000+15
+ menu((d.loaded?'Поставить · ':'Снять · ')+driverLabel(d),d.t.product+' · '+kg(mass*1000))
+ const board=document.createElement('canvas');board.className='mast60';board.width=800;board.height=580;body.append(board)
+ const g=board.getContext('2d');g.scale(2,2)
+ const msg=line(''),controls=document.createElement('div');controls.className='drive60';body.append(controls)
+ const held=new Set(),scene={held};mastGame=scene
+ let vz=0,vx=0,last=performance.now(),saved=0,finished=false
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+ const levelY=h=>261-h*.46
+ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function text(s,x,y,c='#d3efef',size=12){g.fillStyle=c;g.font='bold '+size+'px monospace';g.fillText(s,x,y)}
+ function cargo(x,y,active){
+ rect(x,y-6,93,6,'#9e6734');rect(x,y-11,93,4,'#e4ae6b')
+ for(let i=0;i<3;i++){rect(x+i*31,y-41,30,29,active?'#ffbb57':'#967959');rect(x+11+i*31,y-41,7,29,'#ffefbd88')}
+ }
+ function render(){
+ const onFork=d.loaded?!m.taken:m.taken,fy=levelY(m.z)
+ rect(0,0,400,290,'#112130')
+ rect(0,268,400,22,'#293c4a')
+ const gate=d.inbound&&!d.loaded
+ for(let j=0;j<(gate?1:4);j++){
+ const y=levelY(18+j*145)
+ if(j===level)rect(188,y-48,201,59,'#184e4c')
+ rect(221,y+1,161,7,j===level?'#61f0bd':'#d17a37')
+ text(pad(j+1),355,y-10,j===level?'#76ffe0':'#d0dbe3',16)
+ const full=j===level?(d.loaded?m.taken:!m.taken):j?tiers(d.t)[j-1]:inventory[d.t.address]
+ if(full)cargo(240,y,j===level)
+ }
+ rect(378,8,9,258,'#5d768f')
+ rect(28,227,92,35,'#ffa63f');rect(63,183,55,48,'#ffb443')
+ rect(69,189,42,27,'#204359')
+ for(const x of [45,102]){rect(x,256,19,12,'#060d12');rect(x+6,259,7,6,'#788da2')}
+ rect(121,39,12,226,'#48627d');rect(132,Math.min(80,fy-31),7,260-Math.min(80,fy-31),'#9ab4c8')
+ rect(139,fy-15,10+m.x,14,'#507391');rect(143+m.x,fy-29,6,26,'#78c7da')
+ rect(149+m.x,fy-7,96,3,'#78f8e3')
+ if(onFork)cargo(150+m.x,fy,true)
+ text('ВИЛЫ '+Math.round(m.z)+' см',9,17,'#67ffcf',15)
+ text('ЦЕЛЬ '+target+' см',210,17,'#ffc759',15)
+ text('Ход '+Math.round(m.x/90*100)+'%',8,67)
+ text('Груз '+(onFork?Math.round(mass):0)+' кг',8,84)
+ text('↑ ↓ высота    → ввести    ← вернуть',48,284)
+ const err=target-m.z
+ msg.textContent=m.taken?(m.x>1?'← Уберите вилы из стеллажа':'↓ Опустите до 20 см'):m.x>=89?(d.loaded?'↓ Плавно опустите груз на балку':'↑ Приподнимите паллет на 14 см'):m.x>2?'→ Введите вилы до упора':d.loaded?(m.z<target+12?'↑ Поднимите на 12–35 см выше цели':m.z>target+35?'↓ Слишком высоко':'→ Введите паллет'):Math.abs(err)<=4?'→ Введите вилы':(err>0?'↑ Выше':'↓ Ниже')+' · осталось '+Math.round(Math.abs(err))+' см'
+ }
+ function tick(now){
+ if(!panel.open||!board.isConnected||mastGame!==scene)return
+ const dt=clamp((now-last)/1000,0,.04);last=now
+ let u=0,v=0
+ for(const key of held){u+=arrows[key][0];v-=arrows[key][1]}
+ const loaded=d.loaded?!m.taken:m.taken
+ const approach=(a,b,k)=>a+clamp(b-a,-k*dt,k*dt)
+ const prevZ=m.z,prevX=m.x
+ const speed=150/(1+(loaded?mass/210:0))
+ vz=approach(vz,clamp(v,-1,1)*speed,620)
+ vx=approach(vx,clamp(u,-1,1)*115,600)
+ if(m.x<=0||m.x>=90&&!m.taken){
+ let z=m.z+vz*dt
+ const goal=m.taken?20:target+(d.loaded?20:0)
+ if(!m.x&&(m.z-goal)*(z-goal)<=0&&m.z!==goal){z=goal;vz=0;held.clear()}
+ m.z=clamp(z,0,500)
+ if(m.x>=90){
+ if(!d.loaded&&m.z>=target+14||d.loaded&&m.z<=target){
+ m.taken=true;m.z=d.loaded?target:target+14;vz=0;tone(true);store()
+ }else m.z=clamp(m.z,target,target+35)
+ }
+ }else vz=0
+ const aligned=d.loaded?m.z>=target+12&&m.z<=target+35:Math.abs(m.z-target)<=4
+ if(m.taken||aligned||vx<0)m.x=clamp(m.x+vx*dt,0,90)
+ if(m.taken&&m.x===0&&m.z<=21&&!finished){finished=true;mastGame=null;driverDone(d);return}
+ if(prevX!==m.x||prevZ!==m.z){render();if(now-saved>450){saved=now;store()}}
+ requestAnimationFrame(tick)
+ }
+ for(const [code,sym] of [['ArrowUp','↑'],['ArrowDown','↓'],['ArrowLeft','←'],['ArrowRight','→']]){
+ const b=document.createElement('button');b.textContent=sym
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(code)}
+ b.onpointerup=b.onlostpointercapture=b.onpointercancel=()=>held.delete(code)
+ controls.append(b)
+ }
+ function stopMast(){if(panel.open&&board.isConnected)return;panel.removeEventListener('close',stopMast);if(mastGame===scene)mastGame=null;store()}
+ panel.addEventListener('close',stopMast)
+ render();requestAnimationFrame(tick)
+}
+window.addEventListener('keyup',e=>mastGame?.held.delete(e.code))
+window.addEventListener('blur',()=>mastGame?.held.clear())
 const phases=['В пути','Подъём вил','Снятие паллета','Опускание','Размещение']
 function liftStatus(){
  if(!delivery)return 'Свободно'
@@ -934,7 +1138,7 @@ function racks(){
  const view=document.createElement('div')
  view.className='racks'
  body.append(view)
- for(const [level,title] of [['02','Хранение'],['01','Отбор']]){
+ for(const [level,title] of [['04','Хранение'],['03','Хранение'],['02','Хранение'],['01','Отбор']]){
  const shelf=document.createElement('div')
  shelf.innerHTML='<b>'+t.address+'-'+level+' · '+title+'</b><div class=cartons></div><span></span>'
  view.append(shelf)
@@ -942,14 +1146,14 @@ function racks(){
  const status=line('')
  function refresh(){
  if(!view.isConnected||!panel.open)return
- ;[reserve(t),inventory[t.address]].forEach((q,i)=>{
+ ;[...tiers(t).slice().reverse(),inventory[t.address]].forEach((q,i)=>{
  const shelf=view.children[i]
  if(shelf.dataset.qty===String(q))return
  shelf.dataset.qty=q
  shelf.lastChild.textContent=q+' кор.'
  shelf.children[1].innerHTML='<i></i>'.repeat(q)
  })
- status.textContent=delivery?'Штабелёр · '+liftStatus():'Верхний ярус обслуживают только водители штабелёров.'
+ status.textContent=delivery?'Штабелёр · '+liftStatus():'Верхние ярусы обслуживают только водители штабелёров.'
  }
  refresh()
  const timer=setInterval(()=>{if(!view.isConnected||!panel.open)clearInterval(timer);else refresh()},300)
@@ -967,7 +1171,8 @@ function shortage(t){
 function refill(t){
  if(pending||!t||!reserve(t)||current()!==t||inventory[t.address]>=t.qty-t.picked)return
  const v=t.d<=10?1:-1
- const z={r:t.r,d:v===1?0:21,v,truck:true,phase:0,name:['Илья','Олег','Алёна'][Math.floor(t.r/5)],amount:Math.min(10,reserve(t)),wait:0}
+ const tier=sourceTier(t)
+ const z={r:t.r,d:v===1?0:21,v,truck:true,tier,phase:0,name:['Илья','Олег','Алёна'][Math.floor(t.r/5)],amount:tiers(t)[tier],wait:0}
  restock=Date.now()
  function tick(){
  if(delivery&&delivery!==z)return
@@ -985,10 +1190,10 @@ function refill(t){
  }else if(z.phase<4)z.phase++
  else{
  const qty=Math.min(z.amount,reserve(t))
- P.storage[t.address]-=qty
+ tiers(t)[tier]-=qty
  supply(t,inventory[t.address]+qty)
  calls++;delivery=null;pending=restock=0
- tone(true);update(z.name+' · '+upper(t)+' → '+t.address+' · +'+qty+' кор.')
+ tone(true);update(z.name+' · '+upper(t,tier)+' → '+t.address+' · +'+qty+' кор.')
  return
  }
  pending=setTimeout(tick,z.phase?550:240)
@@ -1001,7 +1206,7 @@ function refill(t){
  update('Заявка принята · '+z.name+' · '+upper(t))
 }
 function drawLift(){
- const z=delivery,a=X(z.r)+workerSide(z)*15,b=Y(z.d),h=[0,10,24,12,2][z.phase]
+ const z=delivery,a=X(z.r)+workerSide(z)*15,b=Y(z.d),h=[0,10,24,12,2][z.phase]*(1+z.tier*.44)
  box(a-13,b-18,26,39,'#0b1a29',5)
  box(a-11,b-15,22,31,'#ffbd39',3)
  box(a-8,b+1,16,11,'#273646',2)
@@ -1042,7 +1247,7 @@ $('#full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{document.body.classList.toggle('compact');window.scrollTo(0,0);$('#full').textContent=document.body.classList.contains('compact')?'Назад':'⛶'}
 }
-const speed=()=>Math.round((170+Math.min(240,load()/820+(P.fatigue||0)*.65)*(owned.includes(2)?.2:1))*(owned.includes(0)?.8:1))
+const speed=()=>O.driver?(O.driver.loaded?315:235):Math.round((170+Math.min(240,load()/820+(P.fatigue||0)*.65)*(owned.includes(2)?.2:1))*(owned.includes(0)?.8:1))
 const bots=[{name:"Антон",score:0,r:3,d:3,v:1},{name:"Ирина",score:0,r:7,d:6,v:-1},{r:5,d:1,v:1,truck:true},{name:"Уборка",r:0,d:1,v:1,truck:true,cleaner:true}]
 function trafficUnits(){return delivery?[...workers(),delivery]:workers()}
 function busy(a,b,lane=0){
@@ -1095,88 +1300,184 @@ function cells(i,rot){
  if(i<0||i%n+w>n||Math.floor(i/n)+h>4)return []
  return Array.from({length:w*h},(_,k)=>i+k%w+n*Math.floor(k/w))
 }
+// Coordinates in cm, masses in kg. Boxes are rigid, axis-aligned cuboids.
+function cartonHeight(t){
+ const h=[32,28,20,24,16,20,16,12,24,12,20,16,24,20,12][t.r]
+ return h+4*((t.n-1)>>3)%12
+}
+const unit=()=>120/cols()
+function floorCells(b){
+ const a=[]
+ for(let j=0;j<b.h;j++)for(let k=0;k<b.w;k++)a.push(b.i+j*cols()+k)
+ return a
+}
+function cargoPlan(){return O.cuboids||(O.cuboids=[])}
+function convertStack(){
+ if(O.cuboids)return
+ O.cuboids=[]
+ const n=cols()
+ for(let l=0;l<levels.length;l++){
+ const used=new Set()
+ levels[l].forEach((id,i)=>{
+ if(!id||used.has(i))return
+ const p=O.parcels?.find(v=>v.i===i&&v.l===l+1)
+ const b={i,id,w:p?.w||1,h:p?.h||1,z:l*30,H:30,legacy:true}
+ floorCells(b).forEach(k=>used.add(k))
+ O.cuboids.push(b)
+ })
+ }
+ delete O.parcels
+}
+const cross60=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x)
+function hull60(points){
+ const sorted=points.sort((a,b)=>a.x-b.x||a.y-b.y)
+ function chain(a){
+ const out=[]
+ for(const p of a){
+ while(out.length>1&&cross60(out.at(-2),out.at(-1),p)<=0)out.pop()
+ out.push(p)
+ }
+ out.pop();return out
+ }
+ return chain(sorted).concat(chain(sorted.reverse()))
+}
+function terrain(){
+ const top=Array.from({length:cols()*4},()=>({z:0,id:-1}))
+ cargoPlan().forEach((b,id)=>{for(const k of floorCells(b))top[k]={z:b.z+b.H,id}})
+ return top
+}
+function reaction(b,top){
+ const contacts=[],all=floorCells(b)
+ for(const k of all){
+ if(top[k].z!==b.z)continue
+ const x=k%cols()*unit(),y=Math.floor(k/cols())*20
+ for(const dx of [0,unit()])for(const dy of [0,20])contacts.push({x:x+dx,y:y+dy,id:top[k].id})
+ }
+ return {poly:hull60(contacts),area:contacts.length/(4*all.length)}
+}
+function assess(boxes){
+ const top=Array.from({length:cols()*4},()=>({z:0,id:-1}))
+ let M=0,X=0,Y=0,Z=0,limit=Infinity
+ const loads=boxes.map((b,id)=>{
+ const m=items[b.id-1].grams/1000,x=(b.i%cols()+b.w/2)*unit(),y=(Math.floor(b.i/cols())+b.h/2)*20,z=b.z+b.H/2
+ M+=m;X+=m*x;Y+=m*y;Z+=m*z
+ const contact=reaction(b,top)
+ for(const k of floorCells(b))top[k]={z:b.z+b.H,id}
+ return {m,X:x*m,Y:y*m,Z:z*m,own:m,...contact}
+ })
+ for(let j=loads.length-1;j>=0;j--){
+ const f=loads[j],b=boxes[j],h=f.poly
+ if(b.legacy)continue
+ if(f.area<.7)return {error:'Опора '+Math.round(100*f.area)+'% · нужно от 70%'}
+ const cap=Math.max(5,f.own*(items[b.id-1].r>=8?3:5))
+ if(f.m-f.own>cap+.001)return {error:'Смятие нижней коробки · предел '+cap.toFixed(1)+' кг'}
+ const p={x:f.X/f.m,y:f.Y/f.m}
+ for(let k=0;k<h.length;k++){
+ const a=h[k],q=h[(k+1)%h.length],edge=cross60(a,q,p)/Math.hypot(q.x-a.x,q.y-a.y)
+ if(edge<=.01)return {error:'Центр тяжести за краем опоры'}
+ limit=Math.min(limit,edge/(f.Z/f.m-b.z))
+ }
+ // Resolve vertical reactions at the contact points, preserving force and moments.
+ if(b.z===0)continue
+ const center=h.reduce((a,v)=>({x:a.x+v.x/h.length,y:a.y+v.y/h.length}),{x:0,y:0})
+ function transmit(pt,weight){
+ if(pt.id<0||weight<=0)return
+ const lower=loads[pt.id],m=f.m*weight
+ lower.m+=m;lower.X+=pt.x*m;lower.Y+=pt.y*m;lower.Z+=f.Z*weight
+ }
+ for(let k=0;k<h.length;k++){
+ const a=h[k],q=h[(k+1)%h.length],area=cross60(center,a,q)
+ const u=cross60(center,p,q)/area,v=cross60(center,a,p)/area
+ if(u< -1e-7||v< -1e-7||u+v>1.0000001)continue
+ transmit(a,u);transmit(q,v)
+ for(const pt of h)transmit(pt,(1-u-v)/h.length)
+ break
+ }
+ }
+ const x=X/M,y=Y/M,z=Z/M
+ limit=Math.min(limit,Math.min(x,120-x,y,80-y)/(z+15),.42)
+ return {x:x/1.2,y:y/.8,limit,score:Math.round(100*Math.min(1,limit/.32)),area:loads.at(-1).area}
+}
+function proposal(i,rot,top=terrain()){
+ const t=current(),a=cells(i,rot)
+ if(!a.length)return {error:'Коробка выступает за край'}
+ const [w,h]=dims(rot),z=Math.max(...a.map(j=>top[j].z)),H=cartonHeight(t)
+ const b={id:items.indexOf(t)+1,i,w,h,z,H}
+ if(z+H+15>180)return {b,error:'Выше 180 см'}
+ if(load()+t.grams>800000)return {b,error:'Превышен вес поддона'}
+ return {b,...assess([...cargoPlan(),b])}
+}
+function fits(i,rot){return !proposal(i,rot).error}
 function canContinue(){
- const top=levels.at(-1)
- if(top.some((_,j)=>fits(j,false)||fits(j,true)))return true
- if(height()+30>180)return false
- return top.some((_,j)=>[false,true].some(r=>{
- const a=cells(j,r)
- return a.length&&a.filter(k=>top[k]).length>=a.length*.75
- }))
+ const top=terrain()
+ return top.some((_,i)=>!proposal(i,false,top).error||!proposal(i,true,top).error)
 }
-function fits(i,rot){
- const a=cells(i,rot),under=O.shelf===levels.length?null:levels.at(-2)
- return a.length&&a.every(j=>!levels.at(-1)[j])&&(!under||a.filter(j=>under[j]).length>=a.length*.75)
+function bestPlace(){
+ const top=terrain()
+ let best
+ for(const rot of [false,true])for(let i=0;i<top.length;i++){
+ const p=proposal(i,rot,top)
+ if(p.error)continue
+ const cost=p.b.z*4+100*(1-p.area)-p.score*.2+Math.hypot(p.x-50,p.y-50)*.1
+ if(!best||cost<best.cost)best={i,rot,cost}
+ }
+ return best
 }
-function balance(i,rot){
- let mx=0,my=0,m=0,n=cols()
- function add(j,g){m+=g;mx+=g*(j%n+.5-n/2);my+=g*(Math.floor(j/n)-1.5)}
- levels.forEach(layer=>{
- layer.forEach((id,j)=>{
- if(!id)return
- const g=items[id-1].grams,[w,h]=dims(false,items[id-1])
- add(j,g/(w*h))
- })
- })
- const a=cells(i,rot)
- a.forEach(j=>add(j,current().grams/a.length))
- return {x:50+100*mx/m/n,y:50+25*my/m,score:Math.max(30,Math.round(100-Math.hypot(mx/m/n,my/m/4)*(O.plastic?60:90)))}
+function profile60(p){
+ const g=$('#profile60').getContext('2d')
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,360,100)
+ for(let view=0;view<2;view++){
+ const x=12+view*178
+ g.fillStyle='#aac1d0';g.font='11px Arial';g.fillText(view?'Сбоку':'Спереди',x,12)
+ const scale=view?1.55:1.04
+ g.fillStyle='#b38954';g.fillRect(x,90,125,7)
+ const blocks=[...cargoPlan()]
+ if(p.b)blocks.push(p.b)
+ blocks.sort((a,b)=>view?a.i%cols()-b.i%cols():Math.floor(a.i/cols())-Math.floor(b.i/cols()))
+ for(const b of blocks){
+ const left=x+scale*(view?Math.floor(b.i/cols())*20:b.i%cols()*unit())
+ const width=scale*(view?b.h*20:b.w*unit()),y=90-(b.z+b.H)*.46
+ g.fillStyle=b===p.b?(p.error?'#f88c78':'#55ecd1'):colors[b.id-1]
+ g.fillRect(left,y,width-1,b.H*.46-1)
+ g.fillStyle='#ffffff50';g.fillRect(left+width*.42,y,width*.15,b.H*.46-1)
+ }
+ if(p.b){g.lineWidth=1;g.strokeStyle=p.error?'#ff9279':'#a9fff1'
+ g.strokeRect(x+scale*(view?Math.floor(p.b.i/cols())*20:p.b.i%cols()*unit()),90-(p.b.z+p.b.H)*.46,scale*(view?p.b.h*20:p.b.w*unit()),p.b.H*.46)}
+ }
 }
 function packing(){
- stop()
- if(!levels.length||!levels.at(-1).some((_,i)=>fits(i,false)||fits(i,true)))levels.push(Array(cols()*4).fill(0))
- if(!levels.at(-1).some((_,j)=>fits(j,false)||fits(j,true)))O.shelf=levels.length
+ stop();convertStack()
  queued=true
+ const t=current(),n=cols()
+ if(O.pos==null||proposal(O.pos,turned).error){
+ const best=bestPlace()
+ if(!best){queued=false;O.close=true;delete O.pos;return update('Нет безопасного места. Оставьте коробку в ячейке и сдайте поддон.')}
+ O.pos=best.i;turned=best.rot
+ }
  if(!pack.open)pack.showModal()
- const n=cols(),t=current()
- if(O.pos==null){
- let best=-Infinity
- for(let r of [false,true])levels.at(-1).forEach((_,j)=>{
- if(fits(j,r)){
- let [w,h]=dims(r)
- let s=balance(j,r).score+12*((j%n===0||j%n+w===n)+(j<n||Math.floor(j/n)+h===4))
- if(s>best){best=s;O.pos=j;turned=r}
- }
- })
- }
- deck.style.aspectRatio=n+'/4'
- deck.style.setProperty('--n',n)
- deck.replaceChildren()
- function tile(k,w,h,cls,label){
+ deck.style.aspectRatio=n+'/4';deck.style.setProperty('--n',n);deck.replaceChildren()
+ function tile(i,w,h,cls,title){
  const b=document.createElement('div')
- b.className=cls;b.textContent=label
- Object.assign(b.style,{left:k%n*100/n+'%',top:Math.floor(k/n)*25+'%',width:w*100/n+'%',height:h*25+'%'})
+ b.className=cls;b.textContent=title
+ Object.assign(b.style,{left:i%n*100/n+'%',top:Math.floor(i/n)*25+'%',width:w*100/n+'%',height:h*25+'%'})
  deck.append(b)
  }
- const seen=new Set()
- for(const [i,id] of levels.at(-1).entries()){
- if(!id&&levels.at(-2)?.[i])tile(i,1,1,'under','')
- if(id&&!seen.has(i)){
- const parcel=O.parcels?.find(a=>a.l===levels.length&&a.i===i)
- const w=parcel?.w||1,h=parcel?.h||1
- for(let a=0;a<h;a++)for(let b=0;b<w;b++)seen.add(i+a*n+b)
- tile(i,w,h,items[id-1].half?'carton half38':'carton',items[id-1].address)
- }
- }
- tile(0,1,1,t.half?'carton ghost half38':'carton ghost',t.address)
+ for(const b of cargoPlan())tile(b.i,b.w,b.h,'carton'+(items[b.id-1].half?' half38':''),(b.z+b.H)+' см')
+ tile(0,1,1,'carton ghost'+(t.half?' half38':''),t.address)
  deck.append(document.createElement('i'))
- $('#product36').textContent=(O.shelf===levels.length?'Разделитель · ':'')+(t.half?'Половинка · ':'')+t.product+' · '+kg(t.grams)
+ $('#product36').textContent=t.product+' · '+kg(t.grams)
  previewBox()
 }
 function previewBox(){
- const i=O.pos,n=cols(),[w,h]=dims(turned),ok=fits(i,turned),a=cells(i,turned),b=balance(i,turned)
- const overlap=a.some(j=>levels.at(-1)[j])
- const risk=!current().cushion&&a.some(j=>{let id=levels.at(-2)?.[j];return id&&items[id-1].grams<current().grams})
+ const i=O.pos,n=cols(),[w,h]=dims(turned),p=proposal(i,turned)
  Object.assign($('.ghost').style,{left:i%n*100/n+'%',top:Math.floor(i/n)*25+'%',width:w*100/n+'%',height:h*25+'%'})
- $('.ghost').classList.toggle('invalid',!ok)
- Object.assign($('#deck i').style,{left:b.x+'%',top:b.y+'%',display:ok?'block':'none'})
- $('#shape').textContent='Слой '+levels.length+'   ·   '+w+' × '+h+'   ·   Баланс '+O.stab+'% → '+(ok?b.score+'%':'—')
- $('#hint36').textContent=overlap?'Место занято':!ok?'Мало опоры. Нужно хотя бы 75%.':risk?'Снизу лёгкий товар. Нужна прокладка.':b.score<75?'Груз может соскользнуть на повороте':'Можно ставить. ⊕ — центр тяжести'
- $('#hint36').style.color=ok&&!risk&&b.score>=75?'#76edcf':'#ffbd74'
- $('#rotateBox').disabled=w===h
- $('#lay36').disabled=!ok
- $('#lay36').textContent=risk&&ok?'Проложить лист':'Поставить'
- store()
+ $('.ghost').classList.toggle('invalid',!!p.error)
+ Object.assign($('#deck i').style,{left:p.x+'%',top:p.y+'%',display:p.error?'none':'block'})
+ $('#shape').textContent=w*unit()+' × '+h*20+' × '+cartonHeight(current())+' см · Поддон '+Math.max(height(),15+(p.b?.z||0)+cartonHeight(current()))+'/180 см'
+ $('#hint36').textContent=p.error||'Опора '+Math.round(p.area*100)+'% · устойчивость '+p.score+'%'+(p.score<75?' · риск на повороте':'')
+ $('#hint36').style.color=p.error||p.score<75?'#ffbd74':'#76edcf'
+ $('#rotateBox').disabled=w===h;$('#lay36').disabled=!!p.error
+ profile60(p);store()
 }
 function moveBox(x,y,force=false){
  const n=cols(),[w,h]=dims(turned)
@@ -1200,24 +1501,22 @@ deck.onpointerdown=e=>{
 }
 $('#rotateBox').onclick=()=>{turned=!turned;moveBox(O.pos%cols(),Math.floor(O.pos/cols()),true)}
 $('#lay36').onclick=()=>{
- const i=O.pos
- if(!queued||!fits(i,turned))return
- const t=current(),a=cells(i,turned)
- if(!t.cushion&&a.some(j=>{let id=levels.at(-2)?.[j];return id&&items[id-1].grams<t.grams})){
- t.cushion=true;previewBox();$('#hint36').textContent='Лист уложен. Теперь ставьте коробку.';return
- }
- O.stab=balance(i,turned).score
- const [w,h]=dims(turned)
- ;(O.parcels??=[]).push({l:levels.length,i,w,h})
- delete O.pos;delete t.cushion
- for(const j of cells(i,turned))levels.at(-1)[j]=items.indexOf(t)+1
+ if(!queued)return
+ const t=current(),p=proposal(O.pos,turned)
+ if(p.error)return
+ cargoPlan().push(p.b)
+ O.stab=p.score;O.accel=p.limit
+ const layer=Array(cols()*4).fill(0)
+ for(const k of floorCells(p.b))layer[k]=p.b.id
+ levels.push(layer)
+ delete O.pos
  queued=turned=false;pack.close()
  supply(t,inventory[t.address]-1);t.picked++
  if(t.picked===t.qty){t.done=true;delete O.inProgress}
  const next=current()
  if(next&&((O.split&&O.pallet===1&&items.filter(q=>q.done).length>=Math.ceil(items.length/2))||load()+next.grams>800000||!canContinue())){O.close=true;}
  update(O.close?'Поддон заполнен. Нажмите «Обмотать поддон».':null)
- if(!O.close&&!t.done&&inventory[t.address]&&P.battery)openReader(t)
+ if(!O.close&&!t.done&&inventory[t.address]&&P.battery)inspectBin(t)
 }
 const panel=$('#panel'),body=$('#body'),pick=n=>Math.floor(Math.random()*n),one=a=>a[pick(a.length)]
 let P={night:false,clean:0,streak:0,record:0,tons:0,walk:0,earned:0,battery:100,wideAisles:true,zoom:1.27,errors:0},O={},mode='',lockPanel=false
@@ -1257,6 +1556,7 @@ function choose(title,sub,options,right,fn){
  options.forEach(v=>button(v,()=>{if(v!==right){issue();msg.textContent='Ошибка. Проверьте ещё раз.'}else{tone(true);panel.close();fn()}}))
 }
 function wms(){
+ if(O.driver)return driverOptions()
  menu('WMS · '+O.trip,'Магазин '+O.shop+' · ворота '+(gate+1)+'\nПоддон '+O.pallet+' · '+(O.plastic?'пластик':'дерево')+' · '+kg(load())+' / 800 кг\nВысота '+height()+' / 180 см · устойчивость '+O.stab+'%\nБатарея '+P.battery+'% · усталость '+(P.fatigue||0)+'% · штрафы '+O.fine+' ₽')
  let t=current(),ready=gear===2&&t&&!bad&&!pending&&!resume36()
  button('F1 · Действие',()=>{panel.close();act()})
@@ -1266,6 +1566,7 @@ function wms(){
  button('F5 · Закрыть поддон',()=>{O.close=true;exit()},!ready||!countLoad())
  button('F6 · Маршрут',()=>{menu('Лист отбора');for(const q of route())line((q.done?'✓ ':'')+q.address+' · '+q.product+' · '+q.picked+'/'+q.qty)})
  button('Ярусы стеллажа',racks,!t||!!O.job)
+ button('Водитель штабелёра',driverOptions,!!gear||!!resume36())
  button('Поручения WMS · премия',jobs)
  button('Заменить аккумулятор',battery)
  button('Оставить рохлю и отдохнуть',()=>{P.fatigue=0;issue();exit('Предупреждение за рохлю в проходе. Усталость снята.')},!gear||y===0||y===21)
@@ -1404,7 +1705,7 @@ function pickup(){
  board.onpointerup=board.onpointercancel=board.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
  function tick(now){
  if(!panel.open||!board.isConnected||scene!==liftGame)return
- const dt=Math.min(.04,(now-last)/1000);last=now
+ const dt=clamp((now-last)/1000,0,.04);last=now
  if(held.size&&!drag){
  let u=0,v=0
  for(let key of held){u+=arrows[key][0];v+=arrows[key][1]}
@@ -1512,14 +1813,14 @@ function printTag(){
  menu('Этикетка напечатана',tag+'\n▌▐▌▌▐ ▌▌▌ ▐▌▐▌▌▐ ▌▌')
  button('Наклеить на поддон',()=>{O.seal=true;exit()})
 }
-const load=()=>cargo()-(O.weight||0),countLoad=()=>boxes()-(O.sent||0),height=()=>15+levels.length*30
+const load=()=>cargo()-(O.weight||0),countLoad=()=>boxes()-(O.sent||0),height=()=>15+Math.max(0,...cargoPlan().map(b=>b.z+b.H))
 const compareRoute=(a,b)=>
  Number(b.address===O.inProgress)-Number(a.address===O.inProgress)||
  (a.defer||0)-(b.defer||0)||snake(a,b)
 const route=()=>[...items].sort(compareRoute)
 function nextPallet(){
  O.sent=boxes();O.weight=cargo();O.pallet++;O.close=O.printed=O.seal=false;O.stab=100
- gear=1;delete O.shelf;O.parcels=[];levels=[];placed=wrap=0;
+ gear=1;delete O.shelf;O.cuboids=[];delete O.accel;O.fallen=false;O.parcels=[];levels=[];placed=wrap=0;
  $('#stack').innerHTML='<div id=crates><div id=film></div></div>'
  update('Паллету приняли. Возьмите следующий поддон.')
 }
@@ -1611,7 +1912,7 @@ function dynamic(){
  label(y>=23?'СКЛАД':'ВОРОТА',X(i),653,'#c3f8ef',15)
  }
  for(const r of gates){
- const a=X(r),active=(O.seal||O.job?.dock||O.job?.toGate)&&r===destination()[0],col=active?'#ffc049':'#b3d6dd'
+ const a=X(r),active=(O.seal||O.job?.dock||O.job?.toGate||O.driver&&driverGoal()[1]===24)&&r===destination()[0],col=active?'#ffc049':'#b3d6dd'
  box(a-46,740,92,155,active?'#82582e':'#102c36',5)
  box(a-43,743,86,66,'#28464c')
  box(a-43,810,86,34,col)
@@ -1804,6 +2105,11 @@ for(const d of document.querySelectorAll('dialog')){
 window.addEventListener('keyup',e=>liftGame?.held.delete(e.code))
 window.addEventListener('blur',()=>liftGame?.held.clear())
 window.addEventListener('keydown',e=>{
+ if(mastGame&&panel.open&&panel.querySelector('.mast60')&&(arrows[e.code]||['Space','Enter','NumpadEnter'].includes(e.code))){
+ e.preventDefault();e.stopImmediatePropagation()
+ if(arrows[e.code])mastGame.held.add(e.code)
+ return
+ }
  if(wrapKeys&&panel.open&&mode==='Стрейч-плёнка'&&filmKey(e.code)){
  e.preventDefault();e.stopImmediatePropagation();wrapKeys.add(filmKey(e.code));return
  }
