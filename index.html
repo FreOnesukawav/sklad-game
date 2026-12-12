@@ -232,7 +232,7 @@ function supply(t,n){
  $('#q'+t.address).textContent=n+' кор. · хранение 02–04 · '+tiers(t).join(' / ')+' кор.'
 }
 function beginShift(){
- initStorage()
+ initStorage();delete P.receipts
  paid=delivered=distance=mass=calls=seconds=0
  stock.forEach(t=>supply(t,1+Math.floor(Math.random()*10)))
 }
@@ -274,7 +274,7 @@ function reset(){
  if(total%3===0){shift=1+total/3;beginShift()}
  rush=total%3===1
  dashboard()
- rejected=0;gear=wrap=placed=0;gate=pick(gates.length)
+ rejected=0;gear=wrap=placed=0;gate=4+pick(4)
  $('#stack').innerHTML='<div id=crates><div id=film></div></div>' 
  x=0;y=21;moves=started=0;
  function sample(half,count){
@@ -420,7 +420,7 @@ function draw(){
  for(let j=0;j<3;j++)pallet(X(14)+29,551-j*5)
  c.restore();drawHazards()
  traffic()
- dynamic()
+ dynamic();drawReceiving()
  drawPlayer();c.restore()
 }
 function towAngle(){
@@ -505,8 +505,8 @@ function jobs(){
  jobNames.forEach((name,i)=>name&&button(name+' · +'+(60+i*15)+' ₽',()=>{
  const t=one(stock.filter(q=>i!==5||inventory[q.address]>0))
  if(!t)return
- O.job={i,t,g:pick(8),dock:i===2,toGate:i===1||i===3,end:Date.now()+120000}
- if(i===1)O.job.second=(O.job.g+1+pick(7))%8
+ O.job={i,t,g:4+pick(4),dock:i===2,toGate:i===1||i===3,end:Date.now()+120000}
+ if(i===1)O.job.second=4+(O.job.g+1+pick(3))%4
  exit('Новое поручение · '+name)
  },O.completed?.includes(i)))
 }
@@ -967,6 +967,9 @@ function restore(){
  if(!data.layout&&y>0&&y<9)y=9-y
  if(data.layout!==50&&y>0){if(y===10)x=x===4?7:8;else if(y===12)x+=3;y+=12}
  if(data.O)O=data.O;else {P.chosen=shift;newTrip()}
+ gate=4+gate%4
+ if(O.job){O.job.g=4+O.job.g%4;if(O.job.second!=null)O.job.second=4+O.job.second%4}
+ if(O.driver?.inbound)O.driver.g%=4
  convertStack();if(O.job?.i===0)delete O.job
  if(!data.snake&&!O.close){
  const active=items.filter(t=>!t.done).sort((a,b)=>(a.defer||0)-(b.defer||0))[0]
@@ -1001,25 +1004,119 @@ const driverGoal=()=>{
  const d=O.driver
  return d.inbound&&!d.loaded?[gates[d.g],24]:[d.t.r,d.t.d]
 }
+// One reservation per empty storage slot. Times are active simulation ticks.
+function receiving(){
+ return P.receipts??={lots:[],next:0,ok:0,rejected:0,put:0}
+}
+function reserved(l){
+ const d=O.driver
+ return d?.inbound&&d.t.address===l.t.address&&d.tier===l.tier
+}
+function arrival(q){
+ const doors=[0,1,2,3].filter(g=>!q.lots.some(l=>l.g===g&&!l.route)&&!(O.driver?.inbound&&!O.driver.loaded&&O.driver.g===g))
+ if(!doors.length)return
+ const slots=[]
+ for(const t of stock)tiers(t).forEach((n,tier)=>{
+ if(!n&&!reserved({t,tier})&&!q.lots.some(l=>l.t.address===t.address&&tier===l.tier))slots.push({t,tier})
+ })
+ if(slots.length)q.lots.push({...one(slots),g:one(doors),age:0,defect:pick(10)===0,amount:10})
+}
+function lotState(l){
+ if(reserved(l))return 'Ваш рейс'
+ if(l.route)return l.route.length===1?'Подъём на ярус':'В пути'
+ if(l.age<5)return 'Прибытие'
+ if(l.age<18)return 'Осмотр'
+ if(l.defect)return 'Брак'
+ return l.age<25?'Приёмка':'Принято'
+}
+function pickupRoute(l){
+ const {r,d}=l.t
+ const way=[[X(gates[l.g]),Y(24)],[X(gates[l.g]),Y(23)],[X(7),Y(23)],[X(7),Y(21)],[X(r)+16,Y(21)],[X(r)+16,Y(d)]]
+ l.route=[way[0]]
+ for(let i=1;i<way.length;i++){
+ const [a,b]=way[i-1],[u,v]=way[i],n=Math.ceil(Math.hypot(u-a,v-b)/52)
+ for(let j=1;j<=n;j++)l.route.push([a+(u-a)*j/n,b+(v-b)*j/n])
+ }
+ l.lift=0
+}
+function receiveTick(){
+ const q=receiving()
+ let changed=false
+ if(--q.next<=0){arrival(q);q.next=30+pick(21);changed=true}
+ for(const l of [...q.lots]){
+ if(reserved(l))continue
+ if(l.route){
+ if(l.route.length>1)l.route.shift()
+ else if(++l.lift>=5+l.tier*2){
+ tiers(l.t)[l.tier]=l.amount
+ supply(l.t,inventory[l.t.address]);q.put++
+ q.lots.splice(q.lots.indexOf(l),1);changed=true
+ }
+ continue
+ }
+ l.age++
+ if(l.age===18||l.age===5)changed=true
+ if(l.age===25){
+ if(l.defect){q.rejected++;q.lots.splice(q.lots.indexOf(l),1)}
+ else q.ok++
+ changed=true
+ }else if(l.age>=48&&!q.lots.some(m=>m.route)){
+ pickupRoute(l);changed=true
+ }
+ }
+ if(changed)store()
+}
+function receivingPanel(){
+ const q=receiving()
+ menu('Приёмка · ворота 1–4','Принято '+q.ok+' · Брак '+q.rejected+' · На хранении размещено '+q.put+'\nВорота 5–8 · отгрузка заказов')
+ for(let g=0;g<4;g++){
+ const l=q.lots.find(m=>m.g===g&&!m.route)
+ line('Ворота '+(g+1)+' · '+(l?lotState(l)+'\n'+l.t.product+' · '+l.amount+' кор. → '+upper(l.t,l.tier):'Свободно'))
+ }
+ for(const l of q.lots.filter(m=>m.route))line('Штабелёр · '+lotState(l)+' → '+upper(l.t,l.tier))
+ line('Приёмщик проверяет упаковку. Брак возвращается поставщику. Принятый груз можно забрать в режиме водителя или оставить штабелёру.')
+ button('Закрыть',()=>exit())
+}
+function drawReceiving(){
+ for(const l of receiving().lots){
+ const [a,b]=l.route?l.route[0]:[X(gates[l.g]),Y(24)]
+ const h=(l.lift||0)*4
+ if(l.route){
+ box(a-15,b-3,30,36,'#f8b63a',4);box(a-10,b+6,20,15,'#26384b')
+ for(const k of [-11,8])box(a+k,b-17-h,4,25+h,'#91adb9')
+ }else if(l.age>=5&&l.age<25)person(a-26,b,'#2fc8bb','#fff')
+ pallet(a,b-h)
+ box(a-12,b-h-12,24,18,'#d99354');box(a-3,b-h-12,6,18,'#ffe2ab')
+ const color=l.defect&&l.age>=18?'#ff867e':l.age>=25?'#60f1bf':'#ffd378'
+ box(a-48,b-h-40,96,19,'#091e2e',5);label(lotState(l),a,b-h-30,color,12)
+ }
+}
+
 function driverOptions(){
  menu('Водитель штабелёра','Отбор можно продолжить после рейса. Выполнено рейсов · '+(P.runs||0))
  if(O.driver){
  button('Продолжить рейс',()=>exit())
+ button('Приёмка · ворота 1–4',receivingPanel)
  button('Отменить пустой рейс',()=>{delete O.driver;exit()},O.driver.loaded||O.driver.mast?.taken)
  return
  }
  if(gear||pending||O.job||resume36()){line('Выберите работу до получения рохли, в начале заказа.');return}
- for(const inbound of [false,true]){
- const pool=stock.filter(t=>inbound?tiers(t).includes(0):reserve(t)&&inventory[t.address]<=4)
- const candidates=pool.filter(t=>!hazards().some(h=>h.r===t.r&&h.d===t.d))
- if(!candidates.length)continue
- const t=one(candidates),tier=one(tiers(t).map((q,i)=>i).filter(i=>inbound?!tiers(t)[i]:tiers(t)[i]>0))
- const g=pick(8)
- button((inbound?'Размещение · ворота '+(g+1)+' → ':'Пополнение · ')+upper(t,tier)+(inbound?'':' → '+t.address+'-01')+' · +150 ₽',()=>{
- O.driver={t,tier,g,inbound,loaded:false,amount:inbound?10:tiers(t)[tier]}
+ const pool=stock.filter(t=>reserve(t)&&inventory[t.address]<=4&&!hazards().some(h=>h.r===t.r&&h.d===t.d))
+ if(pool.length){
+ const t=one(pool),tier=sourceTier(t)
+ button('Пополнение · '+upper(t,tier)+' → '+t.address+'-01 · +150 ₽',()=>{
+ O.driver={t,tier,inbound:false,loaded:false,amount:tiers(t)[tier]}
  exit('Штабелёр получен. Следуйте к адресу на ТСД.')
  })
  }
+ for(const l of receiving().lots.filter(l=>!l.route&&l.age>=25&&!l.defect)){
+ const {t,tier,g,amount}=l
+ button('Размещение · ворота '+(g+1)+' → '+upper(t,tier)+' · +150 ₽',()=>{
+ O.driver={t,tier,g,inbound:true,loaded:false,amount}
+ exit('Принятый паллет закреплён за вами.')
+ })
+ }
+ button('Приёмка · ворота 1–4',receivingPanel)
  button('Вернуться к отбору',()=>exit())
 }
 function driverLevel(d){return d.inbound?(d.loaded?d.tier+1:0):(d.loaded?0:d.tier+1)}
@@ -1029,11 +1126,12 @@ function driverLabel(d){
 function driverDone(d){
  if(!d.loaded){
  if(!d.inbound){tiers(d.t)[d.tier]-=d.amount;supply(d.t,inventory[d.t.address])}
+ if(d.inbound)receiving().lots=receiving().lots.filter(l=>!reserved(l))
  d.loaded=true;delete d.mast
  exit(d.inbound?'Отвезите паллет на хранение.':'Выставьте паллет на ярус отбора 01.')
  return
  }
- if(d.inbound)tiers(d.t)[d.tier]+=d.amount
+ if(d.inbound){tiers(d.t)[d.tier]=d.amount;receiving().put++}
  supply(d.t,inventory[d.t.address]+(d.inbound?0:d.amount))
  P.runs=(P.runs||0)+1;wallet+=150;paid+=150;P.earned+=150;xp+=20;delete O.driver
  dashboard();tone(true);exit('Рейс завершён · +150 ₽ · +20 опыта. WMS — следующий рейс.')
@@ -1267,7 +1365,7 @@ function advanceWorker(z,r,d){
 }
 setInterval(()=>{
  if(!items||document.hidden||document.querySelector('dialog[open]'))return
- ai()
+ receiveTick();ai()
  if(!glide&&!slide)draw()
 },680)
 function traffic(){
@@ -1565,6 +1663,7 @@ function wms(){
  button('F4 · Пропустить адрес',()=>{delete O.inProgress;t.defer=1+Math.max(...items.map(q=>q.defer||0));if(levels.length&&!canContinue()){O.close=true;return exit('Сдайте поддон перед следующим адресом.')}exit('Адрес перенесён в конец.')},!ready||items.filter(q=>!q.done).length<2)
  button('F5 · Закрыть поддон',()=>{O.close=true;exit()},!ready||!countLoad())
  button('F6 · Маршрут',()=>{menu('Лист отбора');for(const q of route())line((q.done?'✓ ':'')+q.address+' · '+q.product+' · '+q.picked+'/'+q.qty)})
+ button('Приёмка · ворота 1–4',receivingPanel)
  button('Ярусы стеллажа',racks,!t||!!O.job)
  button('Водитель штабелёра',driverOptions,!!gear||!!resume36())
  button('Поручения WMS · премия',jobs)
@@ -1897,7 +1996,7 @@ function dynamic(){
  for(const [l,w] of [[0,864],[1108,742]]){
  box(l,605,w,45,'#0e1c2b',0);box(l,611,w,5,'#648092',0)
  for(let j=0;j<w-10;j+=20)box(l+j,637,11,6,'#eab459',0)
- label('Э К С П Е Д И Ц И Я',l+w/2,626,'#b6d9dc',15)
+ label(l?'О Т Г Р У З К А':'П Р И Ё М К А',l+w/2,626,'#b6d9dc',15)
  }
  for(const i of [7,8]){
  box(X(i)-52,581,104,91,'#285655')
@@ -1912,7 +2011,7 @@ function dynamic(){
  label(y>=23?'СКЛАД':'ВОРОТА',X(i),653,'#c3f8ef',15)
  }
  for(const r of gates){
- const a=X(r),active=(O.seal||O.job?.dock||O.job?.toGate||O.driver&&driverGoal()[1]===24)&&r===destination()[0],col=active?'#ffc049':'#b3d6dd'
+ const a=X(r),active=(O.seal||O.job?.dock||O.job?.toGate||O.driver&&driverGoal()[1]===24)&&r===destination()[0],col=active?'#ffc049':r<8?'#68dfc2':'#accfff'
  box(a-46,740,92,155,active?'#82582e':'#102c36',5)
  box(a-43,743,86,66,'#28464c')
  box(a-43,810,86,34,col)
