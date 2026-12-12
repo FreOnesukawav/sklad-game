@@ -1,0 +1,117 @@
+const palletStations82=[
+ {x:-.9,z:1.55,spawnX:-2.81,spawnZ:1.43,count:5,name:'Стопка · вход VH'},
+ {x:14.3,z:2.1,spawnX:16,spawnZ:2.1,count:7,name:'Стопка · вход VJ'},
+ {x:-19.2,z:-42.65,spawnX:-17.5,spawnZ:-42.65,count:10,name:'Стопка · дальний проход VE'}
+]
+const printer82={x:7.8,z:3.3,name:'Принтер этикеток'}
+const gate82={x:2.5,z:12.65,name:'Ворота 5'}
+const orderPallet82=()=>fleet.pallets[0]
+const palletClaimed82=()=>pick.station!==null
+const atGate82=()=>dist81(orderPallet82(),gate82)<=1.4
+const palletLifted82=()=>fleet.units.some(u=>u.load===0)
+
+const palletTemplate82=new T.Group()
+buildPallet82(palletTemplate82)
+const boards82=palletTemplate82.children
+const stackMaterial82=new T.MeshLambertMaterial()
+const stackModels82=palletStations82.map(station=>{
+ const mesh=new T.InstancedMesh(cube,stackMaterial82,boards82.length*station.count)
+ const offset=new T.Matrix4()
+ for(let layer=0;layer<station.count;layer++){
+  offset.makeTranslation(station.x,.167*layer,station.z)
+  boards82.forEach((board,i)=>{
+   board.updateMatrix()
+   const index=layer*boards82.length+i
+   mesh.setMatrixAt(index,offset.clone().multiply(board.matrix))
+   mesh.setColorAt(index,board.material.color)
+  })
+ }
+ mesh.castShadow=true
+ scene.add(mesh)
+ return mesh
+})
+const printerModel82=joint(scene,printer82.x,0,printer82.z)
+part(printerModel82,0,.43,0,.82,.86,.55,0x263e50)
+part(printerModel82,0,1.02,0,.49,.3,.44,0xdce9ee)
+part(printerModel82,0,1.01,.227,.28,.025,.015,0x182b3a)
+part(printerModel82,0,.977,.24,.21,.012,.17,0xfaf4db)
+const wrapBands82=joint(decks[0],0,0,0)
+for(const [x,z,w,d] of [[-.574,0,.018,1.05],[.574,0,.018,1.05],[0,-.529,1.16,.018],[0,.529,1.16,.018]]){
+ const film=part(wrapBands82,x,.38,z,w,1,d,0xbfe9ef)
+ film.material.transparent=true;film.material.opacity=.45;film.material.depthWrite=false
+}
+const labelTexture82=texture(256,128,g=>{
+ g.fillStyle='#fffcde';g.fillRect(0,0,256,128)
+ g.fillStyle='#14283b';g.font='bold 30px monospace';g.fillText('VH–VI · 05',12,40)
+ for(let i=0;i<36;i++)g.fillRect(13+i*6,59,i%3+1,51)
+})
+const label82=plane(.22,.13,labelTexture82,.3,.38,.55,0)
+decks[0].add(label82)
+function refreshDispatch82(){
+ decks[0].visible=palletClaimed82()
+ stackModels82.forEach((mesh,i)=>{mesh.count=boards82.length*(palletStations82[i].count-(pick.station===i))})
+ wrapBands82.visible=pick.finish!=='assemble'&&pick.finish!=='wrap'
+ const height=Math.max(.24,...pick.stack.map(box=>box.y+box.h))-.167
+ for(const band of wrapBands82.children){
+  band.position.y=.167+height/2
+  band.scale.y=height
+ }
+ label82.visible=['deliver','done'].includes(pick.finish)
+}
+refreshDispatch82()
+
+function stationGoal82(){
+ const station=palletStations82.reduce((best,candidate)=>
+  dist81(player,candidate)<dist81(player,best)?candidate:best)
+ return {...station,y:1.2,t:{address:station.name,product:'Возьмите пустой поддон'}}
+}
+function dispatchGoal82(){
+ const pallet=orderPallet82()
+ switch(pick.finish){
+  case 'wrap': return {...pallet,y:.8,t:{address:'Поддон · обмотка',product:'Запаллетируйте собранный заказ'}}
+  case 'print': return {...printer82,y:1.35,t:{address:printer82.name,product:'Распечатайте этикетку заказа'}}
+  case 'label': return {...pallet,y:.8,t:{address:'Поддон · этикетка',product:'Наклейте этикетку'}}
+  case 'deliver': return {...gate82,y:.8,t:{address:gate82.name,product:'Довезите поддон и опустите его у ворот',door:true}}
+  default: return null
+ }
+}
+function palletStationMenu82(){
+ const stations=palletStations82.filter(station=>dist81(player,station)<=1.65)
+ const actions=stations.map(station=>['Взять поддон',()=>{
+  if(palletClaimed82()||dist81(player,station)>1.65)return
+  pick.station=palletStations82.indexOf(station)
+  Object.assign(orderPallet82(),{x:station.spawnX,z:station.spawnZ,yaw:0})
+  refreshDispatch82()
+  update82()
+  notify81('Поддон взят · первый адрес в ТСД')
+ }])
+ if(actions.length)menu82('Пустые поддоны',stations[0].name+' · '+stations[0].count+' шт.',actions)
+}
+function dispatchMenu82(){
+ if(!palletClaimed82())return palletStationMenu82()
+ if(pick.finish==='done')return finish82()
+ const g=dispatchGoal82()
+ if(!g||dist81(player,g)>1.65)return
+ const steps={
+  wrap:['Обмотать плёнкой','print'],
+  print:['Распечатать этикетку','label'],
+  label:['Наклеить этикетку','deliver'],
+  deliver:['Сдать поддон','done']
+ }
+ const [action,next]=steps[pick.finish]
+ const canDeliver=()=>atGate82()&&!palletLifted82()
+ if(pick.finish==='deliver'&&!canDeliver()){
+  return menu82(g.t.address,'Доставьте поддон в зону ворот и опустите его на пол.',[])
+ }
+ menu82(g.t.address,g.t.product,[[action,()=>{
+  if(pick.finish==='deliver'&&!canDeliver())return
+  pick.finish=next
+  refreshDispatch82()
+  update82()
+  if(next==='done'){el('order').textContent='ТСД · Итоги';finish82()}
+ }]])
+}
+
+function dispatchObstacle82(x,z,radius){
+ return [...palletStations82,printer82].some(o=>Math.abs(x-o.x)<.61+radius&&Math.abs(z-o.z)<.56+radius)
+}

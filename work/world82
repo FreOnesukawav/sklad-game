@@ -48,6 +48,7 @@ dialog::backdrop{background:#08192ca8}dialog p{line-height:1.5;color:#c5d8de}dia
 #scanner .barcode{position:absolute;inset:30% 14% 30%;display:flex;gap:2px;padding:4px;background:#fff}
 #scanner .laser{position:absolute;left:4%;right:4%;height:3px;background:#ff6551;animation:scan82 1.65s linear infinite alternate}
 @keyframes scan82{0%{top:5%;background:#ff6551}26%{background:#ff6551}27%,72%{background:#6bffb0}73%,100%{background:#ff6551}100%{top:95%}}
+dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;outline-offset:2px}
 </style>
 <div id="ui">
 <div class="hud" id="job"><small id="step">СКЛАД 3D / 8.2</small><b id="target"></b><span id="sku"></span></div>
@@ -60,9 +61,33 @@ dialog::backdrop{background:#08192ca8}dialog p{line-height:1.5;color:#c5d8de}dia
 </div>
 <dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
 <p>Подойдите к цели пешком для сканирования или укладки.</p>
-<p>Двигайтесь джойстиком или стрелками. Обзор — мышью без нажатия или пальцем. Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор. Смена камеры — C.</p>
-<p>F — найти, взять или оставить технику. W/S — ход, A/D — руль, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды нажмите T. Чтобы опустить груз, нажмите G. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
+<p>Движение · WASD или джойстик. В окнах · WASD и пробел или Enter. Обзор — мышью без нажатия или пальцем. Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор. Смена камеры — C.</p>
+<p>F — найти, взять или оставить технику. W/S — ход, A/D — руль. На ручной рохле W тянет её за вами, S подаёт вилы к поддону, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды нажмите T. Чтобы опустить груз, нажмите G. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
 <div id="fail">Загрузка склада…</div>
+<script>// The 2D game already handles menu keys and its own keyboard minigames.
+document.addEventListener('keydown',event=>{
+ const dialog=[...document.querySelectorAll('dialog[open]')].at(-1)
+ if(!dialog||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return
+ if(event.target.matches('input,textarea,select,[contenteditable=true]'))return
+ const steps={KeyW:-1,KeyA:-1,KeyS:1,KeyD:1}
+ const step=steps[event.code]
+ const confirm=['Space','Enter','NumpadEnter'].includes(event.code)
+ if(!step&&!confirm)return
+ const choices=[...dialog.querySelectorAll('button:enabled,a[href]')]
+  .filter(button=>button.getClientRects().length&&getComputedStyle(button).visibility==='visible')
+ event.preventDefault()
+ event.stopImmediatePropagation()
+ if(!choices.length)return
+ const index=choices.indexOf(document.activeElement)
+ if(confirm){
+  if(!event.repeat)(choices[index]||choices[0]).click()
+ }else{
+  const next=choices[index<0?(step>0?0:choices.length-1):(index+step+choices.length)%choices.length]
+  next.focus({preventScroll:true})
+  next.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+},true)
+</script>
 <script>LIBRARY</script>
 <script>
 const el=id=>document.getElementById(id)
@@ -358,13 +383,16 @@ function buildTruck(i){
  return {root,carriage,wheels,tiller,hands}
 }
 for(let i=0;i<3;i++)rigs.push(buildTruck(i))
-for(let i=0;i<4;i++){
- const base=joint(scene,0,0,0)
+function buildPallet82(base){
  for(const s of [-1,0,1]){
  part(base,s*.52,.013,0,.14,.026,1.1,0xad7747)
  for(const j of [-1,0,1])part(base,s*.52,.081,j*.47,.14,.11,.15,0xc49156)
  }
  for(let j=-3;j<=3;j++)part(base,0,.151,j*.16,1.2,.032,.134,j%2?0xe9be85:0xd4a066)
+ }
+for(let i=0;i<4;i++){
+ const base=joint(scene,0,0,0)
+ buildPallet82(base)
  if(i===1||i===2)for(let l=0;l<i+1;l++)for(const s of [-1,1])for(const j of [-1,1]){
  part(base,s*.29,.34+l*.35,j*.265,.57,.34,.52,i===1?0xc8955e:0xdab47f)
  part(base,s*.29,.34+l*.35,j*.265,.066,.346,.527,0xffda87)
@@ -382,6 +410,9 @@ for(let j=0;j<4;j++){
  }
 }
 flush()
+function operator82(u,index){
+ return index===0?offset81(u,-.60):u
+}
 function offset81(p,d,l=0){
  return {x:p.x-Math.sin(p.yaw)*d+Math.cos(p.yaw)*l,z:p.z-Math.cos(p.yaw)*d-Math.sin(p.yaw)*l}
 }
@@ -393,7 +424,7 @@ function dist81(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 function deckInfo(p){
  let best=null
  fleet.pallets.forEach((b,id)=>{
- if(fleet.units.some(u=>u.load===id))return
+ if((id===0&&!palletClaimed82())||fleet.units.some(u=>u.load===id))return
  const {d,l,angle}=relative(p,b),gap=d-1.79-p.reach
  if(d>1&&Math.abs(l)<1.02&&(!best||gap<best.gap))best={gap,l,angle,id,aligned:Math.abs(l)+angle*.56<.082}
  })
@@ -407,17 +438,17 @@ function obstacles81(p,id,feet=false){
  return false
 }
 function walkBlock(x,z){
- if(blocked(x,z)||obstacles81({x,z},-1,true))return true
- return fleet.pallets.some(b=>{const a=relative(b,{x,z});return Math.abs(a.d)<.8&&Math.abs(a.l)<.85})
+ if(blocked(x,z)||dispatchObstacle82(x,z,.27)||obstacles81({x,z},-1,true))return true
+ return fleet.pallets.some((b,i)=>{if(i===0&&!palletClaimed82())return false;const a=relative(b,{x,z});return Math.abs(a.d)<.8&&Math.abs(a.l)<.85})
 }
 function fits81(p,id){
  const loaded=p.load>=0,tip=2.34+p.reach
- for(const d of [0,.48,1,1.45+p.reach,tip-.15]){
+ for(const d of [id===0?-.60:0,0,.48,1,1.45+p.reach,tip-.15]){
  const a=offset81(p,d)
- if(blocked(a.x,a.z,d===0?.31:d>=1.45?(loaded?.66:id===2?.56:.4):.43)||obstacles81(a,id))return false
+ if(blocked(a.x,a.z,d<=0?.31:d>=1.45?(loaded?.66:id===2?.56:.4):.43)||dispatchObstacle82(a.x,a.z,d>=1.45&&loaded?.62:.35)||obstacles81(a,id))return false
  }
  for(let i=0;i<fleet.pallets.length;i++){
- if(p.load===i)continue
+ if(p.load===i||(i===0&&!palletClaimed82()))continue
  const a=relative(p,fleet.pallets[i])
  if(a.d<-.86||a.d>tip+.6||Math.abs(a.l)>1.14)continue
  if(a.d<1.6&&Math.abs(a.l)<.94)return false
@@ -429,7 +460,7 @@ function fits81(p,id){
 }
 function nearest81(){
  let best=-1,min=1.65
- fleet.units.forEach((u,i)=>{const d=dist81(player,u);if(d<min){best=i;min=d}})
+ fleet.units.forEach((u,i)=>{const d=dist81(player,operator82(u,i));if(d<min){best=i;min=d}})
  return best
 }
 function park81(){
@@ -444,7 +475,7 @@ function mount81(){
  const u=fleet.units[i]
  if(blocked(u.x,u.z,.3))return
  clear();fleet.driver=i;fleet.route=-1
- Object.assign(player,{x:u.x,z:u.z,yaw:u.yaw,pitch:-.38})
+ Object.assign(player,{x:u.x,z:u.z,yaw:u.yaw+(i===0?Math.PI:0),pitch:-.38})
  save();dirty81=true
 }
 function handle81(){
@@ -502,7 +533,7 @@ function drive81(dt,x,z){
  const locked=u.h>.21||u.reach>.02||u.load>=0&&u.h<(i===0?.149:.045)
  const slow=pressed('ShiftLeft','ShiftRight')||info&&info.gap<1.85
  const max=(slow?.68:[1.86,3.88,2.46][i])/(1+mass/890)
- const desired=locked||brake?0:-clamp(z,-1,1)*max
+ const desired=locked||brake?0:clamp(z,-1,1)*max*(i===0?1:-1)
  const rate=(brake||locked?9:desired?3.4:4.4)/(1+mass/680)
  velocity+=clamp(desired-velocity,-dt*rate,dt*rate)
  if(locked)velocity=0
@@ -517,7 +548,8 @@ function drive81(dt,x,z){
  if(!fits81({...u,...next},i)){velocity=0;break}
  Object.assign(u,next)
  }
- p.x=u.x;p.z=u.z
+ const operator=operator82(u,i)
+ p.x=operator.x;p.z=operator.z
  vx=-Math.sin(u.yaw)*velocity;vz=-Math.cos(u.yaw)*velocity
  if(u.load>=0)Object.assign(fleet.pallets[u.load],offset81(u,1.79+u.reach),{yaw:u.yaw})
 }
@@ -532,7 +564,7 @@ function render81(dt){
  arm.visible=grip.visible=active
  if(!active)return
  const end=grip.getWorldPosition(new T.Vector3())
- const start=offset81(u,.06,s*.255),a=new T.Vector3(start.x,1.37,start.z)
+ const start=offset81(u,i===0?-.60:.06,(i===0?-s:s)*.255),a=new T.Vector3(start.x,1.37,start.z)
  arm.position.lerpVectors(a,end,.5);arm.scale.z=a.distanceTo(end);arm.lookAt(end)
  })
  })
@@ -571,7 +603,7 @@ for(const b of el('ctrl').querySelectorAll('button')){
 }
 el('ride').onclick=handle81
 el('fleet').onclick=()=>{
- clear();fleet.driver=-1;Object.assign(fleet,depot());weigh82();Object.assign(player,{x:-3,z:5.32,yaw:0,pitch:-.32});dirty81=true;job();save();dialog.close()
+ clear();fleet.driver=-1;const orderDeck={...orderPallet82()};Object.assign(fleet,depot());if(palletClaimed82())Object.assign(orderPallet82(),orderDeck);weigh82();Object.assign(player,{x:-3,z:5.32,yaw:0,pitch:-.32});dirty81=true;job();save();dialog.close()
 }
 
 function clear(){pumpQueued=pumpHeld=lowerManual=false;keys.clear();held81.clear();velocity=0;stroke81=lever=0;dirty81=true;sx=sz=vx=vz=0;look=touch=null;el('nub').style.transform=''}
@@ -591,6 +623,16 @@ function blocked(x,z,r=.34){
  return walls.some(([l,h,a,b])=>x>l-r&&x<h+r&&z>a-r&&z<b+r)
 }
 const pick=player.pick82??={stack:[],carry:null,removed:{},rejects:0}
+if(!('station' in pick)){
+ pick.station=pick.stack.length||pick.carry!==null?-1:null
+ if(fleet.driver===0)player.yaw+=Math.PI
+ if(pick.station===null){
+  for(const u of fleet.units){
+   if(u.load===0){u.load=-1;u.h=0}
+  }
+ }
+}
+pick.finish??=pick.stack.length===order82.length?'wrap':'assemble'
 // Пересорт назначается один раз и переживает перезагрузку. Для второй
 // ячейки оставляем место и для бракованной, и для годной коробки.
 const mispickChance82=.22
@@ -599,7 +641,8 @@ pick.foreign??=Object.fromEntries(order82.map(n=>{
  return [n,count]
 }))
 const scanner82=el('scanner')
-const picking=()=>pick.stack.length<order82.length
+const picking=()=>pick.finish!=='done'
+const selectingBoxes82=()=>palletClaimed82()&&pick.finish==='assemble'
 const left82=n=>bins82[n].length-(pick.removed[n]||0)
 // Чужие коробки занимают первые места. Годные уходят с конца массива.
 for(const n of order82){
@@ -658,11 +701,11 @@ function menu82(title,info,actions,grid=false){
  scanner82.scrollTop=0
 }
 function finish82(){
- menu82('Заказ собран',pick.stack.length+' коробок · брак '+pick.rejects+' · с поддоном '+fleet.pallets[0].kg.toFixed(2)+' кг. Груз можно перевозить.',[])
+ menu82('Заказ сдан',pick.stack.length+' коробок · брак '+pick.rejects+' · ворота 5.',[])
 }
 el('order').onclick=()=>{
  dialog.close()
- if(pick.stack.length===order82.length)return finish82()
+ if(!picking())return finish82()
  fleet.route=-1
  job();save();dirty81=true
 }
@@ -675,13 +718,20 @@ function autoPick82(){
  if(!picking())return
  const target=goal()
  if(dist81(player,target)>1.65){lastAutoTarget82='';return}
- const key=pick.stack.length+':'+(pick.carry===null?'bin':'deck')
+ if(pick.finish==='deliver'&&(!atGate82()||palletLifted82()))return
+ const key=[pick.station,pick.finish,pick.stack.length,pick.carry,target.t.address].join(':')
  if(lastAutoTarget82===key)return
  lastAutoTarget82=key
- scan82()
+ interact82()
+}
+function interact82(){
+ if(unit())return
+ document.exitPointerLock?.();clear()
+ if(selectingBoxes82())scan82()
+ else dispatchMenu82()
 }
 function scan82(warning=''){
- if(unit()||dist81(player,goal())>1.65)return
+ if(!selectingBoxes82()||unit()||dist81(player,goal())>1.65)return
  document.exitPointerLock?.();clear()
  if(pick.carry!==null)return layout82()
  const n=order82[pick.stack.length],t=stock[n]
@@ -748,33 +798,151 @@ function layout82(){
    if(error)return
    const box={n,slot,y,h}
    pick.stack.push(box);pick.carry=null;draw82(box);weigh82()
-   if(!picking())el('order').textContent='ТСД · Итоги'
+   if(pick.stack.length===order82.length)pick.finish='wrap'
    update82()
-   if(!picking())finish82()
   },{disabled:!!error}]
  })
  menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)
 }
 
-function goal(){
- if(picking() && pick.carry){
- const b=fleet.pallets[0]
- return {x:b.x,z:b.z,y:.75,t:{address:'Поддон 1',product:stock[pick.carry].product}}
+const palletStations82=[
+ {x:-.9,z:1.55,spawnX:-2.81,spawnZ:1.43,count:5,name:'Стопка · вход VH'},
+ {x:14.3,z:2.1,spawnX:16,spawnZ:2.1,count:7,name:'Стопка · вход VJ'},
+ {x:-19.2,z:-42.65,spawnX:-17.5,spawnZ:-42.65,count:10,name:'Стопка · дальний проход VE'}
+]
+const printer82={x:7.8,z:3.3,name:'Принтер этикеток'}
+const gate82={x:2.5,z:12.65,name:'Ворота 5'}
+const orderPallet82=()=>fleet.pallets[0]
+const palletClaimed82=()=>pick.station!==null
+const atGate82=()=>dist81(orderPallet82(),gate82)<=1.4
+const palletLifted82=()=>fleet.units.some(u=>u.load===0)
+
+const palletTemplate82=new T.Group()
+buildPallet82(palletTemplate82)
+const boards82=palletTemplate82.children
+const stackMaterial82=new T.MeshLambertMaterial()
+const stackModels82=palletStations82.map(station=>{
+ const mesh=new T.InstancedMesh(cube,stackMaterial82,boards82.length*station.count)
+ const offset=new T.Matrix4()
+ for(let layer=0;layer<station.count;layer++){
+  offset.makeTranslation(station.x,.167*layer,station.z)
+  boards82.forEach((board,i)=>{
+   board.updateMatrix()
+   const index=layer*boards82.length+i
+   mesh.setMatrixAt(index,offset.clone().multiply(board.matrix))
+   mesh.setColorAt(index,board.material.color)
+  })
+ }
+ mesh.castShadow=true
+ scene.add(mesh)
+ return mesh
+})
+const printerModel82=joint(scene,printer82.x,0,printer82.z)
+part(printerModel82,0,.43,0,.82,.86,.55,0x263e50)
+part(printerModel82,0,1.02,0,.49,.3,.44,0xdce9ee)
+part(printerModel82,0,1.01,.227,.28,.025,.015,0x182b3a)
+part(printerModel82,0,.977,.24,.21,.012,.17,0xfaf4db)
+const wrapBands82=joint(decks[0],0,0,0)
+for(const [x,z,w,d] of [[-.574,0,.018,1.05],[.574,0,.018,1.05],[0,-.529,1.16,.018],[0,.529,1.16,.018]]){
+ const film=part(wrapBands82,x,.38,z,w,1,d,0xbfe9ef)
+ film.material.transparent=true;film.material.opacity=.45;film.material.depthWrite=false
 }
-const t=picking()?stock[order82[pick.stack.length]]:null
+const labelTexture82=texture(256,128,g=>{
+ g.fillStyle='#fffcde';g.fillRect(0,0,256,128)
+ g.fillStyle='#14283b';g.font='bold 30px monospace';g.fillText('VH–VI · 05',12,40)
+ for(let i=0;i<36;i++)g.fillRect(13+i*6,59,i%3+1,51)
+})
+const label82=plane(.22,.13,labelTexture82,.3,.38,.55,0)
+decks[0].add(label82)
+function refreshDispatch82(){
+ decks[0].visible=palletClaimed82()
+ stackModels82.forEach((mesh,i)=>{mesh.count=boards82.length*(palletStations82[i].count-(pick.station===i))})
+ wrapBands82.visible=pick.finish!=='assemble'&&pick.finish!=='wrap'
+ const height=Math.max(.24,...pick.stack.map(box=>box.y+box.h))-.167
+ for(const band of wrapBands82.children){
+  band.position.y=.167+height/2
+  band.scale.y=height
+ }
+ label82.visible=['deliver','done'].includes(pick.finish)
+}
+refreshDispatch82()
+
+function stationGoal82(){
+ const station=palletStations82.reduce((best,candidate)=>
+  dist81(player,candidate)<dist81(player,best)?candidate:best)
+ return {...station,y:1.2,t:{address:station.name,product:'Возьмите пустой поддон'}}
+}
+function dispatchGoal82(){
+ const pallet=orderPallet82()
+ switch(pick.finish){
+  case 'wrap': return {...pallet,y:.8,t:{address:'Поддон · обмотка',product:'Запаллетируйте собранный заказ'}}
+  case 'print': return {...printer82,y:1.35,t:{address:printer82.name,product:'Распечатайте этикетку заказа'}}
+  case 'label': return {...pallet,y:.8,t:{address:'Поддон · этикетка',product:'Наклейте этикетку'}}
+  case 'deliver': return {...gate82,y:.8,t:{address:gate82.name,product:'Довезите поддон и опустите его у ворот',door:true}}
+  default: return null
+ }
+}
+function palletStationMenu82(){
+ const stations=palletStations82.filter(station=>dist81(player,station)<=1.65)
+ const actions=stations.map(station=>['Взять поддон',()=>{
+  if(palletClaimed82()||dist81(player,station)>1.65)return
+  pick.station=palletStations82.indexOf(station)
+  Object.assign(orderPallet82(),{x:station.spawnX,z:station.spawnZ,yaw:0})
+  refreshDispatch82()
+  update82()
+  notify81('Поддон взят · первый адрес в ТСД')
+ }])
+ if(actions.length)menu82('Пустые поддоны',stations[0].name+' · '+stations[0].count+' шт.',actions)
+}
+function dispatchMenu82(){
+ if(!palletClaimed82())return palletStationMenu82()
+ if(pick.finish==='done')return finish82()
+ const g=dispatchGoal82()
+ if(!g||dist81(player,g)>1.65)return
+ const steps={
+  wrap:['Обмотать плёнкой','print'],
+  print:['Распечатать этикетку','label'],
+  label:['Наклеить этикетку','deliver'],
+  deliver:['Сдать поддон','done']
+ }
+ const [action,next]=steps[pick.finish]
+ const canDeliver=()=>atGate82()&&!palletLifted82()
+ if(pick.finish==='deliver'&&!canDeliver()){
+  return menu82(g.t.address,'Доставьте поддон в зону ворот и опустите его на пол.',[])
+ }
+ menu82(g.t.address,g.t.product,[[action,()=>{
+  if(pick.finish==='deliver'&&!canDeliver())return
+  pick.finish=next
+  refreshDispatch82()
+  update82()
+  if(next==='done'){el('order').textContent='ТСД · Итоги';finish82()}
+ }]])
+}
+
+function dispatchObstacle82(x,z,radius){
+ return [...palletStations82,printer82].some(o=>Math.abs(x-o.x)<.61+radius&&Math.abs(z-o.z)<.56+radius)
+}
+
+function goal(){
+ if(!palletClaimed82())return stationGoal82()
+ if(pick.finish!=='assemble')return dispatchGoal82()
+ if(pick.carry!==null){
+ const b=orderPallet82()
+ return {x:b.x,z:b.z,y:.75,t:{address:'Поддон · укладка',product:stock[pick.carry].product}}
+ }
+ const t=stock[order82[pick.stack.length]]
  if(!t)return null
  return t.door?{x:2.5,z:13.45,y:2.4,t}:{x:X(t.r)+(t.n%2?-1:1)*1.86,z:-2*Math.floor((t.n-1)/2)-1,y:1.58,t}
 }
 function job(){
  const g=goal()
  el('step').textContent='ТСД · '+pick.stack.length+' / '+order82.length
- el('target').textContent=g?g.t.address:'Заказ собран'
- el('sku').textContent=g?g.t.product:'Поддон можно перевозить'
+ el('target').textContent=g?g.t.address:'Заказ сдан'
+ el('sku').textContent=g?g.t.product:'Ворота 5'
 }
 function check(){
  if(unit()||el('act').disabled)return
- if(picking())scan82()
- else finish82()
+ interact82()
 }
 const dialog=el('opts')
 function settings(){document.exitPointerLock?.();clear();save();dialog.showModal()}
@@ -801,7 +969,7 @@ addEventListener('keydown',e=>{
  if(fleet.driver===0&&e.code==='KeyT')pumpQueued=true
  if(fleet.driver===0&&e.code==='KeyG')lowerManual=true
  if(e.code==='KeyF')handle81()
- if(e.code==='KeyV'&&unit()){player.yaw=unit().yaw;player.pitch=-.38}
+ if(e.code==='KeyV'&&unit()){player.yaw=unit().yaw+(fleet.driver===0?Math.PI:0);player.pitch=-.38}
  if(e.code==='Escape'){document.exitPointerLock?.();clear()}
  if(e.code==='KeyC')el('view').click()
  if(['KeyE','Space'].includes(e.code))check()
@@ -852,7 +1020,7 @@ function walk(dt){
  const v=Math.hypot(vx,vz),s=Math.min(1,v/2.6)
  stride+=v*dt*3.45
  actor.position.set(p.x,0,p.z);blob.position.set(p.x,.026,p.z)
- const desired=unit()?unit().yaw:p.yaw+(x||z?Math.atan2(-x,-z):0)
+ const desired=unit()?unit().yaw+(fleet.driver===0?Math.PI:0):p.yaw+(x||z?Math.atan2(-x,-z):0)
  const delta=desired-actor.rotation.y
  actor.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-16*dt))
  torso.position.y=.89+Math.abs(Math.sin(stride))*.042*s
@@ -906,7 +1074,9 @@ function walk(dt){
  pin.hidden=!inside;pin.style.left=(proj.x+1)*50+'%';pin.style.top=(1-proj.y)*50+'%'
  pin.textContent=via||g.t.address
  if(unit()){
- place=distance<3?'Остановитесь и оставьте рохлю · F':g.t.address+' · '+arrow+' '+(via||Math.ceil(distance)+' м')
+ if(pick.finish==='deliver'&&unit().load===0&&atGate82())place='Опустите поддон у ворот · G'
+ else if(distance<3&&pick.finish!=='deliver')place='Остановитесь и оставьте рохлю · F'
+ else place=g.t.address+' · '+arrow+' '+(via||Math.ceil(distance)+' м')
  }else place+='  ·  '+arrow+' '+(via||Math.ceil(distance)+' м')
  btn.disabled=distance>1.65;btn.textContent=btn.disabled?'К цели '+arrow:(pick.carry!==null?'Уложить · E':'ТСД · E')
  }else{pin.hidden=true;btn.disabled=false;btn.textContent='Итоги заказа'}

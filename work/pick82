@@ -1,4 +1,14 @@
 const pick=player.pick82??={stack:[],carry:null,removed:{},rejects:0}
+if(!('station' in pick)){
+ pick.station=pick.stack.length||pick.carry!==null?-1:null
+ if(fleet.driver===0)player.yaw+=Math.PI
+ if(pick.station===null){
+  for(const u of fleet.units){
+   if(u.load===0){u.load=-1;u.h=0}
+  }
+ }
+}
+pick.finish??=pick.stack.length===order82.length?'wrap':'assemble'
 // Пересорт назначается один раз и переживает перезагрузку. Для второй
 // ячейки оставляем место и для бракованной, и для годной коробки.
 const mispickChance82=.22
@@ -7,7 +17,8 @@ pick.foreign??=Object.fromEntries(order82.map(n=>{
  return [n,count]
 }))
 const scanner82=el('scanner')
-const picking=()=>pick.stack.length<order82.length
+const picking=()=>pick.finish!=='done'
+const selectingBoxes82=()=>palletClaimed82()&&pick.finish==='assemble'
 const left82=n=>bins82[n].length-(pick.removed[n]||0)
 // Чужие коробки занимают первые места. Годные уходят с конца массива.
 for(const n of order82){
@@ -66,11 +77,11 @@ function menu82(title,info,actions,grid=false){
  scanner82.scrollTop=0
 }
 function finish82(){
- menu82('Заказ собран',pick.stack.length+' коробок · брак '+pick.rejects+' · с поддоном '+fleet.pallets[0].kg.toFixed(2)+' кг. Груз можно перевозить.',[])
+ menu82('Заказ сдан',pick.stack.length+' коробок · брак '+pick.rejects+' · ворота 5.',[])
 }
 el('order').onclick=()=>{
  dialog.close()
- if(pick.stack.length===order82.length)return finish82()
+ if(!picking())return finish82()
  fleet.route=-1
  job();save();dirty81=true
 }
@@ -83,13 +94,20 @@ function autoPick82(){
  if(!picking())return
  const target=goal()
  if(dist81(player,target)>1.65){lastAutoTarget82='';return}
- const key=pick.stack.length+':'+(pick.carry===null?'bin':'deck')
+ if(pick.finish==='deliver'&&(!atGate82()||palletLifted82()))return
+ const key=[pick.station,pick.finish,pick.stack.length,pick.carry,target.t.address].join(':')
  if(lastAutoTarget82===key)return
  lastAutoTarget82=key
- scan82()
+ interact82()
+}
+function interact82(){
+ if(unit())return
+ document.exitPointerLock?.();clear()
+ if(selectingBoxes82())scan82()
+ else dispatchMenu82()
 }
 function scan82(warning=''){
- if(unit()||dist81(player,goal())>1.65)return
+ if(!selectingBoxes82()||unit()||dist81(player,goal())>1.65)return
  document.exitPointerLock?.();clear()
  if(pick.carry!==null)return layout82()
  const n=order82[pick.stack.length],t=stock[n]
@@ -156,9 +174,8 @@ function layout82(){
    if(error)return
    const box={n,slot,y,h}
    pick.stack.push(box);pick.carry=null;draw82(box);weigh82()
-   if(!picking())el('order').textContent='ТСД · Итоги'
+   if(pick.stack.length===order82.length)pick.finish='wrap'
    update82()
-   if(!picking())finish82()
   },{disabled:!!error}]
  })
  menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)

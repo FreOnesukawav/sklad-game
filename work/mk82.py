@@ -14,30 +14,32 @@ patch('.043,.15,navy)}','.043,.15,navy)}\n if(!k)bins82[n].push([first82,batch.l
 patch('<dialog id="opts">','<dialog id="scanner"></dialog><dialog id="opts">')
 patch('Склад и техника</h2>','Склад и техника</h2><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>')
 patch('Пройдите пять контрольных точек или исследуйте склад. К ячейке подойдите со стороны прохода и нажмите «Проверить» или E.', 'Подойдите к цели пешком для сканирования или укладки.')
-patch('function goal(){',Path('pick82').read_text()+'\nfunction goal(){')
-patch('const t=tour[player.step]',"""if(picking() && pick.carry){
- const b=fleet.pallets[0]
- return {x:b.x,z:b.z,y:.75,t:{address:'Поддон 1',product:stock[pick.carry].product}}
-}
-const t=picking()?stock[order82[pick.stack.length]]:null""")
+patch('function goal(){',Path('pick82').read_text()+'\n'+Path('dispatch82').read_text()+'\nfunction goal(){')
+patch('const t=tour[player.step]',"""if(!palletClaimed82())return stationGoal82()
+ if(pick.finish!=='assemble')return dispatchGoal82()
+ if(pick.carry!==null){
+ const b=orderPallet82()
+ return {x:b.x,z:b.z,y:.75,t:{address:'Поддон · укладка',product:stock[pick.carry].product}}
+ }
+ const t=stock[order82[pick.stack.length]]""")
 start=s.index('function job(){')
 end=s.index('const dialog=',start)
 s=s[:start]+"""function job(){
  const g=goal()
  el('step').textContent='ТСД · '+pick.stack.length+' / '+order82.length
- el('target').textContent=g?g.t.address:'Заказ собран'
- el('sku').textContent=g?g.t.product:'Поддон можно перевозить'
+ el('target').textContent=g?g.t.address:'Заказ сдан'
+ el('sku').textContent=g?g.t.product:'Ворота 5'
 }
 function check(){
  if(unit()||el('act').disabled)return
- if(picking())scan82()
- else finish82()
+ interact82()
 }
 """+s[end:]
 patch(":'Проверить · E'",":(pick.carry!==null?'Уложить · E':'ТСД · E')")
 patch("btn.textContent='Новый обход'","btn.textContent='Итоги заказа'")
 patch('if(dialog.open)return','if(dialog.open||scanner82.open)return')
 patch('</style>',Path('scanner82.css').read_text()+'</style>')
+patch('<script>LIBRARY</script>', '<script>'+Path('modal82').read_text()+'</script>\n<script>LIBRARY</script>')
 # Mouse input is accepted only while the scene owns pointer lock.
 patch("if(e.pointerType==='mouse'){if(!document.pointerLockElement)mouseLook(e.movementX,e.movementY);return}", "if(e.pointerType==='mouse')return")
 patch("if(e.code==='Escape')clear()", "if(e.code==='Escape'){document.exitPointerLock?.();clear()}")
@@ -75,11 +77,38 @@ patch("el('sku').textContent=performance.now()<expiry?message:tip", """if(pickin
  el('sku').textContent=performance.now()<expiry?message:tip""")
 patch("if(unit())return\n const g=goal()", "if(unit()&&!picking())return\n if(!unit())job()\n const g=goal()")
 patch("place+='  ·  '+arrow+' '+(via||Math.ceil(distance)+' м')", """if(unit()){
- place=distance<3?'Остановитесь и оставьте рохлю · F':g.t.address+' · '+arrow+' '+(via||Math.ceil(distance)+' м')
+ if(pick.finish==='deliver'&&unit().load===0&&atGate82())place='Опустите поддон у ворот · G'
+ else if(distance<3&&pick.finish!=='deliver')place='Остановитесь и оставьте рохлю · F'
+ else place=g.t.address+' · '+arrow+' '+(via||Math.ceil(distance)+' м')
  }else place+='  ·  '+arrow+' '+(via||Math.ceil(distance)+' м')""")
 patch("el('where').textContent=place\n}", "el('where').textContent=place\n if(!unit())autoPick82()\n}")
 patch('if(!dialog.open&&!document.hidden)','if(!dialog.open&&!scanner82.open&&!document.hidden)')
 patch('Object.assign(fleet,depot());','Object.assign(fleet,depot());weigh82();')
 patch('function handle81(){','function handle81(){\n if(pick.carry)return notify81("Сначала уложите коробку")')
+# Keep the collision and fork geometry in truck coordinates; the manual
+# operator stands at the handle and faces away from the forks.
+patch('function offset81(p,d,l=0){', '''function operator82(u,index){
+ return index===0?offset81(u,-.60):u
+}
+function offset81(p,d,l=0){''')
+patch('p.x=u.x;p.z=u.z', 'const operator=operator82(u,i)\n p.x=operator.x;p.z=operator.z')
+patch('yaw:u.yaw,pitch:-.38','yaw:u.yaw+(i===0?Math.PI:0),pitch:-.38')
+patch('player.yaw=unit().yaw;player.pitch', 'player.yaw=unit().yaw+(fleet.driver===0?Math.PI:0);player.pitch')
+patch('const desired=unit()?unit().yaw', 'const desired=unit()?unit().yaw+(fleet.driver===0?Math.PI:0)')
+patch('const desired=locked||brake?0:-clamp(z,-1,1)*max', 'const desired=locked||brake?0:clamp(z,-1,1)*max*(i===0?1:-1)')
+patch('offset81(u,.06,s*.255)', 'offset81(u,i===0?-.60:.06,(i===0?-s:s)*.255)')
+patch('const d=dist81(player,u);if(d<min)', 'const d=dist81(player,operator82(u,i));if(d<min)')
+patch('for(const d of [0,.48,1,1.45+p.reach,tip-.15])','for(const d of [id===0?-.60:0,0,.48,1,1.45+p.reach,tip-.15])')
+patch('d===0?.31:', 'd<=0?.31:')
+patch('if(blocked(x,z)||obstacles81({x,z},-1,true))', 'if(blocked(x,z)||dispatchObstacle82(x,z,.27)||obstacles81({x,z},-1,true))')
+patch('||obstacles81(a,id))return false','||dispatchObstacle82(a.x,a.z,d>=1.45&&loaded?.62:.35)||obstacles81(a,id))return false')
+patch('fleet.pallets.some(b=>{const a=', 'fleet.pallets.some((b,i)=>{if(i===0&&!palletClaimed82())return false;const a=')
+patch('if(fleet.units.some(u=>u.load===id))return','if((id===0&&!palletClaimed82())||fleet.units.some(u=>u.load===id))return')
+patch('if(p.load===i)continue','if(p.load===i||(i===0&&!palletClaimed82()))continue')
+patch('for(let i=0;i<4;i++){\n const base=joint(scene,0,0,0)', 'function buildPallet82(base){')
+patch(' if(i===1||i===2)for(let l=', ' }\nfor(let i=0;i<4;i++){\n const base=joint(scene,0,0,0)\n buildPallet82(base)\n if(i===1||i===2)for(let l=')
+patch("Двигайтесь джойстиком или стрелками.", "Движение · WASD или джойстик. В окнах · WASD и пробел или Enter.")
+patch("W/S — ход, A/D — руль", "W/S — ход, A/D — руль. На ручной рохле W тянет её за вами, S подаёт вилы к поддону")
+patch("Object.assign(fleet,depot());weigh82();", "const orderDeck={...orderPallet82()};Object.assign(fleet,depot());if(palletClaimed82())Object.assign(orderPallet82(),orderDeck);weigh82();")
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8204'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8205'"))

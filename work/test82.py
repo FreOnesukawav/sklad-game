@@ -8,7 +8,23 @@ p.route('http://localhost:3000/**',lambda r:r.fulfill(path='82solo.html',content
 p.goto('http://localhost:3000/')
 p.set_default_timeout(5000)
 ev=p.evaluate
-assert ev("picking() && el('target').textContent===stock[order82[0]].address")
+assert ev("picking() && !palletClaimed82() && !decks[0].visible")
+assert ev("stackModels82.map(stack=>stack.count/boards82.length)")==[5,7,10]
+assert ev("""()=>{
+ const cell=stock[order82[0]]
+ Object.assign(player,{x:X(cell.r)+1.86,z:-2*Math.floor((cell.n-1)/2)-1})
+ scan82()
+ return !scanner82.open && !palletClaimed82()
+}""")
+ev("Object.assign(player,{x:0,z:1.55});walk(0)")
+assert p.locator('#scanner h2').inner_text()=='Пустые поддоны'
+p.keyboard.press('s')
+assert p.locator(':focus').inner_text()=='Закрыть'
+p.keyboard.press('a')
+assert p.locator(':focus').inner_text()=='Взять поддон'
+p.keyboard.press('Space')
+assert ev("pick.station===0 && decks[0].visible && stackModels82[0].count===4*boards82.length")
+assert ev("el('target').textContent===stock[order82[0]].address")
 assert ev("""()=>{
  const start={x:player.x,z:player.z,yaw:player.yaw,pitch:player.pitch}
  Object.assign(player,fleet.units[0])
@@ -20,7 +36,7 @@ assert ev("""()=>{
  const followsOrder=el('target').textContent===address&&
   el('where').textContent.includes(address)&&!el('sku').textContent.includes('G')
  const {x,z}=goal()
- Object.assign(truck,{x,z})
+ Object.assign(truck,{x,z:z-.60})
  walk(0)
  const canPark=el('where').textContent.includes('F')
  handle81()
@@ -68,12 +84,30 @@ ev("""()=>{
   assert(pick.stack.length===i+1)
   if(i+1<order82.length)assert(el('target').textContent===stock[order82[i+1]].address)
  }
- assert(scanner82.textContent.includes('Заказ собран'))
+ assert(pick.finish==='wrap'&&!label82.visible&&!wrapBands82.visible)
 }""")
 state=ev('JSON.stringify(pick)')
 p.reload()
 assert ev('JSON.stringify(pick)')==state
-assert ev('fleet.pallets[0].kg>20 && !picking()')
+assert ev("fleet.pallets[0].kg>20 && pick.finish==='wrap' && !label82.visible")
+for label, phase, key in [
+    ('Обмотать плёнкой','print','Enter'),
+    ('Распечатать этикетку','label','Space'),
+    ('Наклеить этикетку','deliver','Enter'),
+]:
+    ev("const destination=goal();Object.assign(player,{x:destination.x+.9,z:destination.z});walk(0)")
+    p.get_by_role('button',name=label,exact=True).focus()
+    p.keyboard.press(key)
+    assert ev('pick.finish')==phase
+assert ev('wrapBands82.visible && label82.visible')
+ev("Object.assign(player,{x:gate82.x,z:gate82.z});walk(0);check()")
+assert p.get_by_role('button',name='Сдать поддон').count()==0
+p.keyboard.press('Escape')
+ev("Object.assign(orderPallet82(),gate82);walk(0);if(!scanner82.open)check()")
+p.get_by_role('button',name='Сдать поддон').focus()
+p.keyboard.press('Enter')
+assert ev("pick.finish==='done' && !picking()")
+p.keyboard.press('Escape')
 ev("""()=>{
  Object.assign(fleet,depot())
  weigh82()
@@ -81,32 +115,33 @@ ev("""()=>{
  mount81()
  const drive=(key,frames)=>{
   keys.add(key)
-  for(let i=0;i<frames;i++)drive81(.02,0,key==='KeyW'?-1:0)
+  for(let i=0;i<frames;i++)drive81(.02,0,key==='KeyS'?1:0)
   keys.clear()
  }
  drive('KeyR',25)
- drive('KeyW',220)
+ drive('KeyS',220)
  walk(0)
 }""")
+assert ev('deckInfo(unit())?.aligned && Math.abs(deckInfo(unit()).gap)<.075'), ev('[unit(),deckInfo(unit())]')
 for height in (.053,.103,.15):
     p.locator('#up').tap()
     p.wait_for_function('height=>Math.abs(unit().h-height)<.001',arg=height)
 assert ev('unit().load===0 && fleet.pallets[0].kg>20')
 assert ev("""()=>{
  const start=fleet.pallets[0].z
- for(let i=0;i<32;i++)drive81(.02,0,1)
+ for(let i=0;i<32;i++)drive81(.02,0,-1)
  keys.add('KeyB')
  for(let i=0;i<30;i++)drive81(.02,0,0)
  keys.clear()
  walk(0)
- return Math.abs(start-fleet.pallets[0].z)>.1&&decks[0].position.z===fleet.pallets[0].z
+ return fleet.pallets[0].z-start>.1&&player.z>unit().z&&unit().z>fleet.pallets[0].z&&decks[0].position.z===fleet.pallets[0].z
 }""")
 p.locator('#down').tap()
 p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8204')
+desktop.goto('http://localhost:3000/?3d&v=8205')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
@@ -124,6 +159,6 @@ desktop.mouse.move(510,290)
 assert scene.evaluate('player.yaw')==yaw
 desktop.mouse.click(510,290)
 scene.wait_for_function('document.pointerLockElement===screen3')
-print('OK: order, pallet lift and release by tap, click-to-lock, Escape and relock')
+print('OK: stack, modal keys, order, wrap, print, label, delivery, towing and pointer lock')
 b.close()
 pw.stop()

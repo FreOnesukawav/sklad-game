@@ -1,0 +1,23 @@
+// The 2D game already handles menu keys and its own keyboard minigames.
+document.addEventListener('keydown',event=>{
+ const dialog=[...document.querySelectorAll('dialog[open]')].at(-1)
+ if(!dialog||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return
+ if(event.target.matches('input,textarea,select,[contenteditable=true]'))return
+ const steps={KeyW:-1,KeyA:-1,KeyS:1,KeyD:1}
+ const step=steps[event.code]
+ const confirm=['Space','Enter','NumpadEnter'].includes(event.code)
+ if(!step&&!confirm)return
+ const choices=[...dialog.querySelectorAll('button:enabled,a[href]')]
+  .filter(button=>button.getClientRects().length&&getComputedStyle(button).visibility==='visible')
+ event.preventDefault()
+ event.stopImmediatePropagation()
+ if(!choices.length)return
+ const index=choices.indexOf(document.activeElement)
+ if(confirm){
+  if(!event.repeat)(choices[index]||choices[0]).click()
+ }else{
+  const next=choices[index<0?(step>0?0:choices.length-1):(index+step+choices.length)%choices.length]
+  next.focus({preventScroll:true})
+  next.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+},true)
