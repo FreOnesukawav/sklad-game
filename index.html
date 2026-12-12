@@ -152,17 +152,25 @@ section aside{display:grid;width:100%;grid-template-columns:1fr 31%;gap:5px;max-
 #rate50{white-space:nowrap;color:#77efda}#shift{min-width:0}
 @media(max-width:650px){#shift #quota{display:none}#shift{font-size:10px}#rush{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
 #map{image-rendering:auto}
+#shelves{position:absolute;left:0;top:0;width:1850px;height:1500px;min-width:0;max-width:none;transform-origin:0 0;pointer-events:none;will-change:transform;border:none;border-radius:0}
+#map{width:100%;height:100%;background:transparent;min-width:0}
 </style>
 <main><nav><button id=wms>WMS</button><button id=rank>Топ</button><button id=network>Сеть</button><button id=market></button><button id=audio></button><button id=full aria-label="Полный экран">⛶</button></nav><div id=warning></div><header><i></i><h1 style="margin-right:auto">СКЛАД<span style="color:#ffbc42"> / 15</span></h1><div><small>ВРЕМЯ</small><b id=timer>00:00</b></div><div><small>ШАГИ</small><b id=steps>0</b></div><div><small>СДАНО</small><b id=score>0</b></div></header>
-<div id=shift><strong id=day></strong><div id=quota><span id=norm></span><meter min=0 max=3 value=0></meter></div><div id=rush></div><strong id=rate50></strong><strong id=pay></strong></div><section><article><canvas id=map width=3700 height=1160></canvas><div id=tools><span id=guide></span><button id=minus>−</button><button id=plus>+</button></div><div id=stick><div id=nub></div></div></article><aside><div class=device><b></b><i></i>ТСД 50</div><div class=lcd><div id=trip><span id=tripText></span><i id=battery37></i></div>
+<div id=shift><strong id=day></strong><div id=quota><span id=norm></span><meter min=0 max=3 value=0></meter></div><div id=rush></div><strong id=rate50></strong><strong id=pay></strong></div><section><article><canvas id=map width=1 height=1></canvas><div id=tools><span id=guide></span><button id=minus>−</button><button id=plus>+</button></div><div id=stick><div id=nub></div></div></article><aside><div class=device><b></b><i></i>ТСД 50</div><div class=lcd><div id=trip><span id=tripText></span><i id=battery37></i></div>
 <div class=line><h2 id=order></h2><b id=count></b></div><progress max=15 value=0></progress><div id=screen></div>
 <div id=gear></div><div id=load></div><p id=msg role=status></p></div><div id=pad><div><button id=action>Забрать товар</button></div></div><div class=keys><button id=dispatch50>WMS</button><button onclick="zoom(-.3)">−</button><button onclick="zoom(.3)">+</button><button onclick="wms();document.querySelectorAll('#body button')[5].click()">Лист</button><button onclick="battery()">АКБ</button><button onclick="ranking()">Топ</button></div><div id=stack></div></aside></section>
 <details id=rates><summary>Оплата и условия смены</summary>За каждую сданную коробку — 3 ₽, за заказ — 50 ₽. За три заказа — премия 500 ₽. Второй заказ срочный. Сдайте его за 180 секунд с первого шага и получите ещё 150 ₽. Если время вышло, сборку можно закончить с обычной оплатой. При нехватке товара вызовите пополнение после сканирования. Поставка занимает 3 секунды.</details><footer>Ячейки 01 и 02 находятся внизу каждого ряда. Вход в зал экспедиции — под VH и VI. При движении вбок персонаж останавливается у нужного ряда. Чтобы пройти дальше, отпустите управление и нажмите снова. Бирюзовая машина убирает разлитый товар. Знак ! отмечает препятствие. После получения рохли откройте WMS → Поручения для дополнительной работы. Зелёные жилеты — другие сборщики, оранжевая техника — ричтраки. Дайте им проехать. За коробку начисляется 2 опыта, за заказ ещё 20. Каждые 100 опыта повышают уровень. Стрелки, WASD или джойстик — движение. Отбор идёт змейкой по адресам заказа: VA 01–40, VB 40–01, VC 01–40 и далее. Внутри ряда, удерживая движение вперёд, нажмите ← / → или A / D либо отклоните джойстик в сторону, чтобы разойтись со сборщиком. Между рядами проходите сверху или снизу. Пробел или кнопка ТСД — действие. При сканировании поймайте луч на штрихкоде.</footer>
 <details class=directory><summary>Справочник товаров · 600 ячеек</summary><div id=catalog></div></details></main><dialog><h2>Заказ сдан!</h2><p id=result></p><div id=receipt></div><button id=next>Следующий заказ →</button></dialog>
 <dialog id=reader><small>ТСД　/　КОНТРОЛЬ КОРОБКИ</small><div id=target></div><div id=parcel><div id=barcode></div><div id=beam></div></div><p id=feedback role=status></p><button id=trigger>Сканировать</button><button id=leave>Закрыть ТСД</button></dialog><dialog id=shop><h2>Магазин смены</h2><div id=products></div><form method=dialog><button>Вернуться</button></form></dialog>
 <dialog id=pack><h2>Укладка на поддон</h2><div id=product36></div><p id=shape></p><div id=deck></div><p id=hint36 role=status></p><div class=buttons36><button id=rotateBox>↻ Поворот · R</button><button id=lay36>Поставить</button></div><small>Перетащите коробку или нажмите на место. На ПК — стрелки или WASD, пробел для установки.</small></dialog><dialog id=panel><h2 id=caption></h2><div id=body></div><button id=back>Назад</button></dialog><script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),pad=n=>String(n).padStart(2,'0'),dialog=$('dialog')
-c.scale(2,2)
+const $=s=>document.querySelector(s),canvas=$('#map'),pad=n=>String(n).padStart(2,'0'),dialog=$('dialog')
+const actors=canvas.getContext('2d'),floorMap=document.createElement('canvas')
+let c=actors,floorReady=false
+floorMap.id='shelves'
+floorMap.setAttribute('aria-hidden','true')
+canvas.before(floorMap)
+floorMap.addEventListener('contextrestored',()=>{floorReady=false;draw()})
+canvas.addEventListener('contextrestored',()=>draw())
 let x,y,items,started,moves,total=0
 const row=r=>'V'+String.fromCharCode(65+r)
 const groups=[
@@ -214,7 +222,12 @@ const gates=[4,5,6,7,8,9,10,11],colors=['#df9753','#77aecb','#ab93da','#83c6a8',
 function snake(a,b){
  return a.r-b.r||(a.r%2?b.n-a.n:a.n-b.n)
 }
-const current=()=>O.close?null:route().find(t=>!t.done)
+function current(){
+ if(O.close)return null
+ let next=null
+ for(const t of items)if(!t.done&&(!next||compareRoute(t,next)<0))next=t
+ return next
+}
 const cargo=()=>items.reduce((g,t)=>g+t.picked*t.grams,0)
 const boxes=()=>items.reduce((n,t)=>n+t.picked,0)
 const readyForFilm=()=>gear===2&&!bad&&!current()&&wrap<3
@@ -291,9 +304,12 @@ function animateStep(){
  if(glide||slide)animation=requestAnimationFrame(animateStep)
 }
 let pan=0
-function draw(){
- pan=Math.min(920,Math.max(0,vertical()-290))
- c.save();c.translate(0,-pan)
+// The floor, shelves and unmarked bins never change while walking.
+function bakeFloor(){
+ const scale=matchMedia('(max-width: 700px)').matches?1.4:1.6
+ floorMap.width=Math.round(1850*scale);floorMap.height=Math.round(1500*scale)
+ c=floorMap.getContext('2d',{alpha:false})
+ c.scale(scale,scale)
  c.fillStyle='#1d2939';c.fillRect(0,0,1850,1500)
  const floor=c.createLinearGradient(0,0,0,1180)
  floor.addColorStop(0,'#526779');floor.addColorStop(1,'#293b49')
@@ -325,9 +341,14 @@ function draw(){
  box(a-60,1091,120,23,'#151e2b');label(row(i),a,1102,'#eff5ff',19)
  for(let j=94;j<1086;j+=25)box(a-1,j,2,10,'#8ca3bc88',1)
 
- for(let n=1;n<=40;n++){
- let b=Y(21-Math.ceil(n/2)),l=a+(n%2?-58:32),it=O.job?(O.job.t.r===i&&O.job.t.n===n&&!O.job.toGate?O.job.t:null):items.find(t=>(t.done||!bad&&gear===2&&t===current())&&t.r===i&&t.n===n)
- if(b<pan-30||b>pan+610)continue
+ for(let n=1;n<=40;n++)drawBin(i,n,null)
+ }
+ for(let j=0;j<1840;j+=25){box(j+5,47,14,2,'#9ba9b8');box(j+5,1122,14,2,'#9ba9b8')}
+
+ c=actors;floorReady=true
+}
+function drawBin(i,n,it){
+ const b=Y(21-Math.ceil(n/2)),l=X(i)+(n%2?-58:32)
  box(l-2,b-24,30,50,'#121c2b',2)
  box(l,b-21,26,42,it?(it.done?'#5ce2b7':'#ffb538'):'#354755',3)
  box(l,b+17,26,4,'#e69043',0);box(l,b-21,2,38,'#9fb6c577',0)
@@ -345,8 +366,23 @@ function draw(){
  }
  if(!it){label(['🍺','🧃','🌾','🍝','🥫','🍪','🥜','🍫','🥔','🌶','☕','🍵','🥖','🍞','🌿'][i],l+13,b-12,'white',11)}
  label(pad(n),l+13,b+1,it?'#132033':'#edf2fa')
- }}
- for(let j=0;j<1840;j+=25){box(j+5,47,14,2,'#9ba9b8');box(j+5,1122,14,2,'#9ba9b8')}
+}
+function draw(){
+ if(!floorReady)bakeFloor()
+ pan=Math.min(920,Math.max(0,vertical()-290))
+ const camera=cam()
+ if(!camera)return
+ const {z,left,top,ratio}=camera
+ c.save()
+ c.setTransform(1,0,0,1,0,0)
+ c.clearRect(0,0,canvas.width,canvas.height)
+ c.setTransform(z*ratio,0,0,z*ratio,left*ratio,top*ratio)
+ if(O.job){
+ if(!O.job.toGate)drawBin(O.job.t.r,O.job.t.n,O.job.t)
+ }else{
+ const target=!bad&&gear===2?current():null
+ for(const t of items)if(t.done||t===target)drawBin(t.r,t.n,t)
+ }
  c.save();c.translate(0,600)
  for(const [r,title,stage] of [[0,'ПРИНТЕР',2],[2,'РОХЛЯ',0],[14,'ПОДДОНЫ',1]]){
  if(r===0&&(wrap<3||O.seal))continue
@@ -359,7 +395,7 @@ function draw(){
  c.restore();drawHazards()
  traffic()
  dynamic()
- drawPlayer();c.restore();cam()
+ drawPlayer();c.restore()
 }
 function towAngle(){
  if(!glide)return heading
@@ -527,13 +563,13 @@ function clock(){
  $('#rush').textContent=rush?(elapsed()<=180000?'Срочный · '+Math.ceil((180000-elapsed())/1000)+' с · +150 ₽':'Время вышло · обычный тариф'):'3 ₽ / кор. + 50 ₽ / заказ'
  $('#rate50').textContent=Math.round((delivered+(O.wait||dialog.open?0:boxes()))*3600/Math.max(1,seconds+(O.wait||dialog.open?0:elapsed()/1000)))+' кор/ч'
  let t=started?Math.floor((Date.now()-started)/1000):0;$('#timer').textContent=pad(Math.floor(t/60))+':'+pad(t%60)}
-setInterval(()=>{if(items&&!dialog.open)clock()},200)
+setInterval(()=>{if(items&&!dialog.open&&!document.hidden)clock()},500)
 function resume36(){
  return O.wait?'Следующий заказ':P.chosen!==shift?'Выбрать смену':queued?'Продолжить укладку':O.notice?'Открыть задание':O.restoreLoad?'Закрепить груз':''
 }
 function update(note){
  store()
- clock();draw();$('#steps').textContent=moves
+ clock();if(!glide&&!slide)draw();$('#steps').textContent=moves
  const t=current(),k=items.filter(v=>v.done).length,n=countLoad()
  $('#count').textContent=k+'/'+items.length;$('progress').max=items.length;$('progress').value=k
  const dispatcher=$('#dispatch50')
@@ -835,8 +871,10 @@ const shop=$('#shop'),pack=$('#pack');let keySave='sklad.v2'
 let wallet=0,xp=0,owned=[],sound=true,bad=false,broken=0,queued=false,turned=false,levels=[],restock=0,deadline=0
 const goods=[['Ботинки','Шаг быстрее на 20%',120],['ТСД Pro','Штрихкод шире по высоте',260],['Электророхля','Замедление от груза меньше на 80%',600]]
 function profile(){
- $('#market').textContent='Ур. '+Math.min(100,1+Math.floor(xp/100))+' · '+wallet+' ₽ 🛒'
- $('#audio').textContent=sound?'Звук ✓':'Звук ×'
+ const caption='Ур. '+Math.min(100,1+Math.floor(xp/100))+' · '+wallet+' ₽ 🛒'
+ if($('#market').textContent!==caption)$('#market').textContent=caption
+ const audio=sound?'Звук ✓':'Звук ×'
+ if($('#audio').textContent!==audio)$('#audio').textContent=audio
 }
 function store(){
  profile();dirty=true
@@ -936,7 +974,7 @@ function advanceWorker(z,r,d){
 setInterval(()=>{
  if(!items||document.hidden||document.querySelector('dialog[open]'))return
  ai()
- draw()
+ if(!glide&&!slide)draw()
 },680)
 function traffic(){
  if(delivery){
@@ -1058,9 +1096,11 @@ function previewBox(){
  $('#lay36').textContent=risk&&ok?'Проложить лист':'Поставить'
  store()
 }
-function moveBox(x,y){
+function moveBox(x,y,force=false){
  const n=cols(),[w,h]=dims(turned)
- O.pos=Math.min(n-w,Math.max(0,x))+n*Math.min(4-h,Math.max(0,y))
+ const position=Math.min(n-w,Math.max(0,x))+n*Math.min(4-h,Math.max(0,y))
+ if(!force&&O.pos===position)return
+ O.pos=position
  previewBox()
 }
 deck.onpointerdown=e=>{
@@ -1076,7 +1116,7 @@ deck.onpointerdown=e=>{
  deck.onpointermove=e=>{if(deck.hasPointerCapture(e.pointerId))drag(e)}
  if(!hit)drag(e)
 }
-$('#rotateBox').onclick=()=>{turned=!turned;moveBox(O.pos%cols(),Math.floor(O.pos/cols()))}
+$('#rotateBox').onclick=()=>{turned=!turned;moveBox(O.pos%cols(),Math.floor(O.pos/cols()),true)}
 $('#lay36').onclick=()=>{
  const i=O.pos
  if(!queued||!fits(i,turned))return
@@ -1302,6 +1342,7 @@ function film(){
  body.append(view)
  const g=view.getContext('2d'),msg=line(''),turn=2*Math.PI
  g.scale(2,2);g.translate(150,150)
+ let previousAngle=-1,previousRadius=-1
  let angle=O.turns||0,radius=108,drag=null,last=0,keys=new Set(),then=performance.now()
  wrapKeys=keys
  function advance(delta){
@@ -1318,6 +1359,8 @@ function film(){
  if(keys.has(2))advance(dt*1.85)
  }
  if(!panel.open)return
+ if(previousAngle===angle&&previousRadius===radius){requestAnimationFrame(paint);return}
+ previousAngle=angle;previousRadius=radius
  g.fillStyle='#0e1a28';g.fillRect(-150,-150,300,300)
  for(let i=0;i<2;i++)for(let j=0;j<3;j++){
  g.fillStyle='#bc8049';g.fillRect(i*46-45,j*31-46,44,29)
@@ -1387,9 +1430,10 @@ function printTag(){
  button('Наклеить на поддон',()=>{O.seal=true;exit()})
 }
 const load=()=>cargo()-(O.weight||0),countLoad=()=>boxes()-(O.sent||0),height=()=>15+levels.length*30
-const route=()=>[...items].sort((a,b)=>
+const compareRoute=(a,b)=>
  Number(b.address===O.inProgress)-Number(a.address===O.inProgress)||
- (a.defer||0)-(b.defer||0)||snake(a,b))
+ (a.defer||0)-(b.defer||0)||snake(a,b)
+const route=()=>[...items].sort(compareRoute)
 function nextPallet(){
  O.sent=boxes();O.weight=cargo();O.pallet++;O.close=O.printed=O.seal=false;O.stab=100
  gear=1;delete O.shelf;O.parcels=[];levels=[];placed=wrap=0;
@@ -1428,18 +1472,25 @@ const touches=new Map()
 let spread=0,heading=0,lastHeading=0
 function cam(){
  const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight
+ if(!w||!h)return
+ const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2400000/(w*h)))
+ const width=Math.round(w*ratio),height=Math.round(h*ratio)
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  const z=Math.max(w/1240,h/580)*Math.pow(P.zoom||1.27,Math.min(1,w/h*.58))
  const cx=Math.min(1850-w/2/z,Math.max(w/2/z,horizontalPosition(performance.now())))
  const cy=Math.min(580-h/2/z,Math.max(h/2/z,vertical()-pan))
- canvas.style.transform='translate('+(w/2-cx*z)+'px,'+(h/2-cy*z)+'px) scale('+z+')'
+ const left=w/2-cx*z,top=h/2-(cy+pan)*z
+ floorMap.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+z+')'
  $('#tools').classList.toggle('low',vertical()-pan<cy-h/2/z+75/z&&horizontalPosition(performance.now())>cx+w/2/z-185/z)
- canvas.style.filter=P.night?'brightness(.74) saturate(1.4)':''
+ floorMap.style.filter=canvas.style.filter=P.night?'brightness(.74) saturate(1.4)':''
  const [r,d]=destination(),[next,depth]=waypoint()
- if(readyForFilm()){$('#guide').textContent='Плёнка · пробел';return}
+
  const arrow=y===22?(d===24?'↓':'↑'):x!==next&&y>0&&y<21?(y+depth>=21?'↓':'↑'):x<next?'→':x>next?'←':y<depth?'↓':y>depth?'↑':'✓'
- $('#guide').textContent=(y>=23?'Зал':row(x))+' '+arrow+' '+(d===24?'№'+(r-3):row(r))
+ const guide=readyForFilm()?'Плёнка · пробел':(y>=23?'Зал':row(x))+' '+arrow+' '+(d===24?'№'+(r-3):row(r))
+ if($('#guide').textContent!==guide)$('#guide').textContent=guide
+ return {z,left,top,ratio}
 }
-function zoom(delta){P.zoom=Math.min(3.3,Math.max(1,(P.zoom||1.27)+delta));cam();store()}
+function zoom(delta){P.zoom=Math.min(3.3,Math.max(1,(P.zoom||1.27)+delta));draw();store()}
 $('#plus').onclick=()=>zoom(.3);$('#minus').onclick=()=>zoom(-.3)
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
 canvas.onpointermove=e=>{
@@ -1575,7 +1626,7 @@ setInterval(async()=>{
 },1000)
 window.addEventListener('pagehide',()=>{if(account&&dirty)navigator.sendBeacon('api',new Blob([JSON.stringify({op:'save',state:localStorage.getItem(keySave)})],{type:'application/json'}))})
 async function start(){
- new ResizeObserver(()=>{if(items)cam()}).observe(canvas.parentElement)
+ new ResizeObserver(()=>{if(items)draw()}).observe(canvas.parentElement)
  document.querySelector("main").inert=true
  try{
  account=localStorage.getItem('skladUser')||''
