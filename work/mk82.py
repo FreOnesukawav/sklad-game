@@ -62,7 +62,12 @@ patch("if(dn){\n u.h=", """const pump=manual&&(pumpQueued||(up&&!pumpHeld))
  u.h=""")
 patch("if(u.h===0&&u.load>=0){u.load=-1;notify81('Поддон на полу · сдайте назад')}", """if(u.h===0){
  lowerManual=false
- if(u.load>=0){u.load=-1;notify81('Поддон на полу · сдайте назад')}
+ if(u.load>=0){
+  const delivering=u.load===0&&pick.finish==='deliver'
+  u.load=-1
+  if(!delivering)notify81('Поддон на полу · сдайте назад')
+  else if(!atGate82())notify81('Поддон вне зоны · довезите до площадки ворот 5')
+ }
  }
  lever=stroke81
  return""")
@@ -139,5 +144,7 @@ s=s[:start]+""" const eye=1.63+(p.mode===0?.022*s*Math.sin(stride*2):0)
  cam.position.set(p.x+sn*back,eye+back*.30,p.z+cs*back)
  // Wall contact changes only distance. The view always follows the mouse.
  cam.rotation.set(clamp(p.pitch-(p.mode===1?.20:0),-1.47,.85),p.yaw,0,'YXZ')"""+s[end:]
+patch("\n ui81()\n", "\n if(completeDelivery82())return\n ui81()\n")
+patch('(id===0&&!palletClaimed82())', "(id===0&&(!palletClaimed82()||pick.finish==='done'))")
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8206'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8207'"))

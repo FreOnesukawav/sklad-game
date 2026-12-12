@@ -94,7 +94,7 @@ function autoPick82(){
  if(!picking())return
  const target=goal()
  if(dist81(player,target)>1.65){lastAutoTarget82='';return}
- if(pick.finish==='deliver'&&(!atGate82()||palletLifted82()))return
+ if(pick.finish==='deliver')return
  const key=[pick.station,pick.finish,pick.stack.length,pick.carry,target.t.address].join(':')
  if(lastAutoTarget82===key)return
  lastAutoTarget82=key

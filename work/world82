@@ -428,7 +428,7 @@ function dist81(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 function deckInfo(p){
  let best=null
  fleet.pallets.forEach((b,id)=>{
- if((id===0&&!palletClaimed82())||fleet.units.some(u=>u.load===id))return
+ if((id===0&&(!palletClaimed82()||pick.finish==='done'))||fleet.units.some(u=>u.load===id))return
  const {d,l,angle}=relative(p,b),gap=d-1.79-p.reach
  if(d>1&&Math.abs(l)<1.02&&(!best||gap<best.gap))best={gap,l,angle,id,aligned:Math.abs(l)+angle*.56<.082}
  })
@@ -506,7 +506,12 @@ function hydraulics(dt){
  u.h=Math.max(0,u.h-dt*(stack?1.06:.34));stroke81=0
  if(u.h===0){
  lowerManual=false
- if(u.load>=0){u.load=-1;notify81('Поддон на полу · сдайте назад')}
+ if(u.load>=0){
+  const delivering=u.load===0&&pick.finish==='deliver'
+  u.load=-1
+  if(!delivering)notify81('Поддон на полу · сдайте назад')
+  else if(!atGate82())notify81('Поддон вне зоны · довезите до площадки ворот 5')
+ }
  }
  lever=stroke81
  return
@@ -743,7 +748,7 @@ function autoPick82(){
  if(!picking())return
  const target=goal()
  if(dist81(player,target)>1.65){lastAutoTarget82='';return}
- if(pick.finish==='deliver'&&(!atGate82()||palletLifted82()))return
+ if(pick.finish==='deliver')return
  const key=[pick.station,pick.finish,pick.stack.length,pick.carry,target.t.address].join(':')
  if(lastAutoTarget82===key)return
  lastAutoTarget82=key
@@ -843,7 +848,18 @@ const printers82=[
 const gate82={x:2.5,z:12.65,name:'Ворота 5'}
 const orderPallet82=()=>fleet.pallets[0]
 const palletClaimed82=()=>pick.station!==null
-const atGate82=()=>dist81(orderPallet82(),gate82)<=1.4
+// The painted bay spans the lane in front of door 5.
+const gateBay82={left:.45,right:4.55,near:8.1,far:14.1}
+const gateMark82=part(scene,2.5,.015,11.1,4.1,.008,6,0x55d8ad)
+gateMark82.castShadow=false
+gateMark82.material.transparent=true
+gateMark82.material.opacity=.24
+gateMark82.material.depthWrite=false
+function atGate82(){
+ const {x,z}=orderPallet82()
+ const {left,right,near,far}=gateBay82
+ return x>=left&&x<=right&&z>=near&&z<=far
+}
 const palletLifted82=()=>fleet.units.some(u=>u.load===0)
 
 const palletTemplate82=new T.Group()
@@ -887,6 +903,7 @@ const labelTexture82=texture(256,128,g=>{
 const label82=plane(.22,.13,labelTexture82,.3,.38,.55,0)
 decks[0].add(label82)
 function refreshDispatch82(){
+ gateMark82.visible=pick.finish==='deliver'
  decks[0].visible=palletClaimed82()
  stackModels82.forEach((mesh,i)=>{mesh.count=boards82.length*(palletStations82[i].count-(pick.station===i))})
  wrapBands82.visible=pick.finish!=='assemble'&&pick.finish!=='wrap'
@@ -916,7 +933,7 @@ function dispatchGoal82(){
    return {...printer,y:1.35,t:{address:printer.name,product:'Распечатайте этикетку заказа'}}
   }
   case 'label': return {...pallet,y:.8,t:{address:'Поддон · этикетка',product:'Наклейте этикетку'}}
-  case 'deliver': return {...gate82,y:.8,t:{address:gate82.name,product:'Довезите поддон и опустите его у ворот',door:true}}
+  case 'deliver': return {...gate82,y:.8,t:{address:gate82.name,product:'Опустите поддон в отмеченной зоне ворот 5',door:true}}
   default: return null
  }
 }
@@ -932,28 +949,35 @@ function palletStationMenu82(){
  }])
  if(actions.length)menu82('Пустые поддоны',stations[0].name+' · '+stations[0].count+' шт.',actions)
 }
+function completeDelivery82(){
+ if(pick.finish!=='deliver'||!atGate82()||palletLifted82())return false
+ pick.finish='done'
+ clear()
+ refreshDispatch82()
+ el('order').textContent='ТСД · Итоги'
+ update82()
+ finish82()
+ return true
+}
 function dispatchMenu82(){
  if(!palletClaimed82())return palletStationMenu82()
  if(pick.finish==='done')return finish82()
  const g=dispatchGoal82()
  if(!g||dist81(player,g)>1.65)return
+ if(pick.finish==='deliver'){
+  if(!completeDelivery82())menu82(g.t.address,'Опустите поддон в выделенной зоне ворот 5. Сдача подтвердится автоматически.',[])
+  return
+ }
  const steps={
   wrap:['Обмотать плёнкой','print'],
   print:['Распечатать этикетку','label'],
-  label:['Наклеить этикетку','deliver'],
-  deliver:['Сдать поддон','done']
+  label:['Наклеить этикетку','deliver']
  }
  const [action,next]=steps[pick.finish]
- const canDeliver=()=>atGate82()&&!palletLifted82()
- if(pick.finish==='deliver'&&!canDeliver()){
-  return menu82(g.t.address,'Доставьте поддон в зону ворот и опустите его на пол.',[])
- }
  menu82(g.t.address,g.t.product,[[action,()=>{
-  if(pick.finish==='deliver'&&!canDeliver())return
   pick.finish=next
   refreshDispatch82()
   update82()
-  if(next==='done'){el('order').textContent='ТСД · Итоги';finish82()}
  }]])
 }
 
@@ -1110,6 +1134,7 @@ function walk(dt){
  racks.forEach((m,i)=>m.visible=Math.abs(X(i)-p.x)<(top?15:deep?[8,14,22][p.level]:[21,34,55][p.level]))
  cam.updateMatrixWorld()
  el('ui').classList.toggle('driving',!!unit())
+ if(completeDelivery82())return
  ui81()
  if(unit()&&!picking())return
  if(!unit())job()

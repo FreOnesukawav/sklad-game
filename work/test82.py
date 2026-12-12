@@ -103,16 +103,32 @@ for label, phase, key in [
     p.keyboard.press(key)
     assert ev('pick.finish')==phase
 assert ev('wrapBands82.visible && label82.visible')
-ev("Object.assign(player,{x:gate82.x,z:gate82.z});walk(0);check()")
-assert p.get_by_role('button',name='Сдать поддон').count()==0
+# A grounded pallet in the neighbouring bay must not complete the order.
+assert ev("""()=>{
+ Object.assign(orderPallet82(),{x:7.5,z:11,yaw:.7})
+ walk(0)
+ return pick.finish==='deliver'&&!atGate82()
+}""")
+# Set up a real lowering action with the pallet skewed and well outside
+# the old 1.4 m circle, but still on the marked floor of bay 5.
+assert ev("""()=>{
+ const pallet={x:4.15,z:10.15,yaw:.7}
+ const truck=fleet.units[0]
+ Object.assign(truck,offset81(pallet,-1.79),{yaw:pallet.yaw,load:0,h:.15})
+ fleet.driver=0
+ walk(0)
+ return atGate82()&&palletLifted82()&&dist81(orderPallet82(),gate82)>1.4&&pick.finish==='deliver'
+}""")
+p.keyboard.press('g')
+p.wait_for_function("pick.finish==='done'",timeout=12000)
+assert ev("unit().load===-1 && Math.abs(orderPallet82().yaw-.7)<.001 && !gateMark82.visible")
+assert p.locator('#scanner h2').inner_text()=='Заказ сдан'
 p.keyboard.press('Escape')
-ev("Object.assign(orderPallet82(),gate82);walk(0);if(!scanner82.open)check()")
-p.get_by_role('button',name='Сдать поддон').focus()
-p.keyboard.press('Enter')
-assert ev("pick.finish==='done' && !picking()")
-p.keyboard.press('Escape')
+p.reload()
+assert ev("pick.finish==='done' && !scanner82.open")
 ev("""()=>{
  Object.assign(fleet,depot())
+ pick.finish='assemble'
  weigh82()
  Object.assign(player,fleet.units[0])
  mount81()
@@ -149,7 +165,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8206')
+desktop.goto('http://localhost:3000/?3d&v=8207')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
