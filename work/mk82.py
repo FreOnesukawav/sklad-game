@@ -282,5 +282,39 @@ patch("let prevFrame=\"\",teamElapsed82=0",Path('equipment-markers82').read_text
 patch(" cam.updateMatrixWorld()\n el('ui')", " cam.updateMatrixWorld()\n showEquipment82()\n el('ui')")
 patch("pin.hidden=point.z>1||point.z<0||", "pin.hidden=!exit||point.z>1||point.z<-1||")
 patch("'Техника · F'", "fleet.route>=0?'Следующая · F':'Найти технику · F'")
+start=s.index('const floor=texture(512,512')
+end=s.index('const oldPitch82=',start)
+s=s[:start]+Path('visual82').read_text()+"""
+const floor=texture(512,512,paintConcrete82)
+// Starting seed of stock geometry from the original build.
+seed=217287552
+"""+s[end:]
+patch('scene.background=new T.Color(0xbfd1db)','''renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.08
+scene.background=new T.Color(0xa6bac4)''')
+patch('new T.FogExp2(0xc3d4df,.018)','new T.FogExp2(0xa6bac4,.013)')
+patch('new T.DirectionalLight(0xfff1d8,1.5)','new T.DirectionalLight(0xffedd6,1.52)')
+patch('new T.HemisphereLight(0xe2f2ff,0xaaa196,2.04)','new T.HemisphereLight(0xdff4ff,0x9a8d7a,1.45)')
+patch('box(x,h/2,z,w,h,d,0x90a7b6)','box(x,h/2,z,w,h,d,0x9eafb5)')
+patch('box(x,2,14.09,4,4,.14,0xcad3d6)','box(x,2,14.09,4,4,.14,0xa9b8ba)')
+patch('flush()\nconst roof=', 'warehouseDetails82()\nflush()\nconst roof=')
+patch('for(let i=0;i<8;i++)label(615+i,(i-3.5)*5,4.94,13.98,2,1,Math.PI)\n','')
+patch(" label(s<0?623:624,s*10,3.3,6.2,7,1.25,Math.PI)\n","")
+patch(" label(600+i,x,4.64,end,2.18,1,ang)",
+""" box(x,4.64,end+(end?.10:-.10),2.74,1.03,.15,0x203c4a)
+ label(600+i,x,4.64,end+(end?-.005:.005),2.55,.88,ang)
+ label(600+i,x,4.64,end+(end?.19:-.19),2.55,.88,ang+Math.PI)""")
+patch("const navy=0x153a5a,orange=0xf07924,steel=0x56758a,gold=0xffbd39",
+      "const navy=0x1e4558,orange=0xe88a35,steel=0x607a86,gold=0xffc45a")
+patch("'СКЛАД','ВОРОТА'][n-623]", "'СКЛАД','ВОРОТА','01','02','03','04'][n-623]")
+patch("if(!k)label(n,a-side*.642,1.65,z,.83,.249,-side*Math.PI/2)",
+"""const header=shelfY82(k+1)-.10
+ box(a-side*.641,header,z,.055,.22,1.34,0x263e49)
+ label(n,a-side*.675,header,z-side*.15,.90,.189,-side*Math.PI/2)
+ label(627+k,a-side*.675,header,z+side*.48,.30,.189,-side*Math.PI/2)""")
+patch("for(let k=0;k<4;k++){\n const y=shelfY82(k)", """box(a-side*.56,shelfY82(4),-20,.17,.13,40,orange)
+ for(let k=0;k<4;k++){
+ const y=shelfY82(k)""")
+patch("y:1.58,t}","y:shelfY82(1)+.20,t}")
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8211'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8212'"))

@@ -99,7 +99,21 @@ p.keyboard.press('a')
 assert p.locator(':focus').inner_text()=='Взять поддон'
 p.keyboard.press('Space')
 assert ev("pick.station===0 && decks[0].visible && stackModels82[0].count===4*boards82.length")
-assert ev("el('target').textContent===stock[order82[0]].address")
+assert ev("""()=>{
+ const pallet=orderPallet82()
+ const original={...pallet}
+ const usable=palletStations82.every(station=>{
+  Object.assign(pallet,{x:station.spawnX,z:station.spawnZ,yaw:original.yaw})
+  return [Math.PI/2,-Math.PI/2].every(yaw=>{
+   const truck={...offset81({...pallet,yaw},-1.79),yaw,h:0,reach:0,load:-1}
+   const info=deckInfo(truck)
+   return info?.id===0&&info.aligned&&Math.abs(info.gap)<.001&&fits81(truck,0)
+  })
+ })
+ Object.assign(pallet,original)
+ return usable&&Math.abs(original.yaw-Math.PI/2)<.001
+}""")
+assert ev("el('target').textContent===stock[order82[0]].address && goal().y>shelfY82(1)")
 assert ev("""()=>{
  const start={x:player.x,z:player.z,yaw:player.yaw,pitch:player.pitch}
  Object.assign(player,fleet.units[0])
@@ -249,7 +263,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8211')
+desktop.goto('http://localhost:3000/?3d&v=8212')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)

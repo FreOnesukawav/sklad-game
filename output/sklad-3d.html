@@ -133,11 +133,13 @@ const stock=groups.flatMap(([,type,names,...sizes],r)=>sizes.flatMap((size,k)=>n
 const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(69,1,.045,115),renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
 const screen3=renderer.domElement
 document.body.prepend(screen3)
-scene.background=new T.Color(0xbfd1db)
-scene.fog=new T.FogExp2(0xc3d4df,.018)
-const sun=new T.DirectionalLight(0xfff1d8,1.5)
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.08
+scene.background=new T.Color(0xa6bac4)
+scene.fog=new T.FogExp2(0xa6bac4,.013)
+const sun=new T.DirectionalLight(0xffedd6,1.52)
 sun.position.set(9,17,6)
-scene.add(sun,new T.HemisphereLight(0xe2f2ff,0xaaa196,2.04))
+scene.add(sun,new T.HemisphereLight(0xdff4ff,0x9a8d7a,1.45))
 const material=new T.MeshLambertMaterial(),cube=new T.BoxGeometry(),temp=new T.Object3D()
 let batch=[],seed=84
 const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -159,12 +161,148 @@ function plane(w,h,map,x,y,z,ry=0,rx=0){
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}))
  m.position.set(x,y,z);m.rotation.set(rx,ry,0);scene.add(m);return m
 }
-const floor=texture(512,512,(g,w,h)=>{
- g.fillStyle='#939eaa';g.fillRect(0,0,w,h)
- for(let i=0;i<54000;i++){g.fillStyle=random()>.5?'#fff1':'#18242a12';g.fillRect(random()*w,random()*h,2,2)}
- g.strokeStyle='#67737d';g.lineWidth=2;g.strokeRect(0,0,w,h)
- for(let i=0;i<6;i++){g.strokeStyle='#1823370a';g.lineWidth=5;g.beginPath();g.arc(random()*w,random()*h,190,0,3);g.stroke()}
-})
+function paintConcrete82(g,w,h){
+ let grain=3419
+ const noise=()=>((grain=Math.imul(grain,1664525)+1013904223>>>0)/4294967296)
+ g.fillStyle='#849297'
+ g.fillRect(0,0,w,h)
+ for(let i=0;i<9500;i++){
+  const x=noise()*w,y=noise()*h
+  g.fillStyle=noise()>.52?'#dce4df18':'#182b3420'
+  g.fillRect(x,y,1+noise()*3,1+noise()*2)
+ }
+ for(let i=0;i<28;i++){
+  const x=noise()*w,y=noise()*h,r=10+noise()*65
+  const stain=g.createRadialGradient(x,y,0,x,y,r)
+  stain.addColorStop(0,i%3===0?'#eadfc31b':'#38474f25')
+  stain.addColorStop(1,'#38474f00')
+  g.fillStyle=stain
+  g.fillRect(x-r,y-r,r*2,r*2)
+ }
+ // Fine slab joints and worn wheel marks.
+ g.fillStyle='#35485099';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h)
+ g.fillStyle='#d5dad73f';g.fillRect(2,2,w,1);g.fillRect(2,2,1,h)
+ for(const x of [159,294]){
+  g.strokeStyle='#29384112';g.lineWidth=7
+  g.beginPath();g.moveTo(x,18);g.bezierCurveTo(x-25,140,x+66,320,x+47,490);g.stroke()
+ }
+}
+
+function warehouseSign82(title,detail,accent,w,h,x,y,z,yaw=0){
+ const map=texture(768,208,g=>{
+  g.fillStyle='#142734';g.fillRect(0,0,768,208)
+  g.fillStyle=accent;g.fillRect(0,0,15,208)
+  g.strokeStyle='#667983';g.lineWidth=3;g.strokeRect(17,2,747,203)
+  g.fillStyle='#f0f3f0';g.font='800 79px Arial';g.fillText(title,43,94,687)
+  g.fillStyle=accent;g.font='bold 43px Arial';g.fillText(detail,44,163,685)
+ })
+ const plate=plane(w,h,map,x,y,z,yaw)
+ plate.material.toneMapped=false
+ return plate
+}
+
+function floorText82(text,color,width,depth,x,z,yaw=0){
+ const map=texture(512,128,g=>{
+  g.fillStyle=color;g.textAlign='center';g.textBaseline='middle'
+  g.font='800 87px Arial';g.fillText(text,256,69,485)
+ })
+ const marking=plane(width,depth,map,x,.024,z,0,-Math.PI/2)
+ marking.rotation.z=yaw
+ marking.material.transparent=true
+ marking.material.depthWrite=false
+ marking.material.toneMapped=false
+}
+
+function warehousePools82(){
+ const glow=texture(64,64,g=>{
+  const fade=g.createRadialGradient(32,32,1,32,32,32)
+  fade.addColorStop(0,'#ffffffaa')
+  fade.addColorStop(.4,'#ffffff5a')
+  fade.addColorStop(1,'#ffffff00')
+  g.fillStyle=fade;g.fillRect(0,0,64,64)
+ })
+ const points=[]
+ for(let row=0;row<15;row++){
+  for(let z=-36;z<=0;z+=6)points.push([X(row),z,4.7,5.9,0xc3e6ee])
+ }
+ for(let gate=0;gate<8;gate++)points.push([(gate-3.5)*5,10,5.4,6.6,gate<4?0x9fe5e6:0xffe6c1])
+ const material=new T.MeshBasicMaterial({map:glow,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending})
+ const mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,points.length)
+ const pose=new T.Object3D()
+ pose.rotation.x=-Math.PI/2
+ points.forEach(([x,z,w,d,color],i)=>{
+  pose.position.set(x,.004,z);pose.scale.set(w,d,1);pose.updateMatrix()
+  mesh.setMatrixAt(i,pose.matrix);mesh.setColorAt(i,new T.Color(color))
+ })
+ scene.add(mesh)
+}
+
+function warehouseLuminaires82(){
+ const material=new T.MeshBasicMaterial({color:0xe9f8f6,toneMapped:false})
+ const mesh=new T.InstancedMesh(new T.PlaneGeometry(.42,2.73),material,15*10)
+ const fixture=new T.Object3D()
+ fixture.rotation.x=Math.PI/2
+ let instance=0
+ for(let row=0;row<15;row++){
+  for(let z=-40;z<15;z+=6){
+   fixture.position.set(X(row),roofHeight82-1.306,z)
+   fixture.updateMatrix()
+   mesh.setMatrixAt(instance++,fixture.matrix)
+  }
+ }
+ scene.add(mesh)
+}
+
+function warehouseDetails82(){
+ // Cladding and translucent clerestory panels above the warehouse partitions.
+ for(let x=-56;x<=56;x+=4){
+  for(const z of [-44.60,5.83,6.17]){
+   if(z>0&&Math.abs(x)<4)continue
+   box(x,7.76,z,.033,12.95,.021,0x697f89)
+  }
+  if(Math.abs(x)<4)continue
+  for(const z of [-44.56,5.82]){
+   box(x,12.65,z,3.52,1.08,.05,0x3a5362)
+   box(x,12.65,z+.034,3.28,.86,.025,0xa9d0dc)
+   box(x,12.65,z+.052,.035,.86,.014,0x5d8494)
+  }
+ }
+ for(const s of [-1,1]){
+  box(s*2.50,2.4,5.99,.16,4.8,.22,0x324d5a)
+  box(s*2.54,.48,5.82,.21,.96,.20,0xffbd3c)
+  for(let i=0;i<4;i++)box(s*2.54,.16+i*.20,5.708,.22,.07,.015,0x28353a,-.27)
+ }
+ warehouseSign82('ЭКСПЕДИЦИЯ','ПРИЁМКА 01–04   /   ОТГРУЗКА 05–08','#ffd28b',5.38,1.37,0,4.97,5.74,Math.PI)
+ warehouseSign82('СКЛАД','РЯДЫ VA–VO','#a8e3e1',5.38,1.37,0,4.97,6.25)
+ warehouseSign82('СТОЯНКА','РОХЛИ И ШТАБЕЛЁРЫ','#9bd9e4',5.1,1.31,-28,3.62,14.57,Math.PI)
+ // A painted pedestrian strip and a zebra at the warehouse door.
+ for(const side of [-1,1]){
+  box(side*31,.009,4.27,57.5,.008,.95,0x2d5157)
+  for(const z of [3.77,4.76])box(side*31,.015,z,57.5,.014,.045,0xbee0d8)
+  for(let x=side*6;Math.abs(x)<=48;x+=side*14)floorText82('ПЕШЕХОДЫ','#e3f0e2e0',3.3,.52,x,4.27,Math.PI)
+ }
+ for(let i=-5;i<=5;i++)box(i*.38,.015,4.28,.18,.016,1.02,0xd3ddd8)
+ for(let i=0;i<8;i++){
+  const x=(i-3.5)*5,inbound=i<4
+  const tone=inbound?0x37a7a5:0xd9a34f
+  const accent=inbound?'#8fe5df':'#ffd28b'
+  box(x,.008,11.05,3.81,.008,5.59,inbound?0x4f747a:0x787263)
+  for(const s of [-1,1]){
+   box(x+s*1.93,.017,11.03,.061,.013,5.6,tone)
+   box(x+s*2.03,1.87,13.91,.145,3.73,.19,0x334651)
+   box(x+s*1.58,.22,13.81,.56,.36,.19,0x26373e)
+  }
+  box(x,.015,8.26,3.85,.012,.05,tone)
+  floorText82(String(i+1).padStart(2,'0'),accent,2.12,1.06,x,8.94,Math.PI)
+  warehouseSign82('ВОРОТА '+String(i+1).padStart(2,'0'),inbound?'ПРИЁМКА':'ОТГРУЗКА',accent,3.69,1.04,x,4.72,13.92,Math.PI)
+ }
+ warehousePools82()
+ warehouseLuminaires82()
+}
+
+const floor=texture(512,512,paintConcrete82)
+// Starting seed of stock geometry from the original build.
+seed=217287552
 const oldPitch82=6.4
 const oldHalfAisle82=1.86
 const rackHalfDepth82=.70
@@ -240,10 +378,10 @@ function warehouseExit82(position){
 
 floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(hallWidth82/5,12)
 plane(hallWidth82,60,floor,0,0,-15,0,-Math.PI/2)
-const navy=0x153a5a,orange=0xf07924,steel=0x56758a,gold=0xffbd39
+const navy=0x1e4558,orange=0xe88a35,steel=0x607a86,gold=0xffc45a
 const racks=[],walls=[]
 function wall(x,z,w,d,h=roofHeight82){
- box(x,h/2,z,w,h,d,0x90a7b6);box(x,.64,z,w+.03,1.28,d+.03,navy)
+ box(x,h/2,z,w,h,d,0x9eafb5);box(x,.64,z,w+.03,1.28,d+.03,navy)
  walls.push([x-w/2,x+w/2,z-d/2,z+d/2])
 }
 wall(0,-44.8,hallWidth82,.3);wall(0,14.8,hallWidth82,.3)
@@ -273,13 +411,14 @@ for(let z of [1,4.8,-41])box(0,.01,z,hallWidth82-3,.015,.09,gold)
 for(let i=0;i<8;i++){
  const x=(i-3.5)*5
  box(x,2.2,14.28,4.55,4.5,.28,navy)
- box(x,2,14.09,4,4,.14,0xcad3d6)
+ box(x,2,14.09,4,4,.14,0xa9b8ba)
  for(let k=0;k<14;k++)box(x,.25+k*.28,14,.0+4,.028,.04,0x647887)
  for(let s of [-1,1]){
  box(x+s*2,.01,11,.08,.016,5.8,gold)
  box(x+s*2,.5,13.66,.16,1,.16,gold)
  }
 }
+warehouseDetails82()
 flush()
 const roof=new T.Mesh(cube,new T.MeshLambertMaterial({color:0xbac8d2}))
 roof.scale.set(hallWidth82,.15,60);roof.position.set(0,roofHeight82,-15);scene.add(roof)
@@ -287,7 +426,7 @@ const atlas=texture(2048,2048,(g)=>{
  g.textAlign='center';g.textBaseline='middle'
  for(let n=0;n<640;n++){
  const u=n%16*128,v=Math.floor(n/16)*48
- const title=n<600?stock[n].address:n<615?row(n-600):n<623?String(n-614):['ПРИЁМКА','ОТГРУЗКА','СКЛАД','ВОРОТА'][n-623]||''
+ const title=n<600?stock[n].address:n<615?row(n-600):n<623?String(n-614):['ПРИЁМКА','ОТГРУЗКА','СКЛАД','ВОРОТА','01','02','03','04'][n-623]||''
  g.fillStyle=n<600?'#eff1df':n<615?'#102e48':n<619?'#138771':'#20518a';g.fillRect(u,v,128,48)
  g.fillStyle=n<600?'#142c3a':'white';g.font='bold '+(n<600?33:41)+'px Arial';g.fillText(title,u+64,v+25,118)
  g.fillStyle='#ffb332';g.fillRect(u,v,128,3)
@@ -301,9 +440,7 @@ function label(n,x,y,z,w,h,angle=0){
  uv.push(u,v-46/2048,u+126/2048,v-46/2048,u+126/2048,v,u,v)
  idx.push(k,k+1,k+2,k,k+2,k+3)
 }
-for(let i=0;i<8;i++)label(615+i,(i-3.5)*5,4.94,13.98,2,1,Math.PI)
 for(let s of [-1,1]){
- label(s<0?623:624,s*10,3.3,6.2,7,1.25,Math.PI)
  label(626,s*4.6,3.2,5.8,3.4,1)
 }
 const legacyOrder82=[284,297,315,356,338,323]
@@ -347,13 +484,17 @@ for(let i=0;i<15;i++){
  box(a,shelfY82(3),-j*2,1.17,.075,.08,steel)
  }
  }
+ box(a-side*.56,shelfY82(4),-20,.17,.13,40,orange)
  for(let k=0;k<4;k++){
  const y=shelfY82(k)
  box(a,y,-20,1.23,.12,40,orange)
  box(a,y+.07,-20,1.19,.024,40,0x473b32)
  for(let j=0;j<20;j++){
  const z=-j*2-1,n=i*40+j*2+(side>0?1:0)
- if(!k)label(n,a-side*.642,1.65,z,.83,.249,-side*Math.PI/2)
+ const header=shelfY82(k+1)-.10
+ box(a-side*.641,header,z,.055,.22,1.34,0x263e49)
+ label(n,a-side*.675,header,z-side*.15,.90,.189,-side*Math.PI/2)
+ label(627+k,a-side*.675,header,z+side*.48,.30,.189,-side*Math.PI/2)
  if(k&&random()<.13)continue
  const crewStorage=k===1&&teamStorage82.has(n)
  if(!crewStorage)box(a,y+.14,z,1.05,.105,1.67,0x94643f)
@@ -378,7 +519,9 @@ for(let i=0;i<15;i++){
  for(const end of [0,-40]){
  const ang=end?Math.PI:0
  for(let t of [-.76,.76])box(x+t,6,end,.035,3,.035,steel)
- label(600+i,x,4.64,end,2.18,1,ang)
+ box(x,4.64,end+(end?.10:-.10),2.74,1.03,.15,0x203c4a)
+ label(600+i,x,4.64,end+(end?-.005:.005),2.55,.88,ang)
+ label(600+i,x,4.64,end+(end?.19:-.19),2.55,.88,ang+Math.PI)
  label(600+i,x-rackOffset82,2.36,end+(end?-.12:.12),1.17,.59,ang)
  }
  racks.push(flush())
@@ -1099,6 +1242,8 @@ function startNewOrder82(){
  update82()
 }
 
+// Pallet fork pockets run on local Z. Rotate them along the cross aisle.
+const stackYaw82=Math.PI/2
 const palletStations82=[
  {x:3.85,z:5.31,spawnX:3.85,spawnZ:3.55,count:5,name:'Поддоны · стена у VH'},
  {x:X(9)+2.45,z:5.31,spawnX:X(9)+2.45,spawnZ:3.55,count:7,name:'Поддоны · стена у VJ'},
@@ -1134,7 +1279,7 @@ const stackModels82=palletStations82.map(station=>{
  const mesh=new T.InstancedMesh(cube,stackMaterial82,boards82.length*station.count)
  const offset=new T.Matrix4()
  for(let layer=0;layer<station.count;layer++){
-  offset.makeTranslation(station.x,.167*layer,station.z)
+  offset.makeRotationY(stackYaw82).setPosition(station.x,.167*layer,station.z)
   boards82.forEach((board,i)=>{
    board.updateMatrix()
    const index=layer*boards82.length+i
@@ -1206,7 +1351,7 @@ function palletStationMenu82(){
  const actions=stations.map(station=>['Взять поддон',()=>{
   if(palletClaimed82()||dist81(player,station)>1.65)return
   pick.station=palletStations82.indexOf(station)
-  Object.assign(orderPallet82(),{x:station.spawnX,z:station.spawnZ,yaw:0})
+  Object.assign(orderPallet82(),{x:station.spawnX,z:station.spawnZ,yaw:stackYaw82})
   refreshDispatch82()
   update82()
   notify81('Поддон взят · первый адрес в ТСД')
@@ -1260,7 +1405,7 @@ function goal(){
  }
  const t=stock[order82[pick.stack.length]]
  if(!t)return null
- return t.door?{x:2.5,z:13.45,y:2.4,t}:{x:X(t.r)+(t.n%2?-1:1)*aisleHalf82,z:-2*Math.floor((t.n-1)/2)-1,y:1.58,t}
+ return t.door?{x:2.5,z:13.45,y:2.4,t}:{x:X(t.r)+(t.n%2?-1:1)*aisleHalf82,z:-2*Math.floor((t.n-1)/2)-1,y:shelfY82(1)+.20,t}
 }
 function job(){
  const g=goal()

@@ -1,3 +1,5 @@
+// Pallet fork pockets run on local Z. Rotate them along the cross aisle.
+const stackYaw82=Math.PI/2
 const palletStations82=[
  {x:3.85,z:5.31,spawnX:3.85,spawnZ:3.55,count:5,name:'Поддоны · стена у VH'},
  {x:X(9)+2.45,z:5.31,spawnX:X(9)+2.45,spawnZ:3.55,count:7,name:'Поддоны · стена у VJ'},
@@ -33,7 +35,7 @@ const stackModels82=palletStations82.map(station=>{
  const mesh=new T.InstancedMesh(cube,stackMaterial82,boards82.length*station.count)
  const offset=new T.Matrix4()
  for(let layer=0;layer<station.count;layer++){
-  offset.makeTranslation(station.x,.167*layer,station.z)
+  offset.makeRotationY(stackYaw82).setPosition(station.x,.167*layer,station.z)
   boards82.forEach((board,i)=>{
    board.updateMatrix()
    const index=layer*boards82.length+i
@@ -105,7 +107,7 @@ function palletStationMenu82(){
  const actions=stations.map(station=>['Взять поддон',()=>{
   if(palletClaimed82()||dist81(player,station)>1.65)return
   pick.station=palletStations82.indexOf(station)
-  Object.assign(orderPallet82(),{x:station.spawnX,z:station.spawnZ,yaw:0})
+  Object.assign(orderPallet82(),{x:station.spawnX,z:station.spawnZ,yaw:stackYaw82})
   refreshDispatch82()
   update82()
   notify81('Поддон взят · первый адрес в ТСД')

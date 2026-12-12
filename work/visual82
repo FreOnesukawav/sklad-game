@@ -1,0 +1,138 @@
+function paintConcrete82(g,w,h){
+ let grain=3419
+ const noise=()=>((grain=Math.imul(grain,1664525)+1013904223>>>0)/4294967296)
+ g.fillStyle='#849297'
+ g.fillRect(0,0,w,h)
+ for(let i=0;i<9500;i++){
+  const x=noise()*w,y=noise()*h
+  g.fillStyle=noise()>.52?'#dce4df18':'#182b3420'
+  g.fillRect(x,y,1+noise()*3,1+noise()*2)
+ }
+ for(let i=0;i<28;i++){
+  const x=noise()*w,y=noise()*h,r=10+noise()*65
+  const stain=g.createRadialGradient(x,y,0,x,y,r)
+  stain.addColorStop(0,i%3===0?'#eadfc31b':'#38474f25')
+  stain.addColorStop(1,'#38474f00')
+  g.fillStyle=stain
+  g.fillRect(x-r,y-r,r*2,r*2)
+ }
+ // Fine slab joints and worn wheel marks.
+ g.fillStyle='#35485099';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h)
+ g.fillStyle='#d5dad73f';g.fillRect(2,2,w,1);g.fillRect(2,2,1,h)
+ for(const x of [159,294]){
+  g.strokeStyle='#29384112';g.lineWidth=7
+  g.beginPath();g.moveTo(x,18);g.bezierCurveTo(x-25,140,x+66,320,x+47,490);g.stroke()
+ }
+}
+
+function warehouseSign82(title,detail,accent,w,h,x,y,z,yaw=0){
+ const map=texture(768,208,g=>{
+  g.fillStyle='#142734';g.fillRect(0,0,768,208)
+  g.fillStyle=accent;g.fillRect(0,0,15,208)
+  g.strokeStyle='#667983';g.lineWidth=3;g.strokeRect(17,2,747,203)
+  g.fillStyle='#f0f3f0';g.font='800 79px Arial';g.fillText(title,43,94,687)
+  g.fillStyle=accent;g.font='bold 43px Arial';g.fillText(detail,44,163,685)
+ })
+ const plate=plane(w,h,map,x,y,z,yaw)
+ plate.material.toneMapped=false
+ return plate
+}
+
+function floorText82(text,color,width,depth,x,z,yaw=0){
+ const map=texture(512,128,g=>{
+  g.fillStyle=color;g.textAlign='center';g.textBaseline='middle'
+  g.font='800 87px Arial';g.fillText(text,256,69,485)
+ })
+ const marking=plane(width,depth,map,x,.024,z,0,-Math.PI/2)
+ marking.rotation.z=yaw
+ marking.material.transparent=true
+ marking.material.depthWrite=false
+ marking.material.toneMapped=false
+}
+
+function warehousePools82(){
+ const glow=texture(64,64,g=>{
+  const fade=g.createRadialGradient(32,32,1,32,32,32)
+  fade.addColorStop(0,'#ffffffaa')
+  fade.addColorStop(.4,'#ffffff5a')
+  fade.addColorStop(1,'#ffffff00')
+  g.fillStyle=fade;g.fillRect(0,0,64,64)
+ })
+ const points=[]
+ for(let row=0;row<15;row++){
+  for(let z=-36;z<=0;z+=6)points.push([X(row),z,4.7,5.9,0xc3e6ee])
+ }
+ for(let gate=0;gate<8;gate++)points.push([(gate-3.5)*5,10,5.4,6.6,gate<4?0x9fe5e6:0xffe6c1])
+ const material=new T.MeshBasicMaterial({map:glow,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending})
+ const mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,points.length)
+ const pose=new T.Object3D()
+ pose.rotation.x=-Math.PI/2
+ points.forEach(([x,z,w,d,color],i)=>{
+  pose.position.set(x,.004,z);pose.scale.set(w,d,1);pose.updateMatrix()
+  mesh.setMatrixAt(i,pose.matrix);mesh.setColorAt(i,new T.Color(color))
+ })
+ scene.add(mesh)
+}
+
+function warehouseLuminaires82(){
+ const material=new T.MeshBasicMaterial({color:0xe9f8f6,toneMapped:false})
+ const mesh=new T.InstancedMesh(new T.PlaneGeometry(.42,2.73),material,15*10)
+ const fixture=new T.Object3D()
+ fixture.rotation.x=Math.PI/2
+ let instance=0
+ for(let row=0;row<15;row++){
+  for(let z=-40;z<15;z+=6){
+   fixture.position.set(X(row),roofHeight82-1.306,z)
+   fixture.updateMatrix()
+   mesh.setMatrixAt(instance++,fixture.matrix)
+  }
+ }
+ scene.add(mesh)
+}
+
+function warehouseDetails82(){
+ // Cladding and translucent clerestory panels above the warehouse partitions.
+ for(let x=-56;x<=56;x+=4){
+  for(const z of [-44.60,5.83,6.17]){
+   if(z>0&&Math.abs(x)<4)continue
+   box(x,7.76,z,.033,12.95,.021,0x697f89)
+  }
+  if(Math.abs(x)<4)continue
+  for(const z of [-44.56,5.82]){
+   box(x,12.65,z,3.52,1.08,.05,0x3a5362)
+   box(x,12.65,z+.034,3.28,.86,.025,0xa9d0dc)
+   box(x,12.65,z+.052,.035,.86,.014,0x5d8494)
+  }
+ }
+ for(const s of [-1,1]){
+  box(s*2.50,2.4,5.99,.16,4.8,.22,0x324d5a)
+  box(s*2.54,.48,5.82,.21,.96,.20,0xffbd3c)
+  for(let i=0;i<4;i++)box(s*2.54,.16+i*.20,5.708,.22,.07,.015,0x28353a,-.27)
+ }
+ warehouseSign82('ЭКСПЕДИЦИЯ','ПРИЁМКА 01–04   /   ОТГРУЗКА 05–08','#ffd28b',5.38,1.37,0,4.97,5.74,Math.PI)
+ warehouseSign82('СКЛАД','РЯДЫ VA–VO','#a8e3e1',5.38,1.37,0,4.97,6.25)
+ warehouseSign82('СТОЯНКА','РОХЛИ И ШТАБЕЛЁРЫ','#9bd9e4',5.1,1.31,-28,3.62,14.57,Math.PI)
+ // A painted pedestrian strip and a zebra at the warehouse door.
+ for(const side of [-1,1]){
+  box(side*31,.009,4.27,57.5,.008,.95,0x2d5157)
+  for(const z of [3.77,4.76])box(side*31,.015,z,57.5,.014,.045,0xbee0d8)
+  for(let x=side*6;Math.abs(x)<=48;x+=side*14)floorText82('ПЕШЕХОДЫ','#e3f0e2e0',3.3,.52,x,4.27,Math.PI)
+ }
+ for(let i=-5;i<=5;i++)box(i*.38,.015,4.28,.18,.016,1.02,0xd3ddd8)
+ for(let i=0;i<8;i++){
+  const x=(i-3.5)*5,inbound=i<4
+  const tone=inbound?0x37a7a5:0xd9a34f
+  const accent=inbound?'#8fe5df':'#ffd28b'
+  box(x,.008,11.05,3.81,.008,5.59,inbound?0x4f747a:0x787263)
+  for(const s of [-1,1]){
+   box(x+s*1.93,.017,11.03,.061,.013,5.6,tone)
+   box(x+s*2.03,1.87,13.91,.145,3.73,.19,0x334651)
+   box(x+s*1.58,.22,13.81,.56,.36,.19,0x26373e)
+  }
+  box(x,.015,8.26,3.85,.012,.05,tone)
+  floorText82(String(i+1).padStart(2,'0'),accent,2.12,1.06,x,8.94,Math.PI)
+  warehouseSign82('ВОРОТА '+String(i+1).padStart(2,'0'),inbound?'ПРИЁМКА':'ОТГРУЗКА',accent,3.69,1.04,x,4.72,13.92,Math.PI)
+ }
+ warehousePools82()
+ warehouseLuminaires82()
+}
