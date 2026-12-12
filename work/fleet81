@@ -1,0 +1,271 @@
+const types=['Ручная рохля','Электророхля','Штабелёр']
+function depot(){
+ return {driver:-1,route:-1,units:types.map((_,i)=>({x:-3-2.25*i,z:4.82,yaw:0,h:0,reach:0,load:-1})),pallets:[0,1,2,3].map(i=>({x:-3-2.25*i+(i===0?.19:0),z:1.43,yaw:0,kg:[20,220,420,20][i]}))}
+}
+const fleet=player.fleet??=depot(),rigs=[],decks=[]
+const unit=()=>fleet.units[fleet.driver],held81=new Set()
+let velocity=0,wheelAngle=0,lever=0,stroke81=0,message='',expiry=0,freeLook=false,dirty81=true
+const notify81=t=>{message=t;expiry=performance.now()+2100;dirty81=true}
+function cylinder(parent,x,y,z,r,len,color,ax=0){
+ const m=new T.Mesh(new T.CylinderGeometry(r,r,len,18),new T.MeshLambertMaterial({color}))
+ m.rotation.z=ax;m.position.set(x,y,z);parent.add(m);m.castShadow=true;return m
+}
+function buildTruck(i){
+ const root=joint(scene,0,0,0),tone=[0xffa511,0x0fa797,0xff6326][i],wheels=[]
+ const base=joint(root,0,0,-1.04),carriage=joint(base,0,0,0)
+ function wheel(parent,x,z,r){
+ const hub=joint(parent,x,r,z);wheels.push({hub,r})
+ cylinder(hub,0,0,0,r,.108,0x192431,Math.PI/2)
+ for(const s of [-1,1]){
+ cylinder(hub,s*.056,0,0,r*.65,.01,0x87919b,Math.PI/2)
+ part(hub,s*.065,0,r*.33,.012,r*.33,r*.23,boot)
+ }
+ }
+ for(const s of [-1,1]){
+ wheel(base,s*.22,.15,.123)
+ part(carriage,s*.286,.079,-.685,.146,.064,1.17,tone)
+ part(carriage,s*.286,.079,-1.286,.14,.045,.045,0x505d65)
+ if(i!==2)wheel(base,s*.286,-1.1,.044)
+ else{
+ part(base,s*.49,.085,-.6,.105,.11,1.35,boot)
+ wheel(base,s*.49,-1.18,.067)
+ part(base,s*.405,1.54,-.06,.086,3.08,.122,boot)
+ part(carriage,s*.361,1.48,-.064,.06,2.93,.076,0x506374)
+ cylinder(base,s*.31,1.39,0,.035,2.6,0x9facb9)
+ }
+ }
+ if(i===2){
+ part(base,0,3,-.06,.87,.104,.13,tone)
+ part(carriage,0,.46,0,.79,.08,.1,boot)
+ part(carriage,0,1,0,.79,.064,.1,boot)
+ }
+ part(carriage,0,.177,-.04,.721,.18,.226,tone)
+ part(base,0,i?.425:.273,.13,i?.67:.29,i?.55:.23,.32,tone)
+ if(i){
+ part(base,0,.716,.13,.69,.078,.34,boot)
+ part(base,0,.495,.302,.43,.13,.01,boot)
+ for(let k=0;k<6;k++)part(base,-.15+.06*k,.49,.312,.036,.064,.015,k<5?0x61dcad:steel)
+ cylinder(base,.21,.79,.15,.046,.083,0xec4232)
+ }
+ const tiller=joint(base,0,i?.68:.315,.254)
+ const len=i?.67:.94
+ cylinder(tiller,0,len*.48,0,.041,len,boot)
+ part(tiller,0,len,0,.51,.065,.06,boot)
+ part(tiller,0,len-.165,0,.46,.046,.047,boot)
+ for(const s of [-1,1])part(tiller,s*.232,len-.078,0,.052,.18,.055,boot)
+ part(tiller,0,len-.03,0,.112,.125,.08,tone)
+ const hands=[]
+ for(const s of [-1,1]){
+ const grip=part(tiller,s*.158,len,.002,.11,.105,.13,0x313e4a,true)
+ hands.push({grip,arm:part(scene,0,0,0,.103,.105,1,skin),s})
+ }
+ const contact=plane(1.6,3,shadow,0,.024,0,0,-Math.PI/2)
+ contact.material.transparent=true;contact.material.depthWrite=false
+ root.add(contact);contact.position.z=-1.52
+ return {root,carriage,wheels,tiller,hands}
+}
+for(let i=0;i<3;i++)rigs.push(buildTruck(i))
+for(let i=0;i<4;i++){
+ const base=joint(scene,0,0,0)
+ for(const s of [-1,0,1]){
+ part(base,s*.52,.013,0,.14,.026,1.1,0xad7747)
+ for(const j of [-1,0,1])part(base,s*.52,.081,j*.47,.14,.11,.15,0xc49156)
+ }
+ for(let j=-3;j<=3;j++)part(base,0,.151,j*.16,1.2,.032,.134,j%2?0xe9be85:0xd4a066)
+ if(i===1||i===2)for(let l=0;l<i+1;l++)for(const s of [-1,1])for(const j of [-1,1]){
+ part(base,s*.29,.34+l*.35,j*.265,.57,.34,.52,i===1?0xc8955e:0xdab47f)
+ part(base,s*.29,.34+l*.35,j*.265,.066,.346,.527,0xffda87)
+ }
+ decks.push(base)
+}
+for(let j=0;j<4;j++){
+ const a=-3-2.25*j
+ for(const s of [-1,1])box(a+s*.91,.023,2.94,.045,.008,4.35,0xffc354)
+ box(a,.024,.82,1.85,.01,.05,0x37e6c3)
+ box(a,.024,2.06,1.85,.01,.05,0x37e6c3)
+ if(j<3){
+ const map=texture(512,104,g=>{g.fillStyle='#13283d';g.fillRect(0,0,512,104);g.fillStyle='#ffc051';g.font='bold 44px Arial';g.textAlign='center';g.fillText(types[j],256,66,490)})
+ plane(1.93,.4,map,a,.034,5.39,0,-Math.PI/2)
+ }
+}
+flush()
+function offset81(p,d,l=0){
+ return {x:p.x-Math.sin(p.yaw)*d+Math.cos(p.yaw)*l,z:p.z-Math.cos(p.yaw)*d-Math.sin(p.yaw)*l}
+}
+function relative(p,b){
+ const x=b.x-p.x,z=b.z-p.z
+ return {d:-x*Math.sin(p.yaw)-z*Math.cos(p.yaw),l:x*Math.cos(p.yaw)-z*Math.sin(p.yaw),angle:Math.abs(Math.sin(p.yaw-b.yaw))}
+}
+function dist81(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function deckInfo(p){
+ let best=null
+ fleet.pallets.forEach((b,id)=>{
+ if(fleet.units.some(u=>u.load===id))return
+ const {d,l,angle}=relative(p,b),gap=d-1.79-p.reach
+ if(d>1&&Math.abs(l)<1.02&&(!best||gap<best.gap))best={gap,l,angle,id,aligned:Math.abs(l)+angle*.56<.082}
+ })
+ return best
+}
+function obstacles81(p,id,feet=false){
+ for(let i=0;i<3;i++)if(i!==id){
+ const q=fleet.units[i]
+ for(let k=.94;k<=2.37+q.reach;k+=.27)if(dist81(p,offset81(q,k))<(feet?.66:.85))return true
+ }
+ return false
+}
+function walkBlock(x,z){
+ if(blocked(x,z)||obstacles81({x,z},-1,true))return true
+ return fleet.pallets.some(b=>{const a=relative(b,{x,z});return Math.abs(a.d)<.8&&Math.abs(a.l)<.85})
+}
+function fits81(p,id){
+ const loaded=p.load>=0,tip=2.34+p.reach
+ for(const d of [0,.48,1,1.45+p.reach,tip-.15]){
+ const a=offset81(p,d)
+ if(blocked(a.x,a.z,d===0?.31:d>=1.45?(loaded?.66:id===2?.56:.4):.43)||obstacles81(a,id))return false
+ }
+ for(let i=0;i<fleet.pallets.length;i++){
+ if(p.load===i)continue
+ const a=relative(p,fleet.pallets[i])
+ if(a.d<-.86||a.d>tip+.6||Math.abs(a.l)>1.14)continue
+ if(a.d<1.6&&Math.abs(a.l)<.94)return false
+ if(a.d<tip+.535&&a.d>.6){
+ if(loaded||p.h>.017||a.d<1.775+p.reach||Math.abs(a.l)+a.angle*.56>=.082)return false
+ }
+ }
+ return true
+}
+function nearest81(){
+ let best=-1,min=1.65
+ fleet.units.forEach((u,i)=>{const d=dist81(player,u);if(d<min){best=i;min=d}})
+ return best
+}
+function park81(){
+ const u=unit()
+ if(!u)return
+ if(u.h>.2||u.reach>.02)return notify81('Опустите и втяните вилы')
+ fleet.driver=-1;fleet.route=-1;clear();job();save();dirty81=true
+}
+function mount81(){
+ const i=nearest81()
+ if(i<0)return
+ const u=fleet.units[i]
+ if(blocked(u.x,u.z,.3))return
+ clear();fleet.driver=i;fleet.route=-1
+ Object.assign(player,{x:u.x,z:u.z,yaw:u.yaw,pitch:-.38})
+ save();dirty81=true
+}
+function handle81(){
+ if(unit())park81()
+ else if(nearest81()>=0)mount81()
+ else {fleet.route=(fleet.route+2)%3;dirty81=true}
+}
+function hydraulics(dt){
+ const u=unit()
+ if(!u)return
+ const up=pressed('KeyT')||held81.has('up'),dn=pressed('KeyG')||held81.has('down')
+ const info=deckInfo(u),ready=info&&info.aligned&&Math.abs(info.gap)<.075
+ const stack=fleet.driver===2,manual=fleet.driver===0
+ if(stack){
+ const ext=+!!(pressed('KeyY')||held81.has('out'))- +!!(pressed('KeyH')||held81.has('in'))
+ const reach=clamp(u.reach+ext*dt*.53,0,.82)
+ if(fits81({...u,reach},fleet.driver))u.reach=reach
+ }
+ if(dn){
+ u.h=Math.max(0,u.h-dt*(stack?1.06:.34));stroke81=0
+ if(u.h===0&&u.load>=0){u.load=-1;notify81('Поддон на полу · сдайте назад')}
+ }
+ if(up&&!dn){
+ if(u.load<0&&ready&&!fits81({...u,load:info.id},fleet.driver))return notify81('Не хватает места · сдайте назад')
+ if(u.load<0&&ready){
+ const b=fleet.pallets[info.id]
+ if(stack||u.reach===0)u.load=info.id
+ u.h=.003
+ }
+ if(u.load<0&&info&&info.gap<1.1)return
+ if(manual){
+ if(u.load<0)return
+ const before=stroke81
+ stroke81=Math.min(1,stroke81+dt*2.35)
+ if(before<1&&stroke81===1)u.h=Math.min(.15,u.h+.05)
+ }else u.h=Math.min(stack?4.62:.18,u.h+dt*(stack?1.04:.33))
+ }
+ if(!up)stroke81=Math.max(0,stroke81-dt*3)
+ lever=stroke81
+}
+function drive81(dt,x,z){
+ const p=player,u=unit(),i=fleet.driver
+ hydraulics(dt)
+ const brake=pressed('KeyB','Space')||held81.has('brake')
+ const mass=fleet.pallets[u.load]?.kg||0
+ const info=deckInfo(u)
+ const locked=u.h>.21||u.reach>.02||u.load>=0&&u.h<(i===0?.149:.045)
+ const slow=pressed('ShiftLeft','ShiftRight')||info&&info.gap<1.85
+ const max=(slow?.68:[1.86,3.88,2.46][i])/(1+mass/890)
+ const desired=locked||brake?0:-clamp(z,-1,1)*max
+ const rate=(brake||locked?9:desired?3.4:4.4)/(1+mass/680)
+ velocity+=clamp(desired-velocity,-dt*rate,dt*rate)
+ if(locked)velocity=0
+ const side=pressed('KeyR')-pressed('KeyQ')+Number(held81.has('right'))-Number(held81.has('left'))
+ const direction=clamp(x,-1,1)
+ const yaw=u.yaw-(locked?0:direction*dt*1.55/(1+Math.abs(velocity)*.5))
+ if(fits81({...u,yaw},i)){p.yaw+=yaw-u.yaw;u.yaw=yaw}
+ wheelAngle+=(-direction*.45-wheelAngle)*Math.min(1,dt*9)
+ const n=Math.max(1,Math.ceil(Math.abs(velocity*dt)/.035))
+ for(let j=0;j<n;j++){
+ const next=offset81(u,velocity*dt/n,locked?0:side*dt*.38/n)
+ if(!fits81({...u,...next},i)){velocity=0;break}
+ Object.assign(u,next)
+ }
+ p.x=u.x;p.z=u.z
+ vx=-Math.sin(u.yaw)*velocity;vz=-Math.cos(u.yaw)*velocity
+ if(u.load>=0)Object.assign(fleet.pallets[u.load],offset81(u,1.79+u.reach),{yaw:u.yaw})
+}
+function render81(dt){
+ fleet.units.forEach((u,i)=>{
+ const m=rigs[i],active=i===fleet.driver
+ m.root.position.set(u.x,0,u.z);m.root.rotation.y=u.yaw
+ m.carriage.position.set(0,u.h,-u.reach)
+ m.tiller.rotation.set((i?.65:.48)+(active?lever*.67:0),active?wheelAngle:0,0,'YXZ')
+ for(const w of m.wheels)if(active)w.hub.rotation.x-=velocity*dt/w.r
+ m.hands.forEach(({grip,arm,s})=>{
+ arm.visible=grip.visible=active
+ if(!active)return
+ const end=grip.getWorldPosition(new T.Vector3())
+ const start=offset81(u,.06,s*.255),a=new T.Vector3(start.x,1.37,start.z)
+ arm.position.lerpVectors(a,end,.5);arm.scale.z=a.distanceTo(end);arm.lookAt(end)
+ })
+ })
+ fleet.pallets.forEach((b,i)=>{
+ const u=fleet.units.find(v=>v.load===i)
+ decks[i].position.set(b.x,u?u.h:0,b.z);decks[i].rotation.y=b.yaw
+ })
+}
+function ui81(){
+ const u=unit(),i=fleet.driver,near=nearest81()
+ el('ride').textContent=u?'Оставить · F':near>=0?'Взять · '+types[near]:'Техника · F'
+ el('ctrl').hidden=!u;el('act').hidden=!!u
+ el('tip').hidden=!!u
+ if(!u)return
+ el('out').hidden=el('in').hidden=i!==2
+ el('up').textContent=i?'↑ T':'Качать · T'
+ const info=deckInfo(u)
+ let tip='W/S · ход   A/D · поворот   Q/R · сдвиг'
+ if(u.load>=0)tip=i===0&&u.h<.149?'Прокачка · '+Math.floor(u.h/.05)+' из 3':u.h<.045?'Поднимите груз':u.h>.21?'Опустите до 20 см для движения':u.reach>.02?'Втяните вилы':'Груз на вилах · G опустить'
+ else if(u.reach>.02)tip='Втяните вилы для движения'
+ else if(u.h>.01)tip='Опустите вилы до пола'
+ else if(info&&info.gap<2.6)tip=!info.aligned?(info.angle>.1?'Выровняйте угол · A/D':(info.l>0?'Вправо →':'← Влево')+' '+Math.round(Math.abs(info.l)*100)+' см · Q/R'):info.gap<.075?(i?'Удерживайте ↑':'Качайте T три раза'):'Вперёд ещё '+Math.round(info.gap*100)+' см'
+ el('step').textContent=types[i].toUpperCase()+' · '+(fleet.pallets[u.load]?.kg||0)+' КГ'
+ el('target').textContent=Math.abs(velocity*3.6).toFixed(1)+' км/ч'
+ el('sku').textContent=performance.now()<expiry?message:tip
+ el('marker').hidden=true
+ el('where').textContent='Вилы '+Math.round(u.h*100)+' см'+(i===2?' · вылет '+Math.round(u.reach*100)+' см':'')
+}
+for(const b of el('ctrl').querySelectorAll('button')){
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held81.add(b.id)}
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held81.delete(b.id)
+ b.oncontextmenu=e=>e.preventDefault()
+}
+el('ride').onclick=handle81
+el('fleet').onclick=()=>{
+ clear();fleet.driver=-1;Object.assign(fleet,depot());Object.assign(player,{x:-3,z:5.32,yaw:0,pitch:-.32});dirty81=true;job();save();dialog.close()
+}

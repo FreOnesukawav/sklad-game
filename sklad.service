@@ -1,0 +1,17 @@
+[Unit]
+Description=Sklad 3
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=sklad
+WorkingDirectory=/var/lib/sklad
+Environment=PORT=3010
+Environment=SKLAD_TLS=1
+ExecStart=/usr/bin/python3 /opt/sklad/server.py
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
