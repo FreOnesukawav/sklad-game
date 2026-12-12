@@ -6,11 +6,24 @@ const rackOffset82=aisleHalf82+rackHalfDepth82
 const pitch=oldPitch82+2*(aisleHalf82-oldHalfAisle82)
 const X=i=>(i-7)*pitch
 const hallWidth82=120
+const tierHeight82=2.98
+const roofHeight82=14.5
+const shelfY82=tier=>.16+tier*tierHeight82
+const storageDeckY82=tier=>shelfY82(tier)+.04
+const rackHeight82=shelfY82(4)
+const stackerLift82=storageDeckY82(3)+.09
+const teamRows82=[2,6,11]
 const parking82=[
- {x:-52.5,z:11.5,yaw:Math.PI},
- {x:-55,z:12.25,yaw:0},
- {x:-57.5,z:12.25,yaw:0}
+ {x:-52.5,z:11.5,yaw:Math.PI,type:0},
+ {x:-55,z:12.25,yaw:0,type:1},
+ {x:-57.5,z:12.25,yaw:0,type:2},
+ // One electric jack is reserved above, plus one per picker as an alternative.
+ ...teamRows82.map((_,i)=>({x:-50+2.5*i,z:8.05,yaw:Math.PI,type:1}))
 ]
+const vehicleType82=index=>parking82[index]?.type
+function reserveUnit82(slot){
+ return {...slot,h:0,reach:0,load:-1}
+}
 const trainingDecks82=[
  {x:-47,z:12.8},{x:-44.9,z:12.8},{x:-42.8,z:12.8},{x:-40.7,z:12.8}
 ]
@@ -24,7 +37,14 @@ function remapPosition82(position){
  position.x=row*pitch+offset+Math.sign(offset)*growth*Math.min(1,Math.abs(offset)/oldHalfAisle82)
 }
 function migrateLayout82(){
- if(player.layout82===2)return
+ if(player.layout82===2){
+  if(player.fleet){
+   for(const slot of parking82.slice(player.fleet.units.length)){
+    player.fleet.units.push(reserveUnit82(slot))
+   }
+  }
+  return
+ }
  if(player.fleet){
   remapPosition82(player)
   const orderDeck=player.fleet.pallets[0]

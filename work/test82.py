@@ -13,7 +13,7 @@ assert ev("Math.abs(aisleHalf82/oldHalfAisle82-4/3)<1e-10")
 assert ev("""()=>{
  const initial={...player}
  const snapshot=structuredClone(fleet)
- const allParked=fleet.units.every((u,i)=>u.x===parking82[i].x&&u.z>10&&fits81(u,i))
+ const allParked=fleet.units.every((u,i)=>u.x===parking82[i].x&&u.z===parking82[i].z&&fits81(u,i))
  const axle={x:X(7),z:-12,yaw:.22,load:2,h:.15,reach:0}
  const everyAisle=Array.from({length:15},(_,i)=>X(i)).every(x=>fits81({...axle,x},2))
  const stacker=fleet.units[2]
@@ -24,6 +24,29 @@ assert ev("""()=>{
  const travelled=stacker.z<-11&&stacker.x===center&&stacker.load===2
  Object.assign(fleet,snapshot);Object.assign(player,initial);clear();walk(0)
  return allParked&&everyAisle&&travelled
+}""")
+assert ev("fleetAvailability82().map(t=>[t.total,t.free])")==[[4,1],[4,4],[4,1]]
+assert ev("Math.abs(shelfY82(2)-shelfY82(1)-2.98)<1e-8 && roofHeight82>rackHeight82")
+assert ev("""()=>{
+ const initial={...player}
+ const snapshot=structuredClone(fleet)
+ const stacker=fleet.units[2]
+ Object.assign(stacker,{x:X(7),z:-12,yaw:0,load:2,h:.15,reach:0})
+ fleet.driver=2
+ keys.add('KeyT')
+ for(let i=0;i<220;i++)hydraulics(.05)
+ keys.clear()
+ render81(0)
+ const reached=stacker.h>=storageDeckY82(3)&&rigs[2].mastStages[1].position.y>6
+ const electric=fleet.units[5]
+ Object.assign(electric,{x:X(14),z:-12,yaw:0,load:-1,h:0,reach:0})
+ fleet.driver=5
+ clear()
+ keys.add('KeyT')
+ for(let i=0;i<60;i++)drive81(.02,0,-1)
+ const electricMoves=electric.z<-14&&Math.abs(electric.h-.18)<.001&&fleetAvailability82()[1].free===3
+ Object.assign(fleet,snapshot);Object.assign(player,initial);clear();walk(0)
+ return reached&&electricMoves
 }""")
 assert ev("picking() && !palletClaimed82() && !decks[0].visible")
 assert ev("stackModels82.map(stack=>stack.count/boards82.length)")==[5,7,10]
@@ -194,7 +217,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8209')
+desktop.goto('http://localhost:3000/?3d&v=8210')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
@@ -239,6 +262,8 @@ desktop.close()
 legacy=ev("""()=>{
  const state=structuredClone(player)
  delete state.layout82
+ state.layout82=2
+ state.fleet.units=state.fleet.units.slice(0,3)
  Object.assign(state,{x:6.4+1.86,z:-15})
  Object.assign(state.fleet.pallets[0],{x:6.4+1.86,z:-13,yaw:.7})
  state.fleet.driver=0
@@ -249,11 +274,11 @@ legacy=ev("""()=>{
 legacy_json=json.dumps(legacy)
 p.add_init_script("localStorage.setItem('sklad.8.walk.1', JSON.stringify("+legacy_json+"))")
 p.reload()
-assert ev("""()=>player.layout82===2 && fleet.driver===-1 && pick.carry===284 &&
- fleet.units.every((u,i)=>u.x===parking82[i].x&&u.z===parking82[i].z) &&
- Math.abs(orderPallet82().x-(X(8)+aisleHalf82))<1e-8 &&
- orderPallet82().z===-13 && orderPallet82().yaw===.7""")
+assert ev("""()=>player.layout82===2 && fleet.driver===0 && pick.carry===284 &&
+ fleet.units.length===6 && fleet.units.slice(3).every((u,i)=>u.x===parking82[i+3].x&&u.z===parking82[i+3].z) &&
+ vehicleType82(5)===1""")
 assert ev("""()=>{
+ fleet.driver=-1
  Object.assign(player,{x:46,z:12})
  const supply=teamStock82.size
  let visibleOnRack=false

@@ -59,7 +59,7 @@ dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;out
 <div id="ctrl" hidden><button id="left">← Q</button><button id="right">R →</button><button id="out">Вылет Y</button><button id="in">Назад H</button><button id="up">↑ T</button><button id="down">Опустить · G</button><button id="brake">Стоп</button></div>
 <button id="act">Проверить</button>
 </div>
-<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><p id="teamStats82" aria-live="polite"></p><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
+<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><p id="teamStats82" aria-live="polite"></p><p id="fleetStats82"></p><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
 <p>Подойдите к цели пешком для сканирования или укладки.</p>
 <p>Движение · WASD или джойстик. В окнах · WASD и пробел или Enter. Обзор — мышью без нажатия или пальцем. Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор. Смена камеры — C.</p>
 <p>F — найти, взять или оставить технику. W/S — ход, A/D — руль. На ручной рохле W тянет её за вами, S подаёт вилы к поддону, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды нажмите T. Чтобы опустить груз, нажмите G. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
@@ -138,11 +138,24 @@ const rackOffset82=aisleHalf82+rackHalfDepth82
 const pitch=oldPitch82+2*(aisleHalf82-oldHalfAisle82)
 const X=i=>(i-7)*pitch
 const hallWidth82=120
+const tierHeight82=2.98
+const roofHeight82=14.5
+const shelfY82=tier=>.16+tier*tierHeight82
+const storageDeckY82=tier=>shelfY82(tier)+.04
+const rackHeight82=shelfY82(4)
+const stackerLift82=storageDeckY82(3)+.09
+const teamRows82=[2,6,11]
 const parking82=[
- {x:-52.5,z:11.5,yaw:Math.PI},
- {x:-55,z:12.25,yaw:0},
- {x:-57.5,z:12.25,yaw:0}
+ {x:-52.5,z:11.5,yaw:Math.PI,type:0},
+ {x:-55,z:12.25,yaw:0,type:1},
+ {x:-57.5,z:12.25,yaw:0,type:2},
+ // One electric jack is reserved above, plus one per picker as an alternative.
+ ...teamRows82.map((_,i)=>({x:-50+2.5*i,z:8.05,yaw:Math.PI,type:1}))
 ]
+const vehicleType82=index=>parking82[index]?.type
+function reserveUnit82(slot){
+ return {...slot,h:0,reach:0,load:-1}
+}
 const trainingDecks82=[
  {x:-47,z:12.8},{x:-44.9,z:12.8},{x:-42.8,z:12.8},{x:-40.7,z:12.8}
 ]
@@ -156,7 +169,14 @@ function remapPosition82(position){
  position.x=row*pitch+offset+Math.sign(offset)*growth*Math.min(1,Math.abs(offset)/oldHalfAisle82)
 }
 function migrateLayout82(){
- if(player.layout82===2)return
+ if(player.layout82===2){
+  if(player.fleet){
+   for(const slot of parking82.slice(player.fleet.units.length)){
+    player.fleet.units.push(reserveUnit82(slot))
+   }
+  }
+  return
+ }
  if(player.fleet){
   remapPosition82(player)
   const orderDeck=player.fleet.pallets[0]
@@ -177,26 +197,26 @@ floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(hallWidth82/5,12)
 plane(hallWidth82,60,floor,0,0,-15,0,-Math.PI/2)
 const navy=0x153a5a,orange=0xf07924,steel=0x56758a,gold=0xffbd39
 const racks=[],walls=[]
-function wall(x,z,w,d,h=8){
+function wall(x,z,w,d,h=roofHeight82){
  box(x,h/2,z,w,h,d,0x90a7b6);box(x,.64,z,w+.03,1.28,d+.03,navy)
  walls.push([x-w/2,x+w/2,z-d/2,z+d/2])
 }
 wall(0,-44.8,hallWidth82,.3);wall(0,14.8,hallWidth82,.3)
 for(const s of [-1,1]){wall(s*(hallWidth82/2-.3),-15,.35,60);wall(s*(hallWidth82/4+1.25),6,hallWidth82/2-2.5,.26)}
 for(let x=-hallWidth82/2+2;x<hallWidth82/2;x+=4){
- box(x,4,-44.49,.14,8,.23,steel)
- box(x,5,14.55,.14,6,.25,steel)
+ box(x,roofHeight82/2,-44.49,.14,roofHeight82,.23,steel)
+ box(x,(roofHeight82+4)/2,14.55,.14,roofHeight82-4,.25,steel)
 }
 for(let z=-44;z<15;z+=4){
- box(0,7.64,z,hallWidth82-1,.24,.17,steel)
- for(let x=-hallWidth82/2+2;x<hallWidth82/2;x+=4)box(x,7.92,z,.1,.66,.1,steel,.57)
+ box(0,roofHeight82-.86,z,hallWidth82-1,.24,.17,steel)
+ for(let x=-hallWidth82/2+2;x<hallWidth82/2;x+=4)box(x,roofHeight82-.58,z,.1,.66,.1,steel,.57)
 }
 for(let i=0;i<15;i++){
  const x=X(i)
- box(x,8.17,-15,.12,.17,60,steel)
+ box(x,roofHeight82-.33,-15,.12,.17,60,steel)
  for(let z=-40;z<15;z+=6){
- box(x,7.31,z,.55,.11,3,0x455768)
- box(x,7.23,z,.47,.07,2.87,0xffffff)
+ box(x,roofHeight82-1.19,z,.55,.11,3,0x455768)
+ box(x,roofHeight82-1.27,z,.47,.07,2.87,0xffffff)
  }
  for(let s of [-1,1]){
  box(x+s*(aisleHalf82-.27),.009,-20,.07,.012,40,gold)
@@ -217,7 +237,7 @@ for(let i=0;i<8;i++){
 }
 flush()
 const roof=new T.Mesh(cube,new T.MeshLambertMaterial({color:0xbac8d2}))
-roof.scale.set(hallWidth82,.15,60);roof.position.set(0,8.5,-15);scene.add(roof)
+roof.scale.set(hallWidth82,.15,60);roof.position.set(0,roofHeight82,-15);scene.add(roof)
 const atlas=texture(2048,2048,(g)=>{
  g.textAlign='center';g.textBaseline='middle'
  for(let n=0;n<640;n++){
@@ -266,7 +286,6 @@ function generatePlayerOrder82(){
  return lines
 }
 
-const teamRows82=[2,6,11]
 const teamBins82=teamRows82.map(r=>[5,9,13,17].map(n=>r*40+n-1))
 const teamStorage82=new Set(teamBins82.flat())
 
@@ -277,14 +296,14 @@ for(let i=0;i<15;i++){
  const a=x+side*rackOffset82
  walls.push([a-rackHalfDepth82,a+rackHalfDepth82,-40.1,.1])
  for(let j=0;j<=20;j++){
- for(let l of [-1,1])box(a+l*.57,3.06,-j*2,.105,6.12,.095,navy)
+ for(let l of [-1,1])box(a+l*.57,rackHeight82/2,-j*2,.105,rackHeight82,.095,navy)
  if(j%4===0){
- box(a,1.9,-j*2,1.17,.075,.08,steel)
- box(a,4.7,-j*2,1.17,.075,.08,steel)
+ box(a,shelfY82(1),-j*2,1.17,.075,.08,steel)
+ box(a,shelfY82(3),-j*2,1.17,.075,.08,steel)
  }
  }
  for(let k=0;k<4;k++){
- const y=.16+1.49*k
+ const y=shelfY82(k)
  box(a,y,-20,1.23,.12,40,orange)
  box(a,y+.07,-20,1.19,.024,40,0x473b32)
  for(let j=0;j<20;j++){
@@ -389,7 +408,7 @@ const types=['Ручная рохля','Электророхля','Штабел�
 function depot(){
  return {
   driver:-1,route:-1,
-  units:parking82.map(slot=>({...slot,h:0,reach:0,load:-1})),
+  units:parking82.map(reserveUnit82),
   pallets:trainingDecks82.map((slot,i)=>({...slot,yaw:0,kg:[20,220,420,20][i]}))
  }
 }
@@ -406,6 +425,13 @@ function cylinder(parent,x,y,z,r,len,color,ax=0){
 function buildTruck(i){
  const root=joint(scene,0,0,0),tone=[0xffa511,0x0fa797,0xff6326][i],wheels=[]
  const base=joint(root,0,0,-1.04),carriage=joint(base,0,0,0)
+ const mastStages=[]
+ if(i===2)for(let stage=0;stage<2;stage++){
+  const group=joint(base,0,0,0)
+  for(const s of [-1,1])part(group,s*(.36-stage*.047),1.58,-.060-stage*.070,.070,3.16,.071,steel)
+  part(group,0,3.1,-.060-stage*.070,.70-stage*.09,.075,.075,steel)
+  mastStages.push(group)
+ }
  function wheel(parent,x,z,r){
  const hub=joint(parent,x,r,z);wheels.push({hub,r})
  cylinder(hub,0,0,0,r,.108,0x192431,Math.PI/2)
@@ -459,9 +485,9 @@ function buildTruck(i){
  const contact=plane(1.6,3,shadow,0,.024,0,0,-Math.PI/2)
  contact.material.transparent=true;contact.material.depthWrite=false
  root.add(contact);contact.position.z=-1.52
- return {root,carriage,wheels,tiller,hands}
+ return {root,carriage,wheels,tiller,hands,mastStages}
 }
-for(let i=0;i<3;i++)rigs.push(buildTruck(i))
+for(const slot of parking82)rigs.push(buildTruck(slot.type))
 function buildPallet82(base){
  for(const s of [-1,0,1]){
  part(base,s*.52,.013,0,.14,.026,1.1,0xad7747)
@@ -478,20 +504,21 @@ for(let i=0;i<4;i++){
  }
  decks.push(base)
 }
-parking82.forEach((slot,i)=>{
+parking82.forEach(slot=>{
  const {x,z}=slot
- for(const side of [-1,1])box(x+side*1.04,.023,11.4,.045,.008,5.7,0xffc354)
- box(x,.024,14.24,2.08,.01,.05,0x37e6c3)
+ const bayCenter=z+(slot.yaw===Math.PI?1.05:-1.05)
+ for(const side of [-1,1])box(x+side*1.04,.023,bayCenter,.045,.008,3.15,0xffc354)
+ box(x,.024,bayCenter+1.57,2.08,.01,.05,0x37e6c3)
  const map=texture(512,104,g=>{
   g.fillStyle='#13283d';g.fillRect(0,0,512,104)
   g.fillStyle='#ffc051';g.font='bold 44px Arial';g.textAlign='center'
-  g.fillText(types[i],256,66,490)
+  g.fillText(types[slot.type],256,66,490)
  })
- plane(1.93,.4,map,x,.034,z-2.45,0,-Math.PI/2)
+ plane(1.93,.4,map,x,.034,bayCenter-1.6,0,-Math.PI/2)
 })
 flush()
 function operator82(u,index){
- return index===0?offset81(u,-.60):u
+ return vehicleType82(index)===0?offset81(u,-.60):u
 }
 function offset81(p,d,l=0){
  return {x:p.x-Math.sin(p.yaw)*d+Math.cos(p.yaw)*l,z:p.z-Math.cos(p.yaw)*d-Math.sin(p.yaw)*l}
@@ -511,7 +538,7 @@ function deckInfo(p){
  return best
 }
 function obstacles81(p,id,feet=false){
- for(let i=0;i<3;i++)if(i!==id){
+ for(let i=0;i<fleet.units.length;i++)if(i!==id){
  const q=fleet.units[i]
  for(let k=.94;k<=2.37+q.reach;k+=.27)if(dist81(p,offset81(q,k))<(feet?.66:.85))return true
  }
@@ -523,9 +550,9 @@ function walkBlock(x,z){
 }
 function fits81(p,id){
  const loaded=p.load>=0,tip=2.34+p.reach
- for(const d of [id===0?-.60:0,0,.48,1,1.45+p.reach,tip-.15]){
+ for(const d of [vehicleType82(id)===0?-.60:0,0,.48,1,1.45+p.reach,tip-.15]){
  const a=offset81(p,d)
- if(blocked(a.x,a.z,d<=0?.31:d>=1.45?(loaded?.66:id===2?.56:.4):.43)||dispatchObstacle82(a.x,a.z,d>=1.45&&loaded?.62:.35)||obstacles81(a,id))return false
+ if(blocked(a.x,a.z,d<=0?.31:d>=1.45?(loaded?.66:vehicleType82(id)===2?.56:.4):.43)||dispatchObstacle82(a.x,a.z,d>=1.45&&loaded?.62:.35)||obstacles81(a,id))return false
  }
  for(let i=0;i<fleet.pallets.length;i++){
  if(p.load===i||(i===0&&!palletClaimed82()))continue
@@ -562,14 +589,14 @@ function handle81(){
  if(pick.carry)return notify81("Сначала уложите коробку")
  if(unit())park81()
  else if(nearest81()>=0)mount81()
- else {fleet.route=(fleet.route+1)%3;dirty81=true}
+ else {fleet.route=(fleet.route+1)%fleet.units.length;dirty81=true}
 }
 function hydraulics(dt){
  const u=unit()
  if(!u)return
  const up=pressed('KeyT')||held81.has('up'),dn=pressed('KeyG')||held81.has('down')
  const info=deckInfo(u),ready=info&&info.aligned&&Math.abs(info.gap)<.075
- const stack=fleet.driver===2,manual=fleet.driver===0
+ const type=vehicleType82(fleet.driver),stack=type===2,manual=type===0
  if(stack){
  const ext=+!!(pressed('KeyY')||held81.has('out'))- +!!(pressed('KeyH')||held81.has('in'))
  const reach=clamp(u.reach+ext*dt*.53,0,.82)
@@ -604,21 +631,21 @@ function hydraulics(dt){
  if(u.load<0)return
  stroke81=1
  u.h=Math.min(.15,u.h+.05)
- }else u.h=Math.min(stack?4.62:.18,u.h+dt*(stack?1.04:.33))
+ }else u.h=Math.min(stack?stackerLift82:.18,u.h+dt*(stack?1.04:.33))
  }
  if(!up)stroke81=Math.max(0,stroke81-dt*3)
  lever=stroke81
 }
 function drive81(dt,x,z){
- const p=player,u=unit(),i=fleet.driver
+ const p=player,u=unit(),i=fleet.driver,type=vehicleType82(i)
  hydraulics(dt)
  const brake=pressed('KeyB','Space')||held81.has('brake')
  const mass=fleet.pallets[u.load]?.kg||0
  const info=deckInfo(u)
- const locked=u.h>.21||u.reach>.02||u.load>=0&&u.h<(i===0?.149:.045)
+ const locked=u.h>.21||u.reach>.02||u.load>=0&&u.h<(type===0?.149:.045)
  const slow=pressed('ShiftLeft','ShiftRight')||info&&info.gap<1.85
- const max=(slow?.68:[1.86,3.88,2.46][i])/(1+mass/890)
- const desired=locked||brake?0:clamp(z,-1,1)*max*(i===0?1:-1)
+ const max=(slow?.68:[1.86,3.88,2.46][type])/(1+mass/890)
+ const desired=locked||brake?0:clamp(z,-1,1)*max*(type===0?1:-1)
  const rate=(brake||locked?9:desired?3.4:4.4)/(1+mass/680)
  velocity+=clamp(desired-velocity,-dt*rate,dt*rate)
  if(locked)velocity=0
@@ -665,14 +692,19 @@ function reachGrip82(hand,u,index,active){
  armSegment82(fore,elbow,end)
 }
 
+function liftRig82(rig,height,reach){
+ rig.carriage.position.set(0,height,-reach)
+ rig.mastStages.forEach((stage,i)=>{stage.position.y=Math.min(height,3.12*(i+1))})
+}
+
 function render81(dt){
  fleet.units.forEach((u,i)=>{
- const m=rigs[i],active=i===fleet.driver
+ const m=rigs[i],type=vehicleType82(i),active=i===fleet.driver
  m.root.position.set(u.x,0,u.z);m.root.rotation.y=u.yaw
- m.carriage.position.set(0,u.h,-u.reach)
- m.tiller.rotation.set((i?.65:.48)+(active?lever*(i===0?.24:.67):0),active?wheelAngle:0,0,'YXZ')
+ liftRig82(m,u.h,u.reach)
+ m.tiller.rotation.set((type?.65:.48)+(active?lever*(type===0?.24:.67):0),active?wheelAngle:0,0,'YXZ')
  for(const w of m.wheels)if(active)w.hub.rotation.x-=velocity*dt/w.r
- m.hands.forEach(hand=>reachGrip82(hand,u,i,active))
+ m.hands.forEach(hand=>reachGrip82(hand,u,type,active))
  })
  fleet.pallets.forEach((b,i)=>{
  const u=fleet.units.find(v=>v.load===i)
@@ -680,8 +712,8 @@ function render81(dt){
  })
 }
 function ui81(){
- const u=unit(),i=fleet.driver,near=nearest81()
- el('ride').textContent=u?'Оставить · F':near>=0?'Взять · '+types[near]:'Техника · F'
+ const u=unit(),i=vehicleType82(fleet.driver),near=nearest81()
+ el('ride').textContent=u?'Оставить · F':near>=0?'Взять · '+types[vehicleType82(near)]:'Техника · F'
  el('ctrl').hidden=!u;el('act').hidden=!!u
  el('tip').hidden=!!u
  if(!u)return
@@ -1249,7 +1281,7 @@ function walk(dt){
  m.hip.rotation.x=.57*k;m.arm.visible=!unit()||(fleet.driver===0&&m.s===-1);m.arm.rotation.x=(fleet.driver===0?-.32:-.52)*k;m.knee.rotation.x=-Math.max(0,Math.cos(stride)*m.s)*.72*s
  }
  const top=p.mode===2;actor.visible=p.mode!==0
- if(top){cam.position.set(p.x,6.88,p.z);cam.rotation.set(-Math.PI/2,p.yaw,0,'YXZ')}
+ if(top){cam.position.set(p.x,roofHeight82+2,p.z);cam.rotation.set(-Math.PI/2,p.yaw,0,'YXZ')}
  else{
  const eye=1.63+(p.mode===0?.022*s*Math.sin(stride*2):0)
  let back=0
@@ -1267,7 +1299,7 @@ function walk(dt){
  light.position.set(p.x,3.7,p.z)
  ground.position.set(p.x,.022,p.z);sun.position.set(p.x+9,17,p.z+6);sun.target.position.copy(actor.position)
  const deep=cam.position.z<-4&&cam.position.z>-36&&Math.abs(cam.position.x-p.x)<2
- racks.forEach((m,i)=>m.visible=Math.abs(X(i)-p.x)<(top?15:deep?[8,14,22][p.level]:[21,34,55][p.level]))
+ racks.forEach((m,i)=>m.visible=Math.abs(X(i)-p.x)<(top?26:deep?[8,14,22][p.level]:[21,34,55][p.level]))
  cam.updateMatrixWorld()
  el('ui').classList.toggle('driving',!!unit())
  if(completeDelivery82())return
@@ -1308,10 +1340,10 @@ if(fleet.route>=0){
  const exit=u.z>=6.6?warehouseExit82(p):null
  const target=exit||u,a=target.x-p.x,b=target.z-p.z
  const dir=Math.atan2(a*cs-b*sn,-a*sn-b*cs)
- place=(exit?.name||types[fleet.route])+' · '+'↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8]+' '+Math.ceil(Math.hypot(a,b))+' м'
+ place=(exit?.name||types[vehicleType82(fleet.route)])+' · '+'↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8]+' '+Math.ceil(Math.hypot(a,b))+' м'
  const point=new T.Vector3(target.x,1.53,target.z).project(cam)
  pin.hidden=point.z>1||point.z<0||Math.abs(point.x)>.84||Math.abs(point.y)>.8
- pin.style.left=(point.x+1)*50+'%';pin.style.top=(1-point.y)*50+'%';pin.textContent=exit?.name||types[fleet.route]
+ pin.style.left=(point.x+1)*50+'%';pin.style.top=(1-point.y)*50+'%';pin.textContent=exit?.name||types[vehicleType82(fleet.route)]
  }
  el('where').textContent=place
  if(!unit())autoPick82()
@@ -1580,13 +1612,14 @@ function rackPosition82(id){
  const shelf=shelfPoint82(id)
  return {x:shelf.x+shelf.side*rackOffset82,z:shelf.z}
 }
+const shelfLiftTime82=2.8
 function shelfTransfer82(agent,id,drop){
  const shelf=shelfPoint82(id)
  sendCrew82(agent,{...shelf,x:shelf.x+shelf.side*1.34},()=>{
   agent.yaw=-shelf.side*Math.PI/2
   agent.lifting=drop?'up':'down'
   if(!drop)agent.refill=id
-  crewWait82(agent,2,()=>{
+  crewWait82(agent,shelfLiftTime82,()=>{
    agent.lifting=null
    agent.refill=null
    agent.lift=.12
@@ -1657,10 +1690,14 @@ function stepTeam82(dt){
   if(lot.phase!=='hauling')showCrewPallet82(lot.cargo,lot.point,0,Math.PI,4)
  }
  for(const agent of crewDrivers82){
-  if(agent.lifting)agent.lift=agent.lifting==='up'?2-agent.wait*.94:.12+agent.wait*.94
+  if(agent.lifting){
+   const remaining=clamp(agent.wait/shelfLiftTime82,0,1)
+   const fraction=agent.lifting==='up'?1-remaining:remaining
+   agent.lift=.12+(storageDeckY82(1)-.12)*fraction
+  }
   agent.rig.root.position.set(agent.x,0,agent.z)
   agent.rig.root.rotation.y=agent.yaw
-  agent.rig.carriage.position.y=agent.lift
+  liftRig82(agent.rig,agent.lift,0)
   agent.rig.root.visible=agent.model.root.visible
   for(const wheel of agent.rig.wheels){
    if(agent.moving)wheel.hub.rotation.x-=agent.speed*dt/wheel.r
@@ -1680,7 +1717,7 @@ function stepTeam82(dt){
  for(const [id,cargo] of storedModels82){
   const cell=teamStock82.get(id)
   cargo.active=cell.stored>0&&!crewDrivers82.some(driver=>driver.refill===id)
-  if(cargo.active)showCrewPallet82(cargo,rackPosition82(id),1.69,Math.PI/2,cell.stored)
+  if(cargo.active)showCrewPallet82(cargo,rackPosition82(id),storageDeckY82(1),Math.PI/2,cell.stored)
  }
  for(const cargo of crewBoxes82){
   const {x,z}=cargo.root.position
@@ -1689,8 +1726,18 @@ function stepTeam82(dt){
  return crew82.some(agent=>agent.model.root.visible)
 }
 
+function fleetAvailability82(){
+ const crew=[crewPickers82.length,0,crewDrivers82.length]
+ return types.map((name,type)=>{
+  const reserve=parking82.filter(slot=>slot.type===type).length
+  return {name,total:crew[type]+reserve,free:reserve-(vehicleType82(fleet.driver)===type?1:0)}
+ })
+}
+
 function showTeamStats82(){
  const {orders,accepted,stored,replenished}=teamStats82
+ el('fleetStats82').textContent=fleetAvailability82().map(({name,total,free})=>
+  name+' · свободно '+free+' из '+total).join(' / ')
  el('teamStats82').textContent='Собрано командой: '+orders+' · Принято паллет: '+accepted+
   ' · Размещено: '+stored+' · Пополнено коробок: '+replenished
 }

@@ -1,0 +1,4 @@
+function liftRig82(rig,height,reach){
+ rig.carriage.position.set(0,height,-reach)
+ rig.mastStages.forEach((stage,i)=>{stage.position.y=Math.min(height,3.12*(i+1))})
+}

@@ -262,13 +262,14 @@ function rackPosition82(id){
  const shelf=shelfPoint82(id)
  return {x:shelf.x+shelf.side*rackOffset82,z:shelf.z}
 }
+const shelfLiftTime82=2.8
 function shelfTransfer82(agent,id,drop){
  const shelf=shelfPoint82(id)
  sendCrew82(agent,{...shelf,x:shelf.x+shelf.side*1.34},()=>{
   agent.yaw=-shelf.side*Math.PI/2
   agent.lifting=drop?'up':'down'
   if(!drop)agent.refill=id
-  crewWait82(agent,2,()=>{
+  crewWait82(agent,shelfLiftTime82,()=>{
    agent.lifting=null
    agent.refill=null
    agent.lift=.12
@@ -339,10 +340,14 @@ function stepTeam82(dt){
   if(lot.phase!=='hauling')showCrewPallet82(lot.cargo,lot.point,0,Math.PI,4)
  }
  for(const agent of crewDrivers82){
-  if(agent.lifting)agent.lift=agent.lifting==='up'?2-agent.wait*.94:.12+agent.wait*.94
+  if(agent.lifting){
+   const remaining=clamp(agent.wait/shelfLiftTime82,0,1)
+   const fraction=agent.lifting==='up'?1-remaining:remaining
+   agent.lift=.12+(storageDeckY82(1)-.12)*fraction
+  }
   agent.rig.root.position.set(agent.x,0,agent.z)
   agent.rig.root.rotation.y=agent.yaw
-  agent.rig.carriage.position.y=agent.lift
+  liftRig82(agent.rig,agent.lift,0)
   agent.rig.root.visible=agent.model.root.visible
   for(const wheel of agent.rig.wheels){
    if(agent.moving)wheel.hub.rotation.x-=agent.speed*dt/wheel.r
@@ -362,7 +367,7 @@ function stepTeam82(dt){
  for(const [id,cargo] of storedModels82){
   const cell=teamStock82.get(id)
   cargo.active=cell.stored>0&&!crewDrivers82.some(driver=>driver.refill===id)
-  if(cargo.active)showCrewPallet82(cargo,rackPosition82(id),1.69,Math.PI/2,cell.stored)
+  if(cargo.active)showCrewPallet82(cargo,rackPosition82(id),storageDeckY82(1),Math.PI/2,cell.stored)
  }
  for(const cargo of crewBoxes82){
   const {x,z}=cargo.root.position
@@ -371,8 +376,18 @@ function stepTeam82(dt){
  return crew82.some(agent=>agent.model.root.visible)
 }
 
+function fleetAvailability82(){
+ const crew=[crewPickers82.length,0,crewDrivers82.length]
+ return types.map((name,type)=>{
+  const reserve=parking82.filter(slot=>slot.type===type).length
+  return {name,total:crew[type]+reserve,free:reserve-(vehicleType82(fleet.driver)===type?1:0)}
+ })
+}
+
 function showTeamStats82(){
  const {orders,accepted,stored,replenished}=teamStats82
+ el('fleetStats82').textContent=fleetAvailability82().map(({name,total,free})=>
+  name+' · свободно '+free+' из '+total).join(' / ')
  el('teamStats82').textContent='Собрано командой: '+orders+' · Принято паллет: '+accepted+
   ' · Размещено: '+stored+' · Пополнено коробок: '+replenished
 }
