@@ -1,4 +1,4 @@
-<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Склад • Сборка заказов</title>
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Склад • Сборка заказов</title>
 <style>
 *{box-sizing:border-box}body{background:#10141d;color:#f3f5fa;font:16px Arial;margin:0}main{max-width:1420px;margin:auto;padding:3vw}header,section,footer,.line{display:flex;align-items:center;gap:18px}header{margin-bottom:24px}h1{font-size:clamp(18px,3vw,32px);margin:0;letter-spacing:-1px}i{display:inline-block;background:repeating-linear-gradient(115deg,#ffba41 0 7px,transparent 7px 11px);width:36px;height:24px;vertical-align:middle}small{color:#a3b0c6;font:bold 11px Arial;letter-spacing:1px;display:block;margin-bottom:6px}b{font: bold 20px monospace}section{align-items:stretch}article,aside{background:#1d2533;border:1px solid #323e50;border-radius:17px;padding:18px}article{flex:1;min-width:0}aside{width:270px}canvas{width:100%;display:block;cursor:pointer;touch-action:manipulation}h2{font-size:21px;margin:5px 0 15px}.line{justify-content:space-between}progress{width:100%;accent-color:#59e6bd;height:10px;margin-bottom:14px}button{font:bold 15px Arial;border:0;cursor:pointer;border-radius:9px;background:#ffbd49;color:#191e28;padding:14px;width:100%}button:hover{filter:brightness(1.15)}.item{background:#2b3546;color:white;display:flex;justify-content:space-between;margin-bottom:7px;padding:12px}.item span,#count{color:#ffbf52}.item:disabled{opacity:.5;color:#65ebbf;cursor:default}p,footer{font-size:14px;line-height:1.5;color:#afbdd3}footer{margin-top:15px;flex-wrap:wrap}#msg{color:#66ebc5;min-height:42px}dialog{background:#202939;color:white;border:1px solid #47556a;border-radius:18px;padding:30px}dialog::backdrop{background:#090e19cc}
 @media(max-width:950px){section{display:block}aside{width:auto;margin-top:10px}#list{display:grid;grid-template-columns:1fr 1fr;gap:5px}.item{font-size:13px;padding:9px;margin:0}article{overflow:auto;padding:5px}canvas{min-width:680px}header{gap:10px;margin:10px 0}b{font-size:16px}i{display:none}small{font-size:10px}}
@@ -179,6 +179,64 @@ section aside{display:grid;width:100%;grid-template-columns:1fr 31%;gap:5px;max-
 #body .drive60 button:active{background:#ffc062;color:#122130}
 #body .drive60 button.cursor{outline:0!important}
 #panel:has(.mast60) p{font:14px/1.3 Arial}
+#launch62{width:min(90vw,400px);padding:clamp(12px,5dvh,24px);background:linear-gradient(125deg,#213748,#101e2b);border-color:#466177}
+#launch62::backdrop{background:#08121eef}
+#launch62 div{font:900 15px monospace;letter-spacing:2px}
+#launch62 b{color:#ffc052}
+#launch62 h2{font-size:22px;margin:12px 0 6px}
+#launch62 p{font:14px/1.4 Arial;color:#bed2de;margin:6px 0 14px}
+#launch62 button{width:100%;padding:12px;background:#ffc052;color:#171e29}
+#launch62 button+button{background:transparent;color:#b8ccdc;margin:0}
+@media(orientation:landscape) and (pointer:coarse) and (max-height:620px),(orientation:landscape) and (max-width:950px) and (max-height:540px){
+html:fullscreen,html:fullscreen body{overflow:hidden;overscroll-behavior:none}
+#reader #target,#reader small,#pack #product36{padding-right:30px}
+#warning:not(:empty){position:absolute;top:40px;left:5px;z-index:4;max-width:50%}
+main{display:flex;flex-direction:column;gap:3px;padding:max(2px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+main>nav{height:32px;justify-content:space-between;gap:4px;flex:none}
+main>nav button,main>nav #full{font-size:12px;padding:4px 9px;height:32px;min-width:36px}
+main>nav #full{font-size:19px}
+main>header,main>#shift,.device,#gear,#stack{display:none}
+main>section{height:calc(100dvh - 35px - max(2px,env(safe-area-inset-top)) - max(3px,env(safe-area-inset-bottom)));min-height:0;flex-direction:row;gap:4px}
+section article{min-width:0;min-height:0;overflow:hidden}
+section aside{display:flex;flex-direction:column;width:clamp(174px,27vw,246px);height:100%;padding:4px;gap:4px;border:2px solid #070d14;border-radius:16px}
+aside .lcd{flex:1;min-height:0;overflow:auto;border-width:2px;display:flex;flex-direction:column}
+.lcd>*{flex:none}
+#trip,#screen,#screen small,#load,.lcd .line,#msg{min-height:0;font-size:clamp(11px,3.25dvh,14px);padding:3px 5px;margin:0}
+#trip{font-size:10px;max-width:none}
+#order,#count{font-size:13px}
+#screen{flex:auto}#screen b{font-size:17px}#screen small{padding:1px 0}
+#msg{display:block}
+aside .keys{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:3px}
+aside .keys button{font:700 13px Arial;padding:3px;height:clamp(32px,10dvh,44px)}
+#pad,#pad>div{display:block;height:auto;padding:0;margin:0}
+#action{min-height:40px;height:auto;padding:7px 3px;font-size:14px}
+#tools{top:6px;right:6px;padding:3px}#guide{display:block;font-size:12px}
+#stick{width:clamp(84px,29dvh,122px);height:clamp(84px,29dvh,122px);bottom:5%;left:3%}
+dialog{max-height:96dvh;padding:10px 14px}
+dialog h2,#caption{margin:2px 0 6px;font-size:18px}
+#pack[open]{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);width:min(95vw,820px);max-width:95vw;gap:4px 14px;padding:10px}
+#pack>*{grid-column:2;margin:0;min-width:0}
+#pack #deck{grid-column:1;grid-row:1/8;align-self:center;width:100%;max-width:110dvh;justify-self:center}
+#pack #profile60{max-height:19dvh}
+#pack small{display:none}
+#reader[open]{width:min(92vw,660px);max-width:92vw;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+#reader>*{grid-column:2;margin:0;min-height:0}
+#reader #parcel{grid-area:1/1/6/2;height:100%;min-height:140px}
+#reader #feedback{min-height:32px}
+#panel:has(.mast60),#panel:has(.bay60){width:min(95vw,720px);max-width:95vw}
+#panel .mast60,#panel .bay60{float:left;width:55%;margin:0 14px 0 0}
+#panel:has(.mast60) #body>p:first-child,#panel:has(.bay60) #body>p:first-child{float:right;width:41%;margin:3px 0 8px}
+#panel:has(.mast60) #back,#panel:has(.bay60) #back{width:39%;margin:6px 0}
+#body .drive60{grid-template-columns:1fr 1fr}
+#body .bay60 button{height:clamp(60px,25dvh,98px);font-size:11px;gap:1px;padding:2px}
+.bay60>div:first-child{margin-bottom:8px}
+.bay60{padding:5px 5px 18px;border-block-width:9px}
+}
+@media(max-height:355px) and (orientation:landscape){
+#pack #product36,#pack #shape,#pack #hint36{font-size:12px;line-height:1.2}
+#pack #profile60{max-height:14dvh}
+#pack .buttons36 button{padding:8px 1px;font-size:12px}
+}
 </style>
 <main><nav><button id=wms>WMS</button><button id=rank>Топ</button><button id=network>Сеть</button><button id=market></button><button id=audio></button><button id=full aria-label="Полный экран">⛶</button></nav><div id=warning></div><header><i></i><h1 style="margin-right:auto">СКЛАД<span style="color:#ffbc42"> / 15</span></h1><div><small>ВРЕМЯ</small><b id=timer>00:00</b></div><div><small>ШАГИ</small><b id=steps>0</b></div><div><small>СДАНО</small><b id=score>0</b></div></header>
 <div id=shift><strong id=day></strong><div id=quota><span id=norm></span><meter min=0 max=3 value=0></meter></div><div id=rush></div><strong id=rate50></strong><strong id=pay></strong></div><section><article><canvas id=map width=1 height=1></canvas><div id=tools><span id=guide></span><button id=minus>−</button><button id=plus>+</button></div><div id=stick><div id=nub></div></div></article><aside><div class=device><b></b><i></i>ТСД 60</div><div class=lcd><div id=trip><span id=tripText></span><i id=battery37></i></div>
@@ -1341,9 +1399,43 @@ function tone(ok){
  o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.2)
  }catch{}
 }
+const handset=matchMedia('(pointer:coarse) and (max-width:1200px) and (max-height:1200px)')
+const root62=document.documentElement
+const expanded=()=>document.fullscreenElement||document.webkitFullscreenElement
+async function expand62(){
+ window.scrollTo(0,0)
+ try{
+ const request=root62.requestFullscreen||root62.webkitRequestFullscreen
+ if(!expanded()&&request)await request.call(root62,{navigationUI:'hide'})
+ }catch{}
+ if(handset.matches){
+ try{await screen.orientation.lock('landscape')}catch{}
+ window.scrollTo(0,0)
+ }
+}
 $('#full').onclick=async()=>{
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
- catch{document.body.classList.toggle('compact');window.scrollTo(0,0);$('#full').textContent=document.body.classList.contains('compact')?'Назад':'⛶'}
+ if(!expanded())return expand62()
+ try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}
+}
+function fit62(){
+ if(!expanded())try{screen.orientation.unlock()}catch{}
+ $('#full').setAttribute('aria-label',expanded()?'Выйти из полного экрана':'Полный экран')
+ stop()
+ if(items)requestAnimationFrame(()=>draw())
+}
+document.addEventListener('fullscreenchange',fit62)
+document.addEventListener('webkitfullscreenchange',fit62)
+function launch62(){
+ if(!handset.matches)return
+ const start=document.createElement('dialog')
+ start.id='launch62'
+ start.innerHTML='<div>СКЛАД <b>/ 15</b></div><h2>Игра на весь экран</h2><p>Держите телефон горизонтально. Если экран не повернулся, включите автоповорот на телефоне.</p><button>Играть на весь экран</button><button>В браузере</button>'
+ document.body.append(start)
+ const [play,skip]=start.querySelectorAll('button')
+ start.onclose=()=>start.remove()
+ play.onclick=()=>{start.close();expand62()}
+ skip.onclick=()=>start.close()
+ start.showModal()
 }
 const speed=()=>O.driver?(O.driver.loaded?315:235):Math.round((170+Math.min(240,load()/820+(P.fatigue||0)*.65)*(owned.includes(2)?.2:1))*(owned.includes(0)?.8:1))
 const bots=[{name:"Антон",score:0,r:3,d:3,v:1},{name:"Ирина",score:0,r:7,d:6,v:-1},{r:5,d:1,v:1,truck:true},{name:"Уборка",r:0,d:1,v:1,truck:true,cleaner:true}]
@@ -2121,7 +2213,7 @@ async function start(){
  if(a.state&&(!local||JSON.parse(a.state).saved>local.saved))localStorage.setItem(keySave,a.state)
  }
  }catch{account='';keySave='sklad.v2';$('#warning').textContent='Локальная игра. Для сети войдите снова.'}
- restore();document.querySelector('main').inert=false
+ restore();document.querySelector('main').inert=false;launch62()
 }
 $('#network').onclick=online;$('#wms').onclick=wms;$('#rank').onclick=ranking
 
