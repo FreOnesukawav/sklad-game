@@ -1,0 +1,20 @@
+function lockedLook82(){
+ return document.pointerLockElement===screen3
+}
+function escapeLook82(event){
+ if(event.code!=='Escape'||!lockedLook82())return
+ event.preventDefault()
+ event.stopImmediatePropagation()
+ document.exitPointerLock()
+ clear()
+}
+document.addEventListener('keydown',escapeLook82,true)
+for(const popup of [dialog,scanner82]){
+ popup.addEventListener('cancel',event=>{
+  if(lockedLook82()){
+   event.preventDefault()
+   document.exitPointerLock()
+   clear()
+  }
+ })
+}

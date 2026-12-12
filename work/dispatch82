@@ -1,9 +1,13 @@
 const palletStations82=[
- {x:-.9,z:1.55,spawnX:-2.81,spawnZ:1.43,count:5,name:'Стопка · вход VH'},
- {x:14.3,z:2.1,spawnX:16,spawnZ:2.1,count:7,name:'Стопка · вход VJ'},
- {x:-19.2,z:-42.65,spawnX:-17.5,spawnZ:-42.65,count:10,name:'Стопка · дальний проход VE'}
+ {x:3.85,z:5.31,spawnX:3.85,spawnZ:3.55,count:5,name:'Поддоны · стена у VH'},
+ {x:X(9)+2.45,z:5.31,spawnX:X(9)+2.45,spawnZ:3.55,count:7,name:'Поддоны · стена у VJ'},
+ {x:X(4)+2.35,z:-44.06,spawnX:X(4)+2.35,spawnZ:-42.34,count:10,name:'Поддоны · дальняя стена VE'}
 ]
-const printer82={x:7.8,z:3.3,name:'Принтер этикеток'}
+const printers82=[
+ {x:X(1)+2.38,z:5.56,yaw:Math.PI,name:'Принтер · начало ВБ'},
+ {x:X(10)+2.38,z:5.56,yaw:Math.PI,name:'Принтер · начало ВК'},
+ {x:X(12)+2.38,z:-44.31,yaw:0,name:'Принтер · конец ВМ'}
+]
 const gate82={x:2.5,z:12.65,name:'Ворота 5'}
 const orderPallet82=()=>fleet.pallets[0]
 const palletClaimed82=()=>pick.station!==null
@@ -30,11 +34,14 @@ const stackModels82=palletStations82.map(station=>{
  scene.add(mesh)
  return mesh
 })
-const printerModel82=joint(scene,printer82.x,0,printer82.z)
-part(printerModel82,0,.43,0,.82,.86,.55,0x263e50)
-part(printerModel82,0,1.02,0,.49,.3,.44,0xdce9ee)
-part(printerModel82,0,1.01,.227,.28,.025,.015,0x182b3a)
-part(printerModel82,0,.977,.24,.21,.012,.17,0xfaf4db)
+for(const printer of printers82){
+ const model=joint(scene,printer.x,0,printer.z)
+ model.rotation.y=printer.yaw
+ part(model,0,.43,0,.82,.86,.55,0x263e50)
+ part(model,0,1.02,0,.49,.3,.44,0xdce9ee)
+ part(model,0,1.01,.227,.28,.025,.015,0x182b3a)
+ part(model,0,.977,.24,.21,.012,.17,0xfaf4db)
+}
 const wrapBands82=joint(decks[0],0,0,0)
 for(const [x,z,w,d] of [[-.574,0,.018,1.05],[.574,0,.018,1.05],[0,-.529,1.16,.018],[0,.529,1.16,.018]]){
  const film=part(wrapBands82,x,.38,z,w,1,d,0xbfe9ef)
@@ -60,16 +67,22 @@ function refreshDispatch82(){
 }
 refreshDispatch82()
 
-function stationGoal82(){
- const station=palletStations82.reduce((best,candidate)=>
+function nearestStation82(stations){
+ return stations.reduce((best,candidate)=>
   dist81(player,candidate)<dist81(player,best)?candidate:best)
+}
+function stationGoal82(){
+ const station=nearestStation82(palletStations82)
  return {...station,y:1.2,t:{address:station.name,product:'Возьмите пустой поддон'}}
 }
 function dispatchGoal82(){
  const pallet=orderPallet82()
  switch(pick.finish){
   case 'wrap': return {...pallet,y:.8,t:{address:'Поддон · обмотка',product:'Запаллетируйте собранный заказ'}}
-  case 'print': return {...printer82,y:1.35,t:{address:printer82.name,product:'Распечатайте этикетку заказа'}}
+  case 'print': {
+   const printer=nearestStation82(printers82)
+   return {...printer,y:1.35,t:{address:printer.name,product:'Распечатайте этикетку заказа'}}
+  }
   case 'label': return {...pallet,y:.8,t:{address:'Поддон · этикетка',product:'Наклейте этикетку'}}
   case 'deliver': return {...gate82,y:.8,t:{address:gate82.name,product:'Довезите поддон и опустите его у ворот',door:true}}
   default: return null
@@ -113,5 +126,6 @@ function dispatchMenu82(){
 }
 
 function dispatchObstacle82(x,z,radius){
- return [...palletStations82,printer82].some(o=>Math.abs(x-o.x)<.61+radius&&Math.abs(z-o.z)<.56+radius)
+ return palletStations82.some(o=>Math.abs(x-o.x)<.61+radius&&Math.abs(z-o.z)<.56+radius)||
+  printers82.some(o=>Math.abs(x-o.x)<.41+radius&&Math.abs(z-o.z)<.28+radius)
 }

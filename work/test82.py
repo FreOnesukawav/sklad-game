@@ -10,13 +10,16 @@ p.set_default_timeout(5000)
 ev=p.evaluate
 assert ev("picking() && !palletClaimed82() && !decks[0].visible")
 assert ev("stackModels82.map(stack=>stack.count/boards82.length)")==[5,7,10]
+assert ev("printers82.map(printer=>printer.name)")==['Принтер · начало ВБ','Принтер · начало ВК','Принтер · конец ВМ']
+assert ev("palletStations82.every(station=>!blocked(station.spawnX,station.spawnZ,.6)&&!dispatchObstacle82(station.spawnX,station.spawnZ,.6))")
+assert ev("printers82.every(p=>!walkBlock(p.x,p.z+Math.cos(p.yaw)))")
 assert ev("""()=>{
  const cell=stock[order82[0]]
  Object.assign(player,{x:X(cell.r)+1.86,z:-2*Math.floor((cell.n-1)/2)-1})
  scan82()
  return !scanner82.open && !palletClaimed82()
 }""")
-ev("Object.assign(player,{x:0,z:1.55});walk(0)")
+ev("Object.assign(player,{x:palletStations82[0].x,z:palletStations82[0].z-1});walk(0)")
 assert p.locator('#scanner h2').inner_text()=='Пустые поддоны'
 p.keyboard.press('s')
 assert p.locator(':focus').inner_text()=='Закрыть'
@@ -128,6 +131,11 @@ for height in (.053,.103,.15):
     p.wait_for_function('height=>Math.abs(unit().h-height)<.001',arg=height)
 assert ev('unit().load===0 && fleet.pallets[0].kg>20')
 assert ev("""()=>{
+ const [holding,free]=rigs[0].hands
+ return holding.s===-1&&holding.upper.visible&&holding.fore.visible&&!free.upper.visible&&
+  holding.upper.scale.z<.4&&holding.fore.scale.z<.4&&limbs.find(limb=>limb.s===-1).arm.visible
+}""")
+assert ev("""()=>{
  const start=fleet.pallets[0].z
  for(let i=0;i<32;i++)drive81(.02,0,-1)
  keys.add('KeyB')
@@ -141,7 +149,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8205')
+desktop.goto('http://localhost:3000/?3d&v=8206')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
@@ -159,6 +167,29 @@ desktop.mouse.move(510,290)
 assert scene.evaluate('player.yaw')==yaw
 desktop.mouse.click(510,290)
 scene.wait_for_function('document.pointerLockElement===screen3')
-print('OK: stack, modal keys, order, wrap, print, label, delivery, towing and pointer lock')
+scene.evaluate("Object.assign(player,{x:0,z:-44.23,yaw:Math.PI,pitch:0,mode:1});walk(0)")
+assert scene.evaluate("cam.position.distanceTo(new T.Vector3(player.x,1.63,player.z))<.5")
+yaw=scene.evaluate('cam.rotation.y')
+desktop.mouse.move(545,300)
+scene.wait_for_function('yaw=>Math.abs(cam.rotation.y-yaw)>.03',arg=yaw)
+desktop.keyboard.press('m')
+assert scene.locator('#opts').evaluate('dialog=>dialog.open')
+assert scene.evaluate('lockedLook82()')
+yaw=scene.evaluate('player.yaw')
+desktop.mouse.move(520,305)
+assert scene.evaluate('player.yaw')==yaw
+desktop.keyboard.press('Escape')
+scene.wait_for_function('!lockedLook82()')
+assert scene.locator('#opts').evaluate('dialog=>dialog.open')
+scene.locator('#go').click()
+desktop.mouse.click(510,290)
+scene.wait_for_function('lockedLook82()')
+scene.evaluate("Object.assign(player,{x:palletStations82[0].x,z:palletStations82[0].z-1});walk(0)")
+assert scene.locator('#scanner').evaluate('dialog=>dialog.open')
+assert scene.evaluate('lockedLook82()')
+desktop.keyboard.press('Escape')
+scene.wait_for_function('!lockedLook82()')
+assert scene.locator('#scanner').evaluate('dialog=>dialog.open')
+print('OK: order, wall stations, arm pose, wall camera and modal pointer lock')
 b.close()
 pw.stop()

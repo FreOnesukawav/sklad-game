@@ -102,13 +102,13 @@ function autoPick82(){
 }
 function interact82(){
  if(unit())return
- document.exitPointerLock?.();clear()
+ clear()
  if(selectingBoxes82())scan82()
  else dispatchMenu82()
 }
 function scan82(warning=''){
  if(!selectingBoxes82()||unit()||dist81(player,goal())>1.65)return
- document.exitPointerLock?.();clear()
+ clear()
  if(pick.carry!==null)return layout82()
  const n=order82[pick.stack.length],t=stock[n]
  const count=pick.foreign[n]

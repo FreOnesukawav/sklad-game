@@ -110,5 +110,34 @@ patch(' if(i===1||i===2)for(let l=', ' }\nfor(let i=0;i<4;i++){\n const base=joi
 patch("Двигайтесь джойстиком или стрелками.", "Движение · WASD или джойстик. В окнах · WASD и пробел или Enter.")
 patch("W/S — ход, A/D — руль", "W/S — ход, A/D — руль. На ручной рохле W тянет её за вами, S подаёт вилы к поддону")
 patch("Object.assign(fleet,depot());weigh82();", "const orderDeck={...orderPallet82()};Object.assign(fleet,depot());if(palletClaimed82())Object.assign(orderPallet82(),orderDeck);weigh82();")
+patch('const tiller=joint(base,0,i?.68:.315,.254)', """if(i===0)part(base,0,.24,.66,.135,.13,.95,boot)
+ const tiller=joint(base,0,i?.68:.315,i?.254:1.10)""")
+patch("hands.push({grip,arm:part(scene,0,0,0,.103,.105,1,skin),s})", """hands.push({grip,s,
+  upper:part(scene,0,0,0,.126,.126,1,cloth),
+  fore:part(scene,0,0,0,.10,.10,1,skin)
+ })""")
+start=s.index(' m.hands.forEach(({grip,arm,s})=>{')
+end=s.index('\n })\n fleet.pallets',start)
+s=s[:start]+" m.hands.forEach(hand=>reachGrip82(hand,u,i,active))"+s[end:]
+patch('(active?lever*.67:0)', '(active?lever*(i===0?.24:.67):0)')
+patch('function render81(dt){',Path('towing82').read_text()+'\nfunction render81(dt){')
+patch('m.arm.visible=!unit()', 'm.arm.visible=!unit()||(fleet.driver===0&&m.s===-1)')
+patch('m.arm.rotation.x=-.52*k', 'm.arm.rotation.x=(fleet.driver===0?-.32:-.52)*k')
+patch('function settings(){document.exitPointerLock?.();clear();','function settings(){clear();')
+patch("el('go').onclick=()=>dialog.close()",Path('look82').read_text()+"\nel('go').onclick=()=>dialog.close()")
+start=s.index(' let back=0\n if(p.mode===1)')
+end=s.index('\n }\n light.position',start)
+s=s[:start]+""" const eye=1.63+(p.mode===0?.022*s*Math.sin(stride*2):0)
+ let back=0
+ if(p.mode===1){
+  for(let offset=.08;offset<=3.65;offset+=.08){
+   if(blocked(p.x+sn*offset,p.z+cs*offset,.14))break
+   back=offset
+  }
+ }
+ actor.visible=p.mode===1&&back>.58
+ cam.position.set(p.x+sn*back,eye+back*.30,p.z+cs*back)
+ // Wall contact changes only distance. The view always follows the mouse.
+ cam.rotation.set(clamp(p.pitch-(p.mode===1?.20:0),-1.47,.85),p.yaw,0,'YXZ')"""+s[end:]
 Path('world82').write_text(s)
-exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8205'"))
+exec(Path('b8.py').read_text().replace("'world'","'world82'").replace("8.0","8.2").replace("8.html","82solo.html").replace("80.html","82.html").replace("?3d'","?3d&v=8206'"))

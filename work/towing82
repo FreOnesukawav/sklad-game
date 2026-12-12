@@ -1,0 +1,26 @@
+function armSegment82(mesh,a,b){
+ mesh.position.lerpVectors(a,b,.5)
+ mesh.scale.z=a.distanceTo(b)
+ mesh.lookAt(b)
+}
+function reachGrip82(hand,u,index,active){
+ const {grip,upper,fore,s}=hand
+ const visible=active&&(index!==0||s===-1)
+ grip.visible=upper.visible=fore.visible=visible
+ if(!visible)return
+ const manual=index===0
+ const shoulder=offset81(u,manual?-.60:.06,s*.255)
+ const start=new T.Vector3(shoulder.x,1.37,shoulder.z)
+ const end=grip.getWorldPosition(new T.Vector3())
+ const axis=end.clone().sub(start)
+ const distance=axis.length()
+ if(distance<.001)return
+ axis.divideScalar(distance)
+ // Bend the elbow down and away from the torso on its own side.
+ const outward=new T.Vector3(Math.cos(u.yaw)*s*.55,-1,-Math.sin(u.yaw)*s*.55)
+ outward.addScaledVector(axis,-outward.dot(axis)).normalize()
+ const bend=Math.sqrt(Math.max(0,.29**2-(distance/2)**2))
+ const elbow=start.clone().lerp(end,.5).addScaledVector(outward,bend)
+ armSegment82(upper,start,elbow)
+ armSegment82(fore,elbow,end)
+}
