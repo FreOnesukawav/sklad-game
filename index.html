@@ -154,12 +154,17 @@ section aside{display:grid;width:100%;grid-template-columns:1fr 31%;gap:5px;max-
 #map{image-rendering:auto}
 #shelves{position:absolute;left:0;top:0;width:1850px;height:1500px;min-width:0;max-width:none;transform-origin:0 0;pointer-events:none;will-change:transform;border:none;border-radius:0}
 #map{width:100%;height:100%;background:transparent;min-width:0}
+.racks{border-inline:7px solid #547796;background:#111c28;margin:12px 0}
+.racks>div{padding:10px;border-bottom:6px solid #eb913e;color:#b5ebe6}
+.racks span{font:bold 15px monospace;color:#fff}
+.racks .cartons{display:grid;grid-template-columns:repeat(10,1fr);width:100%;gap:2px;min-height:19px;margin:8px 0}
+.cartons i{height:17px;background:linear-gradient(90deg,#c88f50 38%,#efce91 38% 60%,#c88f50 60%);box-shadow:inset 0 -3px #744425}
 </style>
 <main><nav><button id=wms>WMS</button><button id=rank>Топ</button><button id=network>Сеть</button><button id=market></button><button id=audio></button><button id=full aria-label="Полный экран">⛶</button></nav><div id=warning></div><header><i></i><h1 style="margin-right:auto">СКЛАД<span style="color:#ffbc42"> / 15</span></h1><div><small>ВРЕМЯ</small><b id=timer>00:00</b></div><div><small>ШАГИ</small><b id=steps>0</b></div><div><small>СДАНО</small><b id=score>0</b></div></header>
 <div id=shift><strong id=day></strong><div id=quota><span id=norm></span><meter min=0 max=3 value=0></meter></div><div id=rush></div><strong id=rate50></strong><strong id=pay></strong></div><section><article><canvas id=map width=1 height=1></canvas><div id=tools><span id=guide></span><button id=minus>−</button><button id=plus>+</button></div><div id=stick><div id=nub></div></div></article><aside><div class=device><b></b><i></i>ТСД 50</div><div class=lcd><div id=trip><span id=tripText></span><i id=battery37></i></div>
 <div class=line><h2 id=order></h2><b id=count></b></div><progress max=15 value=0></progress><div id=screen></div>
 <div id=gear></div><div id=load></div><p id=msg role=status></p></div><div id=pad><div><button id=action>Забрать товар</button></div></div><div class=keys><button id=dispatch50>WMS</button><button onclick="zoom(-.3)">−</button><button onclick="zoom(.3)">+</button><button onclick="wms();document.querySelectorAll('#body button')[5].click()">Лист</button><button onclick="battery()">АКБ</button><button onclick="ranking()">Топ</button></div><div id=stack></div></aside></section>
-<details id=rates><summary>Оплата и условия смены</summary>За каждую сданную коробку — 3 ₽, за заказ — 50 ₽. За три заказа — премия 500 ₽. Второй заказ срочный. Сдайте его за 180 секунд с первого шага и получите ещё 150 ₽. Если время вышло, сборку можно закончить с обычной оплатой. При нехватке товара вызовите пополнение после сканирования. Поставка занимает 3 секунды.</details><footer>Ячейки 01 и 02 находятся внизу каждого ряда. Вход в зал экспедиции — под VH и VI. При движении вбок персонаж останавливается у нужного ряда. Чтобы пройти дальше, отпустите управление и нажмите снова. Бирюзовая машина убирает разлитый товар. Знак ! отмечает препятствие. После получения рохли откройте WMS → Поручения для дополнительной работы. Зелёные жилеты — другие сборщики, оранжевая техника — ричтраки. Дайте им проехать. За коробку начисляется 2 опыта, за заказ ещё 20. Каждые 100 опыта повышают уровень. Стрелки, WASD или джойстик — движение. Отбор идёт змейкой по адресам заказа: VA 01–40, VB 40–01, VC 01–40 и далее. Внутри ряда, удерживая движение вперёд, нажмите ← / → или A / D либо отклоните джойстик в сторону, чтобы разойтись со сборщиком. Между рядами проходите сверху или снизу. Пробел или кнопка ТСД — действие. При сканировании поймайте луч на штрихкоде.</footer>
+<details id=rates><summary>Оплата и условия смены</summary>За каждую сданную коробку — 3 ₽, за заказ — 50 ₽. За три заказа — премия 500 ₽. Второй заказ срочный. Сдайте его за 180 секунд с первого шага и получите ещё 150 ₽. Если время вышло, сборку можно закончить с обычной оплатой. При нехватке товара вызовите пополнение после сканирования. Водитель штабелёра опускает товар с яруса 02 на ярус 01. В WMS можно посмотреть оба остатка.</details><footer>Ячейки 01 и 02 находятся внизу каждого ряда. Вход в зал экспедиции — под VH и VI. При движении вбок персонаж останавливается у нужного ряда. Чтобы пройти дальше, отпустите управление и нажмите снова. Бирюзовая машина убирает разлитый товар. Знак ! отмечает препятствие. После получения рохли откройте WMS → Поручения для дополнительной работы. Зелёные жилеты — другие сборщики, оранжевая техника — ричтраки. Дайте им проехать. За коробку начисляется 2 опыта, за заказ ещё 20. Каждые 100 опыта повышают уровень. Стрелки, WASD или джойстик — движение. Отбор идёт змейкой по адресам заказа: VA 01–40, VB 40–01, VC 01–40 и далее. Внутри ряда, удерживая движение вперёд, нажмите ← / → или A / D либо отклоните джойстик в сторону, чтобы разойтись со сборщиком. Между рядами проходите сверху или снизу. Пробел или кнопка ТСД — действие. При сканировании поймайте луч на штрихкоде.</footer>
 <details class=directory><summary>Справочник товаров · 600 ячеек</summary><div id=catalog></div></details></main><dialog><h2>Заказ сдан!</h2><p id=result></p><div id=receipt></div><button id=next>Следующий заказ →</button></dialog>
 <dialog id=reader><small>ТСД　/　КОНТРОЛЬ КОРОБКИ</small><div id=target></div><div id=parcel><div id=barcode></div><div id=beam></div></div><p id=feedback role=status></p><button id=trigger>Сканировать</button><button id=leave>Закрыть ТСД</button></dialog><dialog id=shop><h2>Магазин смены</h2><div id=products></div><form method=dialog><button>Вернуться</button></form></dialog>
 <dialog id=pack><h2>Укладка на поддон</h2><div id=product36></div><p id=shape></p><div id=deck></div><p id=hint36 role=status></p><div class=buttons36><button id=rotateBox>↻ Поворот · R</button><button id=lay36>Поставить</button></div><small>Перетащите коробку или нажмите на место. На ПК — стрелки или WASD, пробел для установки.</small></dialog><dialog id=panel><h2 id=caption></h2><div id=body></div><button id=back>Назад</button></dialog><script>
@@ -204,9 +209,10 @@ let shift=1,paid=0,delivered=0,distance=0,mass=0,calls=0,seconds=0,rush=false,pe
 const inventory={}
 function supply(t,n){
  inventory[t.address]=n
- $('#q'+t.address).textContent=n+' кор.'
+ $('#q'+t.address).textContent=n+' кор. · хранение '+upper(t)+' · '+reserve(t)+' кор.'
 }
 function beginShift(){
+ initStorage()
  paid=delivered=distance=mass=calls=seconds=0
  stock.forEach(t=>supply(t,1+Math.floor(Math.random()*10)))
 }
@@ -378,7 +384,7 @@ function draw(){
  c.clearRect(0,0,canvas.width,canvas.height)
  c.setTransform(z*ratio,0,0,z*ratio,left*ratio,top*ratio)
  if(O.job){
- if(!O.job.toGate)drawBin(O.job.t.r,O.job.t.n,O.job.t)
+ if(!O.job.toGate&&O.job.i!==2)drawBin(O.job.t.r,O.job.t.n,O.job.t)
  }else{
  const target=!bad&&gear===2?current():null
  for(const t of items)if(t.done||t===target)drawBin(t.r,t.n,t)
@@ -458,11 +464,12 @@ function cleanRoute(z){
  }
  if(!advanceWorker(z,z.r,z.d+z.v)&&inRow(z.d))z.v*=-1
 }
-const jobNames=['Пополнение','Перемещение','Возврат','Контроль','Инвентаризация','Срочный дозаказ']
+const jobNames=[null,'Перемещение','Возврат','Контроль','Инвентаризация','Срочный дозаказ']
 function jobPoint(){
  const j=O.job
  if(j.toGate)return [gates[j.g],24]
  if(j.dock)return [gates[j.g],24]
+ if(j.i===2)return [1,21]
  return [j.t.r,j.t.d]
 }
 function jobs(){
@@ -474,10 +481,10 @@ function jobs(){
  return
  }
  if(gear!==1||resume36()||pending){line('Возьмите рохлю и откройте задания до подхвата пустого поддона.');return}
- jobNames.forEach((name,i)=>button(name+' · +'+(60+i*15)+' ₽',()=>{
+ jobNames.forEach((name,i)=>name&&button(name+' · +'+(60+i*15)+' ₽',()=>{
  const t=one(stock.filter(q=>i!==5||inventory[q.address]>0))
  if(!t)return
- O.job={i,t,g:pick(8),dock:i===0||i===2,toGate:i===1||i===3,end:Date.now()+120000}
+ O.job={i,t,g:pick(8),dock:i===2,toGate:i===1||i===3,end:Date.now()+120000}
  if(i===1)O.job.second=(O.job.g+1+pick(7))%8
  exit('Новое поручение · '+name)
  },O.completed?.includes(i)))
@@ -495,7 +502,7 @@ function jobAct(){
  if(panel.open)panel.close()
  update(jobNames[j.i]+' · +'+bonus+' ₽ · +10 опыта')
  }
- if(j.dock){j.dock=false;j.loaded=true;return update('Отвезите товар в '+t.address)}
+ if(j.dock){j.dock=false;j.loaded=true;return update('Отвезите возврат на пост проверки VB.')}
  if(j.i===1&&j.second!=null){j.g=j.second;delete j.second;j.loaded=true;return update('Перевезите поддон к воротам '+(j.g+1))}
  if(j.i===3){
  const actual=pick(2)?t.address:stock[(t.r*40+t.n)%600].address
@@ -515,7 +522,7 @@ function jobAct(){
  }
  if(j.i===5&&!j.toGate){j.loaded=true;j.toGate=true;return update('Срочно к воротам '+(j.g+1))}
  if(j.i===5)supply(t,Math.max(0,inventory[t.address]-1))
- if(j.i===0||j.i===2)supply(t,inventory[t.address]+(j.i===0?10:1))
+ if(j.i===2)P.returns=(P.returns||0)+1
  complete()
 }
 
@@ -580,7 +587,7 @@ function update(note){
  let title,desc,info,action
  if(O.job){
  const j=O.job
- title=j.toGate||j.dock?'Ворота '+(j.g+1):j.t.address
+ title=j.i===2&&!j.dock?'Пост брака · VB':j.toGate||j.dock?'Ворота '+(j.g+1):j.t.address
  desc=jobNames[j.i]+' · '+j.t.product
  action=jobInstruction();info=action+(j.i===5?' · <span id=urgent50></span>':'')
  }else
@@ -590,11 +597,14 @@ function update(note){
  }else if(t){
  title=t.address+' '+(t.n%2?'←':'→');desc=t.product
  info='Взято '+t.picked+' из '+t.qty+' кор. · '+kg(t.grams)+'/кор.<br>Всего по позиции '+kg(t.qty*t.grams)
- info+='<br>Остаток в ячейке · '+inventory[t.address]+' кор.'
+ info+='<br>Отбор · '+inventory[t.address]+' кор.　Хранение · '+reserve(t)+' кор.'
  action='Сканировать коробку '+(t.picked+1)+' из '+t.qty
- if(!inventory[t.address]){
- action=pending?'Пополнение в пути…':'Вызвать пополнение'
- if(here()&&!note)note=pending?'Пополнение в пути · 10 коробок.':'Ячейка пуста. Закажите поставку через ТСД.'
+ if(pending){
+ action='Штабелёр в работе'
+ info+='<br><span id=liftStatus>'+liftStatus()+'</span>'
+ }else if(!inventory[t.address]){
+ action=reserve(t)?'Вызвать штабелёр':'Оформить недостачу'
+ if(here()&&!note)note=reserve(t)?'Запросите паллет с '+upper(t):'Оба яруса пусты.'
  }
  }else if(wrap<3){
  title='Поддон готов';desc='Нажмите кнопку или пробел в любом месте';info='Витков выполнено '+wrap+' из 3';action='Обмотать поддон'
@@ -809,10 +819,7 @@ function act(){
  if(t){
  if(!P.battery)return battery()
  if(!inventory[t.address]){
- if(pending)return
- calls++
- restock=Date.now()+3000;refill(t)
- return update()
+ return reserve(t)?refill(t):shortage(t)
  }
  return openReader(t)
  }
@@ -833,7 +840,7 @@ function finish(){
  dashboard()
  $('dialog h2').textContent=end?'Смена завершена!':'Заказ сдан!'
  $('#receipt').innerHTML='Коробки · '+boxes()+' × 3 ₽ + 50 ₽ за заказ'+(rush?'<br>Премия за скорость · '+bonus+' ₽':'')+'<br><strong>За заказ +'+amount+' ₽</strong><hr>'+(end?'Норма выполнена · +500 ₽<br>':'До премии 500 ₽ осталось заказов · '+(3-total%3)+'<br>')+'За смену · '+delivered+' кор. · '+kg(mass)+'<br>'+distance+' шагов · '+pad(Math.floor(seconds/60))+':'+pad(seconds%60)+' · Пополнений '+calls+'<br><strong>Заработано '+paid+' ₽</strong>'
- $('#receipt').innerHTML+='<br>Поддонов '+O.pallet+' · штрафы '+O.fine+' ₽'+(late()?' · резервный рейс −50 ₽':'')+(end?'<br>Премии за смену '+extra+' ₽':'')
+ $('#receipt').innerHTML+='<br>Недостача · '+items.reduce((s,t)=>s+(t.missing||0),0)+' кор.<br>Поддонов '+O.pallet+' · штрафы '+O.fine+' ₽'+(late()?' · резервный рейс −50 ₽':'')+(end?'<br>Премии за смену '+extra+' ₽':'')
  $('#next').textContent=end?'Начать новую смену →':total%3===1?'Срочный заказ · 180 с →':'Следующий заказ →'
  wallet+=amount+extra;xp+=boxes()*2+20
  $('#result').textContent+=' · Брак '+broken+' · +'+(boxes()*2+20)+' опыта'
@@ -887,11 +894,13 @@ function restore(){
  if(!data)return reset()
  ;({wallet,xp,owned,sound,bad,broken,queued,turned,levels,restock,x,y,items,started,moves,total,shift,paid,delivered,distance,mass,calls,seconds,rush,gear,gate,wrap,rejected}=data)
  Object.assign(P,data.P||{})
+ if(!data.P?.storage)initStorage()
  if(!data.P?.wideAisles&&data.P?.zoom===1.65)P.zoom=1.27
  for(const t of items)t.d=21-Math.ceil(t.n/2)
  if(!data.layout&&y>0&&y<9)y=9-y
  if(data.layout!==50&&y>0){if(y===10)x=x===4?7:8;else if(y===12)x+=3;y+=12}
  if(data.O)O=data.O;else {P.chosen=shift;newTrip()}
+ if(O.job?.i===0)delete O.job
  if(!data.snake&&!O.close){
  const active=items.filter(t=>!t.done).sort((a,b)=>(a.defer||0)-(b.defer||0))[0]
  if(active&&(queued||bad||restock||active.picked||active.front))O.inProgress=active.address
@@ -902,27 +911,107 @@ function restore(){
  placed=0
  $('#stack').innerHTML='<div id=crates><div id=film></div></div>'
  $('#order').textContent='Заказ №'+pad(total+1);$('#score').textContent=total
- if(restock)refill(current())
+ if(restock){restock=0;refill(current())}
  for(const z of bots)if(z.r===x&&z.d===y)z.d=y===1?2:y-1
  dashboard();update()
  if(queued)packing();else if(P.chosen!==shift)chooseShift()
 }
 let delivery=null
+const reserve=t=>P.storage[t.address]??0
+const upper=t=>t.address+'-02'
+function initStorage(){
+ P.storage=Object.fromEntries(stock.map(t=>[t.address,10*(2+pick(2))]))
+}
+const phases=['В пути','Подъём вил','Снятие паллета','Опускание','Размещение']
+function liftStatus(){
+ if(!delivery)return 'Свободно'
+ return delivery.name+' · '+(delivery.blocked?'Отойдите на шаг от ячейки':phases[delivery.phase])
+}
+function racks(){
+ const t=current()
+ if(!t)return
+ menu('Стеллаж · '+t.address,t.product)
+ const view=document.createElement('div')
+ view.className='racks'
+ body.append(view)
+ for(const [level,title] of [['02','Хранение'],['01','Отбор']]){
+ const shelf=document.createElement('div')
+ shelf.innerHTML='<b>'+t.address+'-'+level+' · '+title+'</b><div class=cartons></div><span></span>'
+ view.append(shelf)
+ }
+ const status=line('')
+ function refresh(){
+ if(!view.isConnected||!panel.open)return
+ ;[reserve(t),inventory[t.address]].forEach((q,i)=>{
+ const shelf=view.children[i]
+ if(shelf.dataset.qty===String(q))return
+ shelf.dataset.qty=q
+ shelf.lastChild.textContent=q+' кор.'
+ shelf.children[1].innerHTML='<i></i>'.repeat(q)
+ })
+ status.textContent=delivery?'Штабелёр · '+liftStatus():'Верхний ярус обслуживают только водители штабелёров.'
+ }
+ refresh()
+ const timer=setInterval(()=>{if(!view.isConnected||!panel.open)clearInterval(timer);else refresh()},300)
+ if(!pending&&gear===2&&here()&&!bad&&!resume36()&&reserve(t)&&inventory[t.address]<t.qty-t.picked)
+ button('Передать заявку водителю',()=>{panel.close();refill(t)})
+}
+function shortage(t){
+ menu('Недостача · '+t.address,'Оба яруса пусты. Не хватает '+(t.qty-t.picked)+' кор.')
+ button('Зафиксировать недостачу',()=>{
+ t.missing=t.qty-t.picked;t.done=true;delete O.inProgress
+ if(current()&&levels.length&&!canContinue())O.close=true
+ exit('Недостача зарегистрирована в WMS.')
+ })
+}
 function refill(t){
- const v=t.d<=10?1:-1,entry=v===1?1:20
- const vehicle={r:t.r,d:entry-v,v,truck:true}
- const count=1+Math.abs(t.d-entry),delay=Math.max(50,(restock-Date.now())/(count+1))
+ if(pending||!t||!reserve(t)||current()!==t||inventory[t.address]>=t.qty-t.picked)return
+ const v=t.d<=10?1:-1
+ const z={r:t.r,d:v===1?0:21,v,truck:true,phase:0,name:['Илья','Олег','Алёна'][Math.floor(t.r/5)],amount:Math.min(10,reserve(t)),wait:0}
+ restock=Date.now()
  function tick(){
- if(vehicle.d===t.d||Date.now()>restock+3000){
- delivery=null;pending=restock=0;supply(t,inventory[t.address]+10)
- update('Поставка в '+t.address+' принята.');return
+ if(delivery&&delivery!==z)return
+ if(!items||current()!==t){delivery=null;pending=restock=0;return}
+ if(z.d!==t.d){
+ const moved=advanceWorker(z,z.r,z.d+z.v)
+ if(moved){delivery=z;z.wait=0}
+ else z.wait++
+ z.blocked=!moved
+ if(z.wait>=32){
+ delivery=null;pending=restock=0
+ return update('Проезд закрыт. Смените полосу и повторите заявку.')
  }
- const moved=advanceWorker(vehicle,t.r,vehicle.d+v)
- if(moved)delivery=vehicle
- draw()
- pending=setTimeout(tick,moved?delay:150)
+ if(z.d===t.d)z.phase=1
+ }else if(z.phase<4)z.phase++
+ else{
+ const qty=Math.min(z.amount,reserve(t))
+ P.storage[t.address]-=qty
+ supply(t,inventory[t.address]+qty)
+ calls++;delivery=null;pending=restock=0
+ tone(true);update(z.name+' · '+upper(t)+' → '+t.address+' · +'+qty+' кор.')
+ return
  }
- pending=setTimeout(tick,delay)
+ pending=setTimeout(tick,z.phase?550:240)
+ if(!glide&&!slide)draw()
+ const status=$('#liftStatus')
+ if(status)status.textContent=delivery?liftStatus():'Ожидает въезда'
+ if(z.blocked&&z.wait===2)$('#msg').textContent='Освободите проезд. Отойдите от ячейки на один шаг.'
+ }
+ pending=setTimeout(tick,180)
+ update('Заявка принята · '+z.name+' · '+upper(t))
+}
+function drawLift(){
+ const z=delivery,a=X(z.r)+workerSide(z)*15,b=Y(z.d),h=[0,10,24,12,2][z.phase]
+ box(a-13,b-18,26,39,'#0b1a29',5)
+ box(a-11,b-15,22,31,'#ffbd39',3)
+ box(a-8,b+1,16,11,'#273646',2)
+ box(a-5,b+2,10,8,'#f4f8ff',4)
+ for(const u of [-10,7])box(a+u,b-17-h,3,24+h,'#101e2e',1)
+ box(a-11,b-13-h,22,4,'#96aec3',1)
+ if(z.phase>=2){box(a-10,b-24-h,20,13,'#d9a166',1);box(a-2,b-24-h,4,13,'#ffe1aa',0)}
+ const title=z.name+' · '+(z.phase?phases[z.phase]:'Штабелёр')
+ const w=title.length*7+10
+ box(a-w/2,b-47-h,w,17,'#0c1c2e',4);label(title,a,b-38-h,'#ffcf66',11)
 }
 function market(){
  $('#products').innerHTML='<p>'+wallet+' ₽ · '+xp+' опыта · до уровня ещё '+(100-xp%100)+'</p>'
@@ -977,14 +1066,7 @@ setInterval(()=>{
  if(!glide&&!slide)draw()
 },680)
 function traffic(){
- if(delivery){
- const a=X(delivery.r)+workerSide(delivery)*15,b=Y(delivery.d)
- box(a-14,b-17,28,35,'#151d27')
- box(a-12,b-14,24,26,'#ff8b36')
- box(a-8,b-11,16,8,'#244353')
- pallet(a,b+10)
- label('+10',a,b-22,'#8affdf',12)
- }
+ if(delivery)drawLift()
  for(const z of workers()){
  let a=X(z.r)+workerSide(z)*15,b=Y(z.d)
  if(z.cleaner){
@@ -1178,11 +1260,12 @@ function wms(){
  menu('WMS · '+O.trip,'Магазин '+O.shop+' · ворота '+(gate+1)+'\nПоддон '+O.pallet+' · '+(O.plastic?'пластик':'дерево')+' · '+kg(load())+' / 800 кг\nВысота '+height()+' / 180 см · устойчивость '+O.stab+'%\nБатарея '+P.battery+'% · усталость '+(P.fatigue||0)+'% · штрафы '+O.fine+' ₽')
  let t=current(),ready=gear===2&&t&&!bad&&!pending&&!resume36()
  button('F1 · Действие',()=>{panel.close();act()})
- button('F2 · Запросить пополнение',()=>{panel.close();calls++;restock=Date.now()+3000;refill(t);update()},!ready||!here()||inventory[t.address]>=t.qty-t.picked)
+ button('F2 · Вызвать штабелёр',()=>{panel.close();refill(t)},!ready||!here()||!reserve(t)||inventory[t.address]>=t.qty-t.picked)
  button('F3 · Проверить на брак',()=>quality(t),!ready||!here()||!inventory[t.address])
  button('F4 · Пропустить адрес',()=>{delete O.inProgress;t.defer=1+Math.max(...items.map(q=>q.defer||0));if(levels.length&&!canContinue()){O.close=true;return exit('Сдайте поддон перед следующим адресом.')}exit('Адрес перенесён в конец.')},!ready||items.filter(q=>!q.done).length<2)
  button('F5 · Закрыть поддон',()=>{O.close=true;exit()},!ready||!countLoad())
  button('F6 · Маршрут',()=>{menu('Лист отбора');for(const q of route())line((q.done?'✓ ':'')+q.address+' · '+q.product+' · '+q.picked+'/'+q.qty)})
+ button('Ярусы стеллажа',racks,!t||!!O.job)
  button('Поручения WMS · премия',jobs)
  button('Заменить аккумулятор',battery)
  button('Оставить рохлю и отдохнуть',()=>{P.fatigue=0;issue();exit('Предупреждение за рохлю в проходе. Усталость снята.')},!gear||y===0||y===21)
@@ -1607,7 +1690,7 @@ async function online(){
  button('Отправить',async()=>{if(input.value.trim()){await api('chat',{msg:input.value});online()}})
  line('').id='messages'
  line('Топ склада\n'+remote.rank.map(a=>a.join(' · ')).join('\n'))
- if(remote.admin)for(let [k,v] of [['restock','Пополнить склад'],['new','Сменить задание'],['clear','Очистить чат']])button(v,async()=>{await api('admin',{action:k});online()})
+ if(remote.admin)for(let [k,v] of [['new','Сменить задание'],['clear','Очистить чат']])button(v,async()=>{await api('admin',{action:k});online()})
  messagesUI()
 }
 function messagesUI(){if($('#messages')&&remote)$('#messages').textContent=remote.chat.map(a=>a.join(' · ')).join('\n')}
