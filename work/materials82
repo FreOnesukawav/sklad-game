@@ -1,0 +1,135 @@
+function textureNoise82(seed){
+ return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+}
+
+function grainMap82(ctx,w,h,base,bands,seed){
+ const random=textureNoise82(seed)
+ const fields=bands.map(([columns,rows,amount])=>({
+  columns,rows,amount,values:Float32Array.from({length:columns*rows},random)
+ }))
+ const image=ctx.createImageData(w,h)
+ const data=image.data
+ const smooth=t=>t*t*(3-2*t)
+ for(let y=0;y<h;y++){
+  for(let x=0;x<w;x++){
+   let grain=(random()-.5)*8
+   for(const {columns,rows,amount,values} of fields){
+    const u=x*columns/w,v=y*rows/h,left=Math.floor(u),top=Math.floor(v)
+    const right=(left+1)%columns,bottom=(top+1)%rows
+    const a=values[top*columns+left],b=values[top*columns+right]
+    const c=values[bottom*columns+left],d=values[bottom*columns+right]
+    const fx=smooth(u-left),fy=smooth(v-top)
+    grain+=(a+(b-a)*fx+(c+(d-c)*fx-a-(b-a)*fx)*fy-.5)*amount
+   }
+   const i=(y*w+x)*4
+   data[i]=base[0]+grain;data[i+1]=base[1]+grain;data[i+2]=base[2]+grain;data[i+3]=255
+  }
+ }
+ ctx.putImageData(image,0,0)
+}
+
+function paintConcrete82(g,w,h){
+ grainMap82(g,w,h,[158,164,162],[[6,6,40],[19,19,17],[83,83,10],[360,360,13]],3419)
+ const rand=textureNoise82(8321)
+ for(let i=0;i<4700;i++){
+  const x=rand()*w,y=rand()*h
+  g.fillStyle=rand()>.43?'#59645c28':'#f0ede238'
+  const d=.5+rand()*2.9
+  g.fillRect(x,y,d,d*.73)
+ }
+ g.fillStyle='#40484d';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h)
+ g.fillStyle='#626c6e';g.fillRect(2,2,w,2);g.fillRect(2,2,2,h)
+ g.fillStyle='#d2d3bb80';g.fillRect(4,4,w,1);g.fillRect(4,4,1,h)
+ for(let i=0;i<11;i++){
+  const x=215+i*17
+  g.strokeStyle=i%3===0?'#39434116':'#41474309';g.lineWidth=2+(i%5)
+  g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x-25,h*.22,x+60,h*.66,x+31,h);g.stroke()
+ }
+}
+
+function paintSurface82(g,size,id){
+ if(id===5){
+  g.fillStyle='#fffcf0';g.fillRect(0,0,size,size)
+  g.fillStyle='#17252b'
+  g.font='bold 34px monospace';g.fillText('СКЛАД',29,63)
+  g.fillStyle='#64716e';g.font='23px monospace';g.fillText('КОНТРОЛЬ ПАРТИИ',29,108)
+  g.fillStyle='#17252b'
+  let x=28
+  for(let i=0;x<size-27;i++){
+   const width=[4,8,2,6,3,7,3][i%7]
+   g.fillRect(x,155,width,202)
+   x+=width+3+i%4
+  }
+  g.font='26px monospace';g.fillText('460 8193',29,411)
+  g.strokeStyle='#b9b8a5';g.lineWidth=7;g.strokeRect(4,4,size-8,size-8)
+  return
+ }
+ const palettes=[
+  [255,255,255],[240,232,218],[235,240,240],[234,222,204],[231,238,240]
+ ]
+ const bands=[
+  [],[[14,17,12],[139,35,7],[290,211,12]],[[21,21,9],[185,165,10]],
+  [[13,3,33],[44,6,17],[171,19,13]],[[21,14,18],[105,9,13],[230,51,9]]
+ ]
+ if(!id){g.fillStyle='white';g.fillRect(0,0,size,size);return}
+ grainMap82(g,size,size,palettes[id],bands[id],4490+id)
+ const rand=textureNoise82(6720+id)
+ if(id===1){
+  for(let i=0;i<780;i++){
+   const x=rand()*size,y=rand()*size
+   g.fillStyle=i%3?'#8d674221':'#fff3da45'
+   g.fillRect(x,y,1+rand()*3,.7)
+  }
+  g.strokeStyle='#c4956440';g.lineWidth=4;g.strokeRect(4,4,size-8,size-8)
+ }else if(id===3){
+  for(let i=0;i<65;i++){
+   const y=rand()*size,x=rand()*size
+   g.strokeStyle=i%4?'#84604332':'#fff0d064'
+   g.lineWidth=.6+rand()*1.8
+   g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+29,y-4,x+83,y+8,x+200,y+4);g.stroke()
+  }
+ }else{
+  for(let i=0;i<130;i++){
+   const x=rand()*size,y=rand()*size
+   g.strokeStyle=i%4?'#aab5b353':'#ffffff81'
+   g.lineWidth=.7+rand()*.65
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+4+rand()*20,y+(id===4?.4:4));g.stroke()
+  }
+ }
+}
+
+const surfaceMaps82=Array.from({length:6},(_,id)=>id?texture(512,512,g=>paintSurface82(g,512,id)):null)
+const surfaceAtlas82=texture(1024,2048,g=>{
+ g.fillStyle='white';g.fillRect(0,0,1024,2048)
+ surfaceMaps82.forEach((map,id)=>{
+  if(map)g.drawImage(map.image,(id%2)*512,Math.floor(id/2)*512)
+ })
+})
+const surfaceColors82=[
+ new Set(),
+ new Set([0xc49160,0xe4b575,0xc99462,0xc19872,0xdca466,0xf2cca0,0xbb9a69,0xc49362,0xc8955e,0xdab47f]),
+ new Set([0x1e4558,0xe88a35,0x607a86,0x90a7b6,0x9eafb5,0xffa511,0x0fa797,0xff6326]),
+ new Set([0xad7747,0xc49156,0xe9be85,0xd4a066,0x94643f]),
+ new Set([0xa9b8ba,0x647887]),
+ new Set([0xfaf6da])
+]
+function surfaceType82(color){
+ for(let id=1;id<surfaceColors82.length;id++)if(surfaceColors82[id].has(color))return id
+ return 0
+}
+
+const rackSurface82=new T.MeshLambertMaterial()
+rackSurface82.onBeforeCompile=shader=>{
+ shader.uniforms.surfaceAtlas82={value:surfaceAtlas82}
+ shader.vertexShader=shader.vertexShader
+  .replace('#include <common>','#include <common>\nattribute float surface82;\nvarying vec2 tileUv82;\nvarying float tileId82;')
+  .replace('#include <begin_vertex>','#include <begin_vertex>\ntileId82=surface82;\ntileUv82=uv;')
+ shader.fragmentShader=shader.fragmentShader
+  .replace('#include <common>','#include <common>\nuniform sampler2D surfaceAtlas82;\nvarying vec2 tileUv82;\nvarying float tileId82;')
+  .replace('#include <color_fragment>',`#include <color_fragment>
+   float tile82=floor(tileId82+0.5);
+   vec2 offset82=vec2(mod(tile82,2.0),3.0-floor(tile82/2.0));
+   vec2 coords82=(offset82 + vec2(0.012) + tileUv82*0.976) / vec2(2.0,4.0);
+   diffuseColor.rgb *= texture2D(surfaceAtlas82,coords82).rgb;
+  `)
+}
