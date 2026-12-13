@@ -1,0 +1,51 @@
+const terminal82=el('terminal82')
+function refreshTerminal82(){
+ const target=goal()
+ const step=pick.finish
+ const status=!palletClaimed82()?'Получение поддона':
+  step==='assemble'?(pick.carry!==null?'Укладка':'Отбор'):
+  ({wrap:'Обмотка',print:'Печать этикетки',label:'Маркировка',deliver:'Отгрузка',done:'Заказ сдан'})[step]
+ el('terminalStatus82').textContent=status
+ el('terminalTarget82').textContent=target?.t.address||(nextOrderReady82()?'Новый заказ доступен':'Ожидание заказа')
+ el('terminalInstruction82').textContent=target?.t.product||'Следующий заказ появится в этом ТСД.'
+ el('terminalDistance82').textContent=target?Math.ceil(dist81(player,target))+' м по прямой':''
+ el('terminalCount82').textContent=pick.stack.length+' / '+order82.length
+ el('terminalLoad82').textContent=palletClaimed82()?fleet.pallets[0].kg.toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':'—'
+ el('terminalRejects82').textContent=pick.rejects
+ const progress=el('terminalProgress82')
+ progress.max=order82.length
+ progress.value=pick.stack.length
+ const route=document.createDocumentFragment()
+ order82.forEach((id,index)=>{
+  const line=document.createElement('li')
+  const box=stock[id]
+  const current=index===pick.stack.length
+  line.dataset.state=index<pick.stack.length?'done':current?'current':'waiting'
+  if(current)line.setAttribute('aria-current','step')
+  const address=document.createElement('b'),product=document.createElement('span'),state=document.createElement('small')
+  address.textContent=box.address+'-01'
+  product.textContent=box.product
+  state.textContent=index<pick.stack.length?'Уложено':current?(pick.carry!==null?'В руках':palletClaimed82()?'К отбору':'После поддона'):'В очереди'
+  line.append(address,product,state)
+  route.append(line)
+ })
+ el('terminalRoute82').replaceChildren(route)
+ el('terminalNext82').hidden=step!=='done'
+ el('terminalNext82').disabled=!nextOrderReady82()
+}
+function openTerminal82(){
+ if(dialog.open||scanner82.open||terminal82.open)return
+ clear()
+ refreshTerminal82()
+ terminal82.showModal()
+}
+el('openTerminal82').onclick=openTerminal82
+el('order').onclick=()=>{dialog.close();openTerminal82()}
+el('terminalClose82').onclick=()=>terminal82.close()
+el('terminalNext82').onclick=()=>{
+ if(!nextOrderReady82())return
+ startNewOrder82()
+ refreshTerminal82()
+ el('terminalClose82').focus()
+}
+terminal82.addEventListener('close',()=>{dirty81=true})

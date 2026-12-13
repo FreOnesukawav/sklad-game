@@ -74,17 +74,72 @@ dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;out
 #scanner .palletTop82 small{display:block;font-weight:normal;margin-top:3px}
 #scanner .palletProfiles82{display:block;width:100%;height:auto;margin:8px 0}
 #scanner .palletCaption82{margin:8px 0 4px;font-size:12px}
+.terminalIcon82{position:relative;display:inline-block;width:17px;height:24px;border:2px solid currentColor;border-radius:4px;flex:none}
+.terminalIcon82::before{content:'';position:absolute;inset:3px 2px 8px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px)}
+.terminalIcon82::after{content:'';position:absolute;bottom:2px;left:4px;width:5px;height:2px;background:currentColor}
+#rail #openTerminal82{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 13px;border:1px solid #b1f0df;border-radius:12px;background:linear-gradient(145deg,#b7f4df,#75cdb9);color:#112e26;box-shadow:0 3px 0 #3b8c7d,0 6px 16px #0e283955}
+#rail #openTerminal82:hover{background:#d0ffeb}
+#terminal82{width:min(480px,95vw);padding:12px;background:#1a2934;border:1px solid #6f8790;border-radius:19px;box-shadow:0 22px 65px #030d16b8;color:#edf8f3}
+.terminalHead82{display:flex;align-items:center;gap:10px;padding:2px 2px 10px 6px;color:#bbe9d6}
+.terminalHead82 h2{flex:1;margin:0;font-size:19px}
+#terminalClose82{margin:0;width:44px;height:44px;padding:0;border:1px solid #607884;color:#ebf6f1;background:#273c48;font-size:24px}
+.terminalScreen82{background:#102e2a;padding:14px;border:1px solid #88b8a3;border-radius:11px}
+#terminalStatus82{color:#8ce4ba;text-transform:uppercase;letter-spacing:.07em}
+.terminalDestination82{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:5px}
+#terminalTarget82{color:#ecfff3;font-size:clamp(16px,4vw,25px)}
+#terminalDistance82{font:12px monospace;color:#a8c9bc;text-align:right}
+#terminalInstruction82{margin:4px 0 13px;color:#c5e0d4;font-size:13px}
+.terminalStats82{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+.terminalStats82 div{min-width:0;background:#204139;border-radius:5px;padding:6px}
+.terminalStats82 dt{font-size:10px;color:#b3cec3}
+.terminalStats82 dd{margin:3px 0 0;font:bold 14px monospace;color:#ebfaf1}
+#terminalProgress82{display:block;width:100%;height:7px;accent-color:#9ee4b6;margin:9px 0 12px}
+#terminal82 h3{margin:0 0 4px;font-size:13px;color:#c4e6d5}
+#terminalRoute82{list-style:none;padding:0;margin:0}
+#terminalRoute82 li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px 4px;border-top:1px solid #ffffff20;font-size:12px}
+#terminalRoute82 b{font:700 12px monospace}
+#terminalRoute82 small{font:11px Arial;letter-spacing:0;color:#b8d7cb;text-align:right}
+#terminalRoute82 li[data-state=current]{background:#365b4c;color:#fff4bb}
+#terminalRoute82 li[data-state=done] b{color:#9fe0b0}
+#terminalNext82:not(:disabled){background:#a9efc6;color:#122d23}
+
+#ui #act,#ui #ride,#ui #ctrl button{min-height:48px;border:1px solid #7998a8;border-radius:11px;box-shadow:0 3px 0 #0005,0 5px 15px #101e2b50}
+#ui #act:not(:disabled),#ui #ctrl #up{background:linear-gradient(155deg,#ffe1a0,#f6bc56);border-color:#ffe8b7;color:#241a08}
+#ui #act:disabled{background:#182f42f5;color:#c8dfed;opacity:1}
+#ui #ride{background:linear-gradient(155deg,#376879,#234b59);border-color:#8bb5c0;color:#f1fcff}
+#ui #ctrl button{min-width:45px;padding:8px 10px;background:linear-gradient(155deg,#2c4a60,#172e3f)}
+#ui #ctrl #brake{background:linear-gradient(155deg,#bc5f53,#87392f);border-color:#e4a097}
+#ui #ctrl button:active,#ui #act:active,#ui #ride:active{filter:brightness(.86);transform:translateY(2px)}
+#ui button:focus-visible,#terminal82 button:focus-visible{outline:2px solid #fff2aa;outline-offset:3px}
+#ui.driving #ride{bottom:59px}
+@media(max-width:510px){
+ #ui #ctrl button{min-width:43px;padding:6px 8px}
+ #ui.driving #ride{bottom:163px}
+ #ui.driving #where{bottom:218px}
+}
 </style>
 <div id="ui">
 <div class="hud" id="job"><small id="step">СКЛАД 3D / 8.2</small><b id="target"></b><span id="sku"></span></div>
-<div id="rail"><button id="view">Камера</button><button id="full" aria-label="Полный экран">⛶</button><button id="menu" aria-label="Настройки">☰</button></div>
+<div id="rail"><button id="openTerminal82" aria-label="Открыть ТСД" aria-keyshortcuts="P" title="Открыть ТСД · P"><i class="terminalIcon82" aria-hidden="true"></i>ТСД</button><button id="view">Камера</button><button id="full" aria-label="Полный экран">⛶</button><button id="menu" aria-label="Настройки">☰</button></div>
 <div id="aim"></div><div id="marker"></div><div class="hud" id="where"></div>
 <div id="tip">WASD · ходьба　 Shift · бег　 C · камера</div><div id="pad"><div id="nub"></div></div>
 <button id="ride">Техника · F</button>
 <div id="ctrl" hidden><button id="left">← Q</button><button id="right">R →</button><button id="out">Вылет Y</button><button id="in">Назад H</button><button id="up">↑ T</button><button id="down">Опустить · G</button><button id="brake">Стоп</button></div>
 <button id="act">Проверить</button>
 </div>
-<dialog id="scanner"></dialog><dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><p id="teamStats82" aria-live="polite"></p><p id="fleetStats82"></p><button id="audio82"></button><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
+<dialog id="scanner"></dialog><dialog id="terminal82" aria-labelledby="terminalTitle82">
+ <header class="terminalHead82"><i class="terminalIcon82" aria-hidden="true"></i><h2 id="terminalTitle82">ТСД склада</h2><button id="terminalClose82" type="button" aria-label="Закрыть ТСД" autofocus>×</button></header>
+ <section class="terminalScreen82">
+  <small id="terminalStatus82"></small>
+  <div class="terminalDestination82"><strong id="terminalTarget82"></strong><span id="terminalDistance82"></span></div>
+  <p id="terminalInstruction82"></p>
+  <dl class="terminalStats82"><div><dt>На поддоне</dt><dd id="terminalCount82"></dd></div><div><dt>Вес с тарой</dt><dd id="terminalLoad82"></dd></div><div><dt>Брак</dt><dd id="terminalRejects82"></dd></div><div><dt>Ворота</dt><dd>05</dd></div></dl>
+  <progress id="terminalProgress82" aria-label="Коробок на поддоне"></progress>
+  <h3>Маршрут заказа</h3><ol id="terminalRoute82"></ol>
+ </section>
+ <button id="terminalNext82" hidden>Принять новый заказ</button>
+</dialog>
+<dialog id="opts"><small>СКЛАД 3D　/　8.2</small><h2>Склад и техника</h2><p id="teamStats82" aria-live="polite"></p><p id="fleetStats82"></p><button id="audio82"></button><button id="order">ТСД · Текущий заказ</button><p>Следуйте к адресу в ТСД. Если везёте поддон, оставьте рохлю рядом с ячейкой клавишей F. Для укладки подойдите к поддону.</p>
 <p>Подойдите к цели пешком для сканирования или укладки.</p>
 <p>Движение · WASD или джойстик. В окнах · WASD и пробел или Enter. Обзор — мышью без нажатия или пальцем. Клик по сцене скрывает курсор и включает обзор. Esc возвращает курсор. Смена камеры — C.</p>
 <p>F — найти, взять или оставить технику. W/S — ход, A/D — руль. На ручной рохле W тянет её за вами, S подаёт вилы к поддону, Q/R — сдвиг. Совместите вилы с пазами и подъезжайте до упора. T — подъём, G — опускание, Y/H — вылет мачты, B — тормоз. На ручной рохле трижды нажмите T. Чтобы опустить груз, нажмите G. Для обзора по ходу нажмите V.</p><button id="fleet">Вернуть технику и поддоны на стоянку</button><button id="go">Продолжить</button><button id="quality"></button><button id="home">К началу склада</button><a id="old" href="?" target="_top">Вернуться в 7.1</a></dialog>
@@ -1382,6 +1437,7 @@ function queueOrder82(){
   if(pick.nextAt!==arrival||!nextOrderReady82())return
   dirty81=true
   el('order').textContent='ТСД · Новый заказ'
+  if(el('terminal82').open)refreshTerminal82()
   if(scanner82.open&&scanner82.querySelector('h2')?.textContent==='Заказ сдан')finish82()
  },Math.max(0,pick.nextAt-Date.now())+10)
 }
@@ -1630,7 +1686,7 @@ function escapeLook82(event){
  clear()
 }
 document.addEventListener('keydown',escapeLook82,true)
-for(const popup of [dialog,scanner82]){
+for(const popup of [dialog,scanner82,el('terminal82')]){
  popup.addEventListener('cancel',event=>{
   if(lockedLook82()){
    event.preventDefault()
@@ -1639,6 +1695,58 @@ for(const popup of [dialog,scanner82]){
   }
  })
 }
+
+const terminal82=el('terminal82')
+function refreshTerminal82(){
+ const target=goal()
+ const step=pick.finish
+ const status=!palletClaimed82()?'Получение поддона':
+  step==='assemble'?(pick.carry!==null?'Укладка':'Отбор'):
+  ({wrap:'Обмотка',print:'Печать этикетки',label:'Маркировка',deliver:'Отгрузка',done:'Заказ сдан'})[step]
+ el('terminalStatus82').textContent=status
+ el('terminalTarget82').textContent=target?.t.address||(nextOrderReady82()?'Новый заказ доступен':'Ожидание заказа')
+ el('terminalInstruction82').textContent=target?.t.product||'Следующий заказ появится в этом ТСД.'
+ el('terminalDistance82').textContent=target?Math.ceil(dist81(player,target))+' м по прямой':''
+ el('terminalCount82').textContent=pick.stack.length+' / '+order82.length
+ el('terminalLoad82').textContent=palletClaimed82()?fleet.pallets[0].kg.toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':'—'
+ el('terminalRejects82').textContent=pick.rejects
+ const progress=el('terminalProgress82')
+ progress.max=order82.length
+ progress.value=pick.stack.length
+ const route=document.createDocumentFragment()
+ order82.forEach((id,index)=>{
+  const line=document.createElement('li')
+  const box=stock[id]
+  const current=index===pick.stack.length
+  line.dataset.state=index<pick.stack.length?'done':current?'current':'waiting'
+  if(current)line.setAttribute('aria-current','step')
+  const address=document.createElement('b'),product=document.createElement('span'),state=document.createElement('small')
+  address.textContent=box.address+'-01'
+  product.textContent=box.product
+  state.textContent=index<pick.stack.length?'Уложено':current?(pick.carry!==null?'В руках':palletClaimed82()?'К отбору':'После поддона'):'В очереди'
+  line.append(address,product,state)
+  route.append(line)
+ })
+ el('terminalRoute82').replaceChildren(route)
+ el('terminalNext82').hidden=step!=='done'
+ el('terminalNext82').disabled=!nextOrderReady82()
+}
+function openTerminal82(){
+ if(dialog.open||scanner82.open||terminal82.open)return
+ clear()
+ refreshTerminal82()
+ terminal82.showModal()
+}
+el('openTerminal82').onclick=openTerminal82
+el('order').onclick=()=>{dialog.close();openTerminal82()}
+el('terminalClose82').onclick=()=>terminal82.close()
+el('terminalNext82').onclick=()=>{
+ if(!nextOrderReady82())return
+ startNewOrder82()
+ refreshTerminal82()
+ el('terminalClose82').focus()
+}
+terminal82.addEventListener('close',()=>{dirty81=true})
 
 el('go').onclick=()=>dialog.close()
 el('menu').onclick=settings
@@ -1655,7 +1763,7 @@ el('full').onclick=async()=>{
 }
 addEventListener('resize',size)
 addEventListener('keydown',e=>{
- if(dialog.open||scanner82.open)return
+ if(dialog.open||scanner82.open||el('terminal82').open)return
  dirty81=true
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()
  if(e.repeat)return
@@ -1668,6 +1776,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyC')el('view').click()
  if(['KeyE','Space'].includes(e.code))check()
  if(e.code==='KeyM')settings()
+ if(e.code==='KeyP')openTerminal82()
 })
 addEventListener('keyup',e=>keys.delete(e.code))
 addEventListener('blur',()=>{clear();save()})
@@ -1684,7 +1793,7 @@ stick.onpointermove=steer
 stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=e=>{if(touch===e.pointerId){touch=null;sx=sz=0;el('nub').style.transform=''}}
 screen3.onclick=async e=>{if(e.pointerType==='mouse'&&!document.pointerLockElement)try{await screen3.requestPointerLock()}catch{}}
 function mouseLook(dx,dy){
- if(dialog.open||scanner82.open)return
+ if(dialog.open||scanner82.open||el('terminal82').open)return
  player.yaw-=dx*.0034
  player.pitch=clamp(player.pitch-dy*.003,-1.15,.86)
 }
@@ -2320,7 +2429,7 @@ refreshSoundButton82()
 let prevFrame="",teamElapsed82=0
 function frame(now){
  const dt=clamp((now-last)/1000,0,.09);last=now
- if(!dialog.open&&!scanner82.open&&!document.hidden){
+ if(!dialog.open&&!scanner82.open&&!terminal82.open&&!document.hidden){
  const p=player
  teamElapsed82+=dt
  const teamFrame=teamElapsed82>=.04
@@ -2334,7 +2443,7 @@ function frame(now){
  }
  if(now-autoSave>2400){autoSave=now;save()}
  }
- driveSound82(dt,dialog.open||scanner82.open||document.hidden)
+ driveSound82(dt,dialog.open||scanner82.open||terminal82.open||document.hidden)
  requestAnimationFrame(frame)
 }
 size();mode();job();stepTeam82(0);walk(0);renderer.render(scene,cam);el('fail').hidden=true
