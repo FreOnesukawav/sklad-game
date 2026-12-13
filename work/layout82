@@ -6,6 +6,24 @@ const rackOffset82=aisleHalf82+rackHalfDepth82
 const pitch=oldPitch82+2*(aisleHalf82-oldHalfAisle82)
 const X=i=>(i-7)*pitch
 const hallWidth82=120
+function crossZ82(z){
+ if(z>.1)return z+Math.min(z-.1,5.77)/3
+ if(z<-40.1)return z-Math.min(-40.1-z,4.55)/3
+ return z
+}
+const hallFront82=crossZ82(6)
+const hallRear82=crossZ82(-44.8)
+const hallFar82=crossZ82(14.8)
+const hallDepth82=hallFar82-hallRear82+.4
+const hallCenter82=(hallFar82+hallRear82)/2
+
+function migrateCrossAisles82(){
+ if(player.crossAisles8214)return
+ for(const entity of [player,...(player.fleet?.units||[]),...(player.fleet?.pallets||[])]){
+  entity.z=crossZ82(entity.z)
+ }
+ player.crossAisles8214=true
+}
 const tierHeight82=2.98
 const roofHeight82=14.5
 const shelfY82=tier=>.16+tier*tierHeight82
@@ -19,18 +37,18 @@ const oldParking82=[
  {x:-57.5,z:12.25,yaw:0,type:2},
  ...teamRows82.map((_,i)=>({x:-50+2.5*i,z:8.05,yaw:Math.PI,type:1}))
 ]
-const parking82=oldParking82.map(slot=>({...slot,x:slot.x+23.5}))
+const parking82=oldParking82.map(slot=>({...slot,x:slot.x+23.5,z:crossZ82(slot.z)}))
 const vehicleType82=index=>parking82[index]?.type
 function reserveUnit82(slot){
  return {...slot,h:0,reach:0,load:-1}
 }
 const trainingDecks82=[
  {x:-44,z:12.8},{x:-41.8,z:12.8},{x:-39.6,z:12.8},{x:-37.4,z:12.8}
-]
+].map(slot=>({...slot,z:crossZ82(slot.z)}))
 
 function remapPosition82(position){
  // The shipping hall and its numbered gates keep their original coordinates.
- if(position.z>=6)return
+ if(position.z>=hallFront82)return
  const row=Math.max(-7,Math.min(7,Math.round(position.x/oldPitch82)))
  const offset=position.x-row*oldPitch82
  const growth=aisleHalf82-oldHalfAisle82
@@ -42,7 +60,7 @@ function migrateLayout82(){
    if(!player.parking8211){
     player.fleet.units.forEach((u,i)=>{
      const old=oldParking82[i]
-     if(old&&i!==player.fleet.driver&&u.load<0&&Math.hypot(u.x-old.x,u.z-old.z)<.15){
+     if(old&&i!==player.fleet.driver&&u.load<0&&Math.hypot(u.x-old.x,u.z-crossZ82(old.z))<.15){
       Object.assign(u,reserveUnit82(parking82[i]))
      }
     })
@@ -66,7 +84,7 @@ function migrateLayout82(){
  player.layout82=2
 }
 function warehouseExit82(position){
- if(position.z<0)return {x:X(clamp(Math.round(position.x/pitch)+7,0,14)),z:1.7,name:'Выход из ряда'}
- if(position.z<6.6)return {x:0,z:position.z<4.8?5:7.6,name:'Проезд в экспедицию'}
+ if(position.z<0)return {x:X(clamp(Math.round(position.x/pitch)+7,0,14)),z:crossZ82(1.7),name:'Выход из ряда'}
+ if(position.z<crossZ82(6.6))return {x:0,z:position.z<crossZ82(4.8)?crossZ82(5):crossZ82(7.6),name:'Проезд в экспедицию'}
  return null
 }

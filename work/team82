@@ -86,17 +86,17 @@ function shelfPoint82(id){
 
 function crewRoute82(agent,target){
  const path=[]
- const fromHall=agent.z>6.5,toHall=target.z>6.5
+ const fromHall=agent.z>crossZ82(6.5),toHall=target.z>crossZ82(6.5)
  if(agent.z<0&&target.r!==agent.r){
-  path.push({x:X(agent.r),z:agent.z},{x:X(agent.r),z:2.55})
+  path.push({x:X(agent.r),z:agent.z},{x:X(agent.r),z:crossZ82(2.55)})
  }
  if(fromHall&&!toHall){
-  path.push({x:-1.1,z:8.5},{x:-1.1,z:3.85})
+  path.push({x:-1.1,z:crossZ82(8.5)},{x:-1.1,z:crossZ82(3.85)})
  }else if(!fromHall&&toHall){
-  path.push({x:1.1,z:3.85},{x:1.1,z:8.5})
+  path.push({x:1.1,z:crossZ82(3.85)},{x:1.1,z:crossZ82(8.5)})
  }
  if(target.r!==undefined&&(target.r!==agent.r||fromHall)){
-  path.push({x:X(target.r),z:2.55})
+  path.push({x:X(target.r),z:crossZ82(2.55)})
  }
  if(target.r!==undefined&&target.z<0)path.push({x:X(target.r),z:target.z})
  path.push(target)
@@ -208,7 +208,7 @@ function nextCrewPick82(agent){
    agent.order.shift()
    agent.boxes++
    if(agent.order.length)return nextCrewPick82(agent)
-   const gate={x:(agent.lane+1.5)*5,z:11.5}
+   const gate={x:(agent.lane+1.5)*5,z:crossZ82(11.5)}
    sendCrew82(agent,gate,()=>{
     teamStats82.orders++
     agent.staged={...gate,yaw:agent.yaw}
@@ -231,7 +231,7 @@ const crewPickers82=teamRows82.map((r,lane)=>{
 })
 
 const inbound82=teamRows82.map((_,i)=>({
- lane:i,point:{x:(i-3.5)*5,z:11.75},cargo:crewPallet82(0xbb9a69),
+ lane:i,point:{x:(i-3.5)*5,z:crossZ82(11.75)},cargo:crewPallet82(0xbb9a69),
  phase:'scheduled',delay:2+i*4,id:null
 }))
 
@@ -249,7 +249,7 @@ function nextReceipt82(agent){
  })
 }
 const crewReceivers82=[0,1].map(lane=>{
- const agent=crewAgent82({x:-19+lane*11,z:12.9},0x349eb0,2.05,true)
+ const agent=crewAgent82({x:-19+lane*11,z:crossZ82(12.9)},0x349eb0,2.05,true)
  crewName82(agent,'Приёмщица')
  agent.lane=lane
  crewWait82(agent,1,()=>nextReceipt82(agent))
@@ -300,7 +300,7 @@ function nextCrewDrive82(agent){
 }
 
 const crewDrivers82=teamRows82.map((_,lane)=>{
- const agent=crewAgent82({x:-19+lane*5,z:8.2,yaw:Math.PI},0xdf6342,3.8)
+ const agent=crewAgent82({x:-19+lane*5,z:crossZ82(8.2),yaw:Math.PI},0xdf6342,3.8)
  crewName82(agent,'Водитель')
  Object.assign(agent,{lane,rig:crewRig82(2),lot:null,lift:.12,lifting:null,refill:null,
   refillCargo:crewPallet82(0xbb9a69)})

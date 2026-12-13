@@ -1,21 +1,21 @@
 // Pallet fork pockets run on local Z. Rotate them along the cross aisle.
 const stackYaw82=Math.PI/2
 const palletStations82=[
- {x:3.85,z:5.31,spawnX:3.85,spawnZ:3.55,count:5,name:'Поддоны · стена у VH'},
- {x:X(9)+2.45,z:5.31,spawnX:X(9)+2.45,spawnZ:3.55,count:7,name:'Поддоны · стена у VJ'},
- {x:X(4)+2.35,z:-44.06,spawnX:X(4)+2.35,spawnZ:-42.34,count:10,name:'Поддоны · дальняя стена VE'}
+ {x:3.85,z:crossZ82(5.31),spawnX:3.85,spawnZ:crossZ82(3.55),count:5,name:'Поддоны · стена у VH'},
+ {x:X(9)+2.45,z:crossZ82(5.31),spawnX:X(9)+2.45,spawnZ:crossZ82(3.55),count:7,name:'Поддоны · стена у VJ'},
+ {x:X(4)+2.35,z:crossZ82(-44.06),spawnX:X(4)+2.35,spawnZ:crossZ82(-42.34),count:10,name:'Поддоны · дальняя стена VE'}
 ]
 const printers82=[
- {x:X(1)+2.38,z:5.56,yaw:Math.PI,name:'Принтер · начало ВБ'},
- {x:X(10)+2.38,z:5.56,yaw:Math.PI,name:'Принтер · начало ВК'},
- {x:X(12)+2.38,z:-44.31,yaw:0,name:'Принтер · конец ВМ'}
+ {x:X(1)+2.38,z:crossZ82(5.56),yaw:Math.PI,name:'Принтер · начало ВБ'},
+ {x:X(10)+2.38,z:crossZ82(5.56),yaw:Math.PI,name:'Принтер · начало ВК'},
+ {x:X(12)+2.38,z:crossZ82(-44.31),yaw:0,name:'Принтер · конец ВМ'}
 ]
-const gate82={x:2.5,z:12.65,name:'Ворота 5'}
+const gate82={x:2.5,z:crossZ82(12.65),name:'Ворота 5'}
 const orderPallet82=()=>fleet.pallets[0]
 const palletClaimed82=()=>pick.station!==null
 // The painted bay spans the lane in front of door 5.
-const gateBay82={left:.45,right:4.55,near:8.1,far:14.1}
-const gateMark82=part(scene,2.5,.015,11.1,4.1,.008,6,0x55d8ad)
+const gateBay82={left:.45,right:4.55,near:crossZ82(8.1),far:crossZ82(14.1)}
+const gateMark82=part(scene,2.5,.015,crossZ82(11.1),4.1,.008,6,0x55d8ad)
 gateMark82.castShadow=false
 gateMark82.material.transparent=true
 gateMark82.material.opacity=.24

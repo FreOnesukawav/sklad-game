@@ -27,3 +27,10 @@ dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;out
 .jobAnimation82.wrap i:first-child{bottom:15%;width:137px;height:8px;background:#a5734d}
 .jobAnimation82.wrap i:nth-child(2){bottom:23%;width:114px;height:53%;background:repeating-linear-gradient(90deg,#ba8d5e 0 49px,#795237 50px 52px)}
 .jobAnimation82.wrap i:nth-child(3){bottom:23%;width:116px;height:calc(53% * var(--progress));border-top:2px solid #b6e4ed;background:repeating-linear-gradient(-13deg,#8ec6d65c 0 8px,#e6faff70 9px 11px,#a3d8e66c 12px 19px)}
+#scanner .palletTop82{padding:10px;background:repeating-linear-gradient(90deg,#6a5238 0 7%,#56412e 7% 9%);border:1px solid #a68b66;border-radius:8px}
+#scanner .palletTop82 button{min-height:53px;padding:7px;border:1px dashed #9dbdc4}
+#scanner .palletTop82 button[data-loaded=true]{background:#ce9e68;color:#231912;border-color:#e4bd8c}
+#scanner .palletTop82 button:disabled{opacity:.55}
+#scanner .palletTop82 small{display:block;font-weight:normal;margin-top:3px}
+#scanner .palletProfiles82{display:block;width:100%;height:auto;margin:8px 0}
+#scanner .palletCaption82{margin:8px 0 4px;font-size:12px}

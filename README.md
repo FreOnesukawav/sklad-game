@@ -1,6 +1,6 @@
 # Склад 7.1 / 3D 8.2
 
-Начните с [PROJECT_STATE.md](PROJECT_STATE.md). Главная страница — `index.html`. Для запуска 3D добавьте `?3d&v=8213` к адресу. Отдельная версия — `output/sklad-3d.html`.
+Начните с [PROJECT_STATE.md](PROJECT_STATE.md). Главная страница — `index.html`. Для запуска 3D добавьте `?3d&v=8214` к адресу. Отдельная версия — `output/sklad-3d.html`.
 
 ## Локальный запуск
 

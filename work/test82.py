@@ -9,6 +9,7 @@ p.route('http://localhost:3000/**',lambda r:r.fulfill(path='82solo.html',content
 p.goto('http://localhost:3000/')
 p.set_default_timeout(12000)
 ev=p.evaluate
+assert ev("Math.abs((hallFront82-.13-.1)-5.77*4/3)<1e-8 && Math.abs((-40.1-hallRear82-.15)-4.55*4/3)<1e-8")
 assert ev("Math.abs(aisleHalf82/oldHalfAisle82-4/3)<1e-10")
 assert ev("""()=>{
  const initial={...player}
@@ -71,7 +72,7 @@ assert ev("""()=>{
 }"""), ev("[fleet.units,parking82]")
 assert ev("""()=>{
  const initial={...player}
- Object.assign(player,{x:-20,z:10,yaw:Math.PI/2,pitch:0})
+ Object.assign(player,{x:-20,z:crossZ82(10),yaw:Math.PI/2,pitch:0})
  handle81();walk(0)
  const visible=equipmentPins82.filter(marker=>!marker.hidden)
  const result=fleet.route===0&&visible.some(marker=>marker.classList.contains('selected'))&&
@@ -173,7 +174,12 @@ ev("""()=>{
   }
   select(stock[n].product);read()
   assert(pick.carry===n&&left82(n)===before-1-(i===1?1:0))
-  reach();click(i%4)
+  reach()
+  assert(scanner82.querySelectorAll('.palletTop82 button').length===4&&
+   scanner82.querySelector('.palletProfiles82'))
+  if(i===1)assert(scanner82.querySelector('.palletTop82 button').dataset.loaded==='true'&&
+    !scanner82.querySelector('.palletTop82 button').disabled)
+  click(i%4)
   assert(pick.stack.length===i+1)
   if(i+1<order82.length)assert(el('target').textContent===stock[order82[i+1]].address)
  }
@@ -195,14 +201,14 @@ for label, phase, key in [
 assert ev('wrapBands82.visible && label82.visible')
 # A grounded pallet in the neighbouring bay must not complete the order.
 assert ev("""()=>{
- Object.assign(orderPallet82(),{x:7.5,z:11,yaw:.7})
+ Object.assign(orderPallet82(),{x:7.5,z:crossZ82(11),yaw:.7})
  walk(0)
  return pick.finish==='deliver'&&!atGate82()
 }""")
 # Set up a real lowering action with the pallet skewed and well outside
 # the old 1.4 m circle, but still on the marked floor of bay 5.
 assert ev("""()=>{
- const pallet={x:4.15,z:10.15,yaw:.7}
+ const pallet={x:4.15,z:crossZ82(10.15),yaw:.7}
  const truck=fleet.units[0]
  Object.assign(truck,offset81(pallet,-1.79),{yaw:pallet.yaw,load:0,h:.15})
  fleet.driver=0
@@ -267,7 +273,7 @@ p.wait_for_function('unit().h===0 && unit().load===-1')
 assert not errors,errors
 desktop=b.new_page(viewport={'width':900,'height':500})
 desktop.route('http://localhost:3000/**',lambda r:r.fulfill(path='82.html',content_type='text/html'))
-desktop.goto('http://localhost:3000/?3d&v=8213')
+desktop.goto('http://localhost:3000/?3d&v=8214')
 desktop.frame_locator('iframe').locator('#act').wait_for()
 scene=desktop.frames[-1]
 desktop.mouse.move(350,265)
@@ -285,7 +291,7 @@ desktop.mouse.move(510,290)
 assert scene.evaluate('player.yaw')==yaw
 desktop.mouse.click(510,290)
 scene.wait_for_function('document.pointerLockElement===screen3')
-scene.evaluate("Object.assign(player,{x:0,z:-44.23,yaw:Math.PI,pitch:0,mode:1});walk(0)")
+scene.evaluate("Object.assign(player,{x:0,z:crossZ82(-44.23),yaw:Math.PI,pitch:0,mode:1});walk(0)")
 assert scene.evaluate("cam.position.distanceTo(new T.Vector3(player.x,1.63,player.z))<.5")
 yaw=scene.evaluate('cam.rotation.y')
 desktop.mouse.move(545,300)
@@ -314,6 +320,7 @@ legacy=ev("""()=>{
  delete state.layout82
  state.layout82=2
  delete state.parking8211
+ delete state.crossAisles8214
  state.fleet.units=state.fleet.units.slice(0,3)
  Object.assign(state.fleet.units[1],oldParking82[1])
  Object.assign(state,{x:6.4+1.86,z:-15})

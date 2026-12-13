@@ -1,0 +1,39 @@
+function palletHeight82(product){
+ if(product.half)return .18
+ return [.34,.32,.27,.25,.30,.23,.27,.24][product.r%8]
+}
+function palletProfiles82(columns,nextHeight){
+ const canvas=document.createElement('canvas')
+ canvas.width=480;canvas.height=174
+ canvas.className='palletProfiles82'
+ canvas.setAttribute('role','img')
+ canvas.setAttribute('aria-label','Профили паллета спереди и справа. Высота секций: '+columns.map(pile=>Math.round(pile.reduce((sum,b)=>sum+b.h,0)*100)+' см').join(', '))
+ const g=canvas.getContext('2d')
+ const max=Math.max(nextHeight,...columns.map(pile=>pile.reduce((sum,b)=>sum+b.h,0)),.45)
+ const scale=108/max,base=143
+ g.font='bold 15px Arial'
+ for(const [offset,title,slots,behind] of [[0,'Спереди',[2,3],[0,1]],[240,'Справа',[3,1],[2,0]]]){
+  g.fillStyle='#192e3d';g.fillRect(offset+2,0,234,174)
+  g.fillStyle='#e7edf1';g.fillText(title,offset+16,23)
+  g.fillStyle='#926d46';g.fillRect(offset+39,base,164,9)
+  slots.forEach((slot,i)=>{
+   const x=offset+45+i*77
+   let y=base
+   for(const box of columns[slot]){
+    const height=box.h*scale
+    g.fillStyle='#dfb37d';g.fillRect(x,y-height,70,height)
+    g.strokeStyle='#6b4d38';g.strokeRect(x,y-height,70,height)
+    y-=height
+   }
+   const backHeight=columns[behind[i]].reduce((sum,b)=>sum+b.h,0)*scale
+   if(backHeight>base-y+1){
+    g.strokeStyle='#a8d1db';g.setLineDash([4,3])
+    g.strokeRect(x+2,base-backHeight,66,backHeight);g.setLineDash([])
+   }
+   g.fillStyle='#cedbe2';g.font='12px Arial'
+   g.fillText(Math.round((base-y)/scale*100)+' см',x+2,166)
+   g.font='bold 15px Arial'
+  })
+ }
+ return canvas
+}

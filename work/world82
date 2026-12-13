@@ -67,6 +67,13 @@ dialog button:focus-visible,dialog a:focus-visible{outline:2px solid #ffc151;out
 .jobAnimation82.wrap i:first-child{bottom:15%;width:137px;height:8px;background:#a5734d}
 .jobAnimation82.wrap i:nth-child(2){bottom:23%;width:114px;height:53%;background:repeating-linear-gradient(90deg,#ba8d5e 0 49px,#795237 50px 52px)}
 .jobAnimation82.wrap i:nth-child(3){bottom:23%;width:116px;height:calc(53% * var(--progress));border-top:2px solid #b6e4ed;background:repeating-linear-gradient(-13deg,#8ec6d65c 0 8px,#e6faff70 9px 11px,#a3d8e66c 12px 19px)}
+#scanner .palletTop82{padding:10px;background:repeating-linear-gradient(90deg,#6a5238 0 7%,#56412e 7% 9%);border:1px solid #a68b66;border-radius:8px}
+#scanner .palletTop82 button{min-height:53px;padding:7px;border:1px dashed #9dbdc4}
+#scanner .palletTop82 button[data-loaded=true]{background:#ce9e68;color:#231912;border-color:#e4bd8c}
+#scanner .palletTop82 button:disabled{opacity:.55}
+#scanner .palletTop82 small{display:block;font-weight:normal;margin-top:3px}
+#scanner .palletProfiles82{display:block;width:100%;height:auto;margin:8px 0}
+#scanner .palletCaption82{margin:8px 0 4px;font-size:12px}
 </style>
 <div id="ui">
 <div class="hud" id="job"><small id="step">СКЛАД 3D / 8.2</small><b id="target"></b><span id="sku"></span></div>
@@ -208,7 +215,7 @@ function warehousePools82(){
  for(let row=0;row<15;row++){
   for(let z=-36;z<=0;z+=6)points.push([X(row),z,4.7,5.9,0xc3e6ee])
  }
- for(let gate=0;gate<8;gate++)points.push([(gate-3.5)*5,10,5.4,6.6,gate<4?0x9fe5e6:0xffe6c1])
+ for(let gate=0;gate<8;gate++)points.push([(gate-3.5)*5,crossZ82(10),5.4,6.6,gate<4?0x9fe5e6:0xffe6c1])
  const material=new T.MeshBasicMaterial({map:glow,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending})
  const mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,points.length)
  const pose=new T.Object3D()
@@ -228,7 +235,7 @@ function warehouseLuminaires82(){
  let instance=0
  for(let row=0;row<15;row++){
   for(let z=-40;z<15;z+=6){
-   fixture.position.set(X(row),roofHeight82-1.306,z)
+   fixture.position.set(X(row),roofHeight82-1.306,crossZ82(z))
    fixture.updateMatrix()
    mesh.setMatrixAt(instance++,fixture.matrix)
   }
@@ -239,45 +246,45 @@ function warehouseLuminaires82(){
 function warehouseDetails82(){
  // Cladding and translucent clerestory panels above the warehouse partitions.
  for(let x=-56;x<=56;x+=4){
-  for(const z of [-44.60,5.83,6.17]){
+  for(const z of [-44.60,5.83,6.17].map(crossZ82)){
    if(z>0&&Math.abs(x)<4)continue
    box(x,7.76,z,.033,12.95,.021,0x697f89)
   }
   if(Math.abs(x)<4)continue
-  for(const z of [-44.56,5.82]){
+  for(const z of [-44.56,5.82].map(crossZ82)){
    box(x,12.65,z,3.52,1.08,.05,0x3a5362)
    box(x,12.65,z+.034,3.28,.86,.025,0xa9d0dc)
    box(x,12.65,z+.052,.035,.86,.014,0x5d8494)
   }
  }
  for(const s of [-1,1]){
-  box(s*2.50,2.4,5.99,.16,4.8,.22,0x324d5a)
-  box(s*2.54,.48,5.82,.21,.96,.20,0xffbd3c)
-  for(let i=0;i<4;i++)box(s*2.54,.16+i*.20,5.708,.22,.07,.015,0x28353a,-.27)
+  box(s*2.50,2.4,crossZ82(5.99),.16,4.8,.22,0x324d5a)
+  box(s*2.54,.48,crossZ82(5.82),.21,.96,.20,0xffbd3c)
+  for(let i=0;i<4;i++)box(s*2.54,.16+i*.20,crossZ82(5.708),.22,.07,.015,0x28353a,-.27)
  }
- warehouseSign82('ЭКСПЕДИЦИЯ','ПРИЁМКА 01–04   /   ОТГРУЗКА 05–08','#ffd28b',5.38,1.37,0,4.97,5.74,Math.PI)
- warehouseSign82('СКЛАД','РЯДЫ VA–VO','#a8e3e1',5.38,1.37,0,4.97,6.25)
- warehouseSign82('СТОЯНКА','РОХЛИ И ШТАБЕЛЁРЫ','#9bd9e4',5.1,1.31,-28,3.62,14.57,Math.PI)
+ warehouseSign82('ЭКСПЕДИЦИЯ','ПРИЁМКА 01–04   /   ОТГРУЗКА 05–08','#ffd28b',5.38,1.37,0,4.97,crossZ82(5.74),Math.PI)
+ warehouseSign82('СКЛАД','РЯДЫ VA–VO','#a8e3e1',5.38,1.37,0,4.97,crossZ82(6.25))
+ warehouseSign82('СТОЯНКА','РОХЛИ И ШТАБЕЛЁРЫ','#9bd9e4',5.1,1.31,-28,3.62,crossZ82(14.57),Math.PI)
  // A painted pedestrian strip and a zebra at the warehouse door.
  for(const side of [-1,1]){
-  box(side*31,.009,4.27,57.5,.008,.95,0x2d5157)
-  for(const z of [3.77,4.76])box(side*31,.015,z,57.5,.014,.045,0xbee0d8)
-  for(let x=side*6;Math.abs(x)<=48;x+=side*14)floorText82('ПЕШЕХОДЫ','#e3f0e2e0',3.3,.52,x,4.27,Math.PI)
+  box(side*31,.009,crossZ82(4.27),57.5,.008,.95,0x2d5157)
+  for(const z of [3.77,4.76].map(crossZ82))box(side*31,.015,z,57.5,.014,.045,0xbee0d8)
+  for(let x=side*6;Math.abs(x)<=48;x+=side*14)floorText82('ПЕШЕХОДЫ','#e3f0e2e0',3.3,.52,x,crossZ82(4.27),Math.PI)
  }
- for(let i=-5;i<=5;i++)box(i*.38,.015,4.28,.18,.016,1.02,0xd3ddd8)
+ for(let i=-5;i<=5;i++)box(i*.38,.015,crossZ82(4.28),.18,.016,1.02,0xd3ddd8)
  for(let i=0;i<8;i++){
   const x=(i-3.5)*5,inbound=i<4
   const tone=inbound?0x37a7a5:0xd9a34f
   const accent=inbound?'#8fe5df':'#ffd28b'
-  box(x,.008,11.05,3.81,.008,5.59,inbound?0x4f747a:0x787263)
+  box(x,.008,crossZ82(11.05),3.81,.008,5.59,inbound?0x4f747a:0x787263)
   for(const s of [-1,1]){
-   box(x+s*1.93,.017,11.03,.061,.013,5.6,tone)
-   box(x+s*2.03,1.87,13.91,.145,3.73,.19,0x334651)
-   box(x+s*1.58,.22,13.81,.56,.36,.19,0x26373e)
+   box(x+s*1.93,.017,crossZ82(11.03),.061,.013,5.6,tone)
+   box(x+s*2.03,1.87,crossZ82(13.91),.145,3.73,.19,0x334651)
+   box(x+s*1.58,.22,crossZ82(13.81),.56,.36,.19,0x26373e)
   }
-  box(x,.015,8.26,3.85,.012,.05,tone)
-  floorText82(String(i+1).padStart(2,'0'),accent,2.12,1.06,x,8.94,Math.PI)
-  warehouseSign82('ВОРОТА '+String(i+1).padStart(2,'0'),inbound?'ПРИЁМКА':'ОТГРУЗКА',accent,3.69,1.04,x,4.72,13.92,Math.PI)
+  box(x,.015,crossZ82(8.26),3.85,.012,.05,tone)
+  floorText82(String(i+1).padStart(2,'0'),accent,2.12,1.06,x,crossZ82(8.94),Math.PI)
+  warehouseSign82('ВОРОТА '+String(i+1).padStart(2,'0'),inbound?'ПРИЁМКА':'ОТГРУЗКА',accent,3.69,1.04,x,4.72,crossZ82(13.92),Math.PI)
  }
  warehousePools82()
  warehouseLuminaires82()
@@ -294,6 +301,24 @@ const rackOffset82=aisleHalf82+rackHalfDepth82
 const pitch=oldPitch82+2*(aisleHalf82-oldHalfAisle82)
 const X=i=>(i-7)*pitch
 const hallWidth82=120
+function crossZ82(z){
+ if(z>.1)return z+Math.min(z-.1,5.77)/3
+ if(z<-40.1)return z-Math.min(-40.1-z,4.55)/3
+ return z
+}
+const hallFront82=crossZ82(6)
+const hallRear82=crossZ82(-44.8)
+const hallFar82=crossZ82(14.8)
+const hallDepth82=hallFar82-hallRear82+.4
+const hallCenter82=(hallFar82+hallRear82)/2
+
+function migrateCrossAisles82(){
+ if(player.crossAisles8214)return
+ for(const entity of [player,...(player.fleet?.units||[]),...(player.fleet?.pallets||[])]){
+  entity.z=crossZ82(entity.z)
+ }
+ player.crossAisles8214=true
+}
 const tierHeight82=2.98
 const roofHeight82=14.5
 const shelfY82=tier=>.16+tier*tierHeight82
@@ -307,18 +332,18 @@ const oldParking82=[
  {x:-57.5,z:12.25,yaw:0,type:2},
  ...teamRows82.map((_,i)=>({x:-50+2.5*i,z:8.05,yaw:Math.PI,type:1}))
 ]
-const parking82=oldParking82.map(slot=>({...slot,x:slot.x+23.5}))
+const parking82=oldParking82.map(slot=>({...slot,x:slot.x+23.5,z:crossZ82(slot.z)}))
 const vehicleType82=index=>parking82[index]?.type
 function reserveUnit82(slot){
  return {...slot,h:0,reach:0,load:-1}
 }
 const trainingDecks82=[
  {x:-44,z:12.8},{x:-41.8,z:12.8},{x:-39.6,z:12.8},{x:-37.4,z:12.8}
-]
+].map(slot=>({...slot,z:crossZ82(slot.z)}))
 
 function remapPosition82(position){
  // The shipping hall and its numbered gates keep their original coordinates.
- if(position.z>=6)return
+ if(position.z>=hallFront82)return
  const row=Math.max(-7,Math.min(7,Math.round(position.x/oldPitch82)))
  const offset=position.x-row*oldPitch82
  const growth=aisleHalf82-oldHalfAisle82
@@ -330,7 +355,7 @@ function migrateLayout82(){
    if(!player.parking8211){
     player.fleet.units.forEach((u,i)=>{
      const old=oldParking82[i]
-     if(old&&i!==player.fleet.driver&&u.load<0&&Math.hypot(u.x-old.x,u.z-old.z)<.15){
+     if(old&&i!==player.fleet.driver&&u.load<0&&Math.hypot(u.x-old.x,u.z-crossZ82(old.z))<.15){
       Object.assign(u,reserveUnit82(parking82[i]))
      }
     })
@@ -354,35 +379,35 @@ function migrateLayout82(){
  player.layout82=2
 }
 function warehouseExit82(position){
- if(position.z<0)return {x:X(clamp(Math.round(position.x/pitch)+7,0,14)),z:1.7,name:'Выход из ряда'}
- if(position.z<6.6)return {x:0,z:position.z<4.8?5:7.6,name:'Проезд в экспедицию'}
+ if(position.z<0)return {x:X(clamp(Math.round(position.x/pitch)+7,0,14)),z:crossZ82(1.7),name:'Выход из ряда'}
+ if(position.z<crossZ82(6.6))return {x:0,z:position.z<crossZ82(4.8)?crossZ82(5):crossZ82(7.6),name:'Проезд в экспедицию'}
  return null
 }
 
-floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(hallWidth82/5,12)
-plane(hallWidth82,60,floor,0,0,-15,0,-Math.PI/2)
+floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(hallWidth82/5,hallDepth82/5)
+plane(hallWidth82,hallDepth82,floor,0,0,hallCenter82,0,-Math.PI/2)
 const navy=0x1e4558,orange=0xe88a35,steel=0x607a86,gold=0xffc45a
 const racks=[],walls=[]
 function wall(x,z,w,d,h=roofHeight82){
  box(x,h/2,z,w,h,d,0x9eafb5);box(x,.64,z,w+.03,1.28,d+.03,navy)
  walls.push([x-w/2,x+w/2,z-d/2,z+d/2])
 }
-wall(0,-44.8,hallWidth82,.3);wall(0,14.8,hallWidth82,.3)
-for(const s of [-1,1]){wall(s*(hallWidth82/2-.3),-15,.35,60);wall(s*(hallWidth82/4+1.25),6,hallWidth82/2-2.5,.26)}
+wall(0,hallRear82,hallWidth82,.3);wall(0,hallFar82,hallWidth82,.3)
+for(const s of [-1,1]){wall(s*(hallWidth82/2-.3),hallCenter82,.35,hallDepth82);wall(s*(hallWidth82/4+1.25),hallFront82,hallWidth82/2-2.5,.26)}
 for(let x=-hallWidth82/2+2;x<hallWidth82/2;x+=4){
- box(x,roofHeight82/2,-44.49,.14,roofHeight82,.23,steel)
- box(x,(roofHeight82+4)/2,14.55,.14,roofHeight82-4,.25,steel)
+ box(x,roofHeight82/2,crossZ82(-44.49),.14,roofHeight82,.23,steel)
+ box(x,(roofHeight82+4)/2,crossZ82(14.55),.14,roofHeight82-4,.25,steel)
 }
-for(let z=-44;z<15;z+=4){
+for(let z=hallRear82+.8;z<hallFar82;z+=4){
  box(0,roofHeight82-.86,z,hallWidth82-1,.24,.17,steel)
  for(let x=-hallWidth82/2+2;x<hallWidth82/2;x+=4)box(x,roofHeight82-.58,z,.1,.66,.1,steel,.57)
 }
 for(let i=0;i<15;i++){
  const x=X(i)
- box(x,roofHeight82-.33,-15,.12,.17,60,steel)
+ box(x,roofHeight82-.33,hallCenter82,.12,.17,hallDepth82,steel)
  for(let z=-40;z<15;z+=6){
- box(x,roofHeight82-1.19,z,.55,.11,3,0x455768)
- box(x,roofHeight82-1.27,z,.47,.07,2.87,0xffffff)
+ box(x,roofHeight82-1.19,crossZ82(z),.55,.11,3,0x455768)
+ box(x,roofHeight82-1.27,crossZ82(z),.47,.07,2.87,0xffffff)
  }
  for(let s of [-1,1]){
  box(x+s*(aisleHalf82-.27),.009,-20,.07,.012,40,gold)
@@ -390,21 +415,21 @@ for(let i=0;i<15;i++){
  }
  for(let j=0;j<10;j++)box(x,.008,-j*4-1,.065,.01,1.5,0xdde3db)
 }
-for(let z of [1,4.8,-41])box(0,.01,z,hallWidth82-3,.015,.09,gold)
+for(const z of [1,4.8,-41].map(crossZ82))box(0,.01,z,hallWidth82-3,.015,.09,gold)
 for(let i=0;i<8;i++){
  const x=(i-3.5)*5
- box(x,2.2,14.28,4.55,4.5,.28,navy)
- box(x,2,14.09,4,4,.14,0xa9b8ba)
- for(let k=0;k<14;k++)box(x,.25+k*.28,14,.0+4,.028,.04,0x647887)
+ box(x,2.2,crossZ82(14.28),4.55,4.5,.28,navy)
+ box(x,2,crossZ82(14.09),4,4,.14,0xa9b8ba)
+ for(let k=0;k<14;k++)box(x,.25+k*.28,crossZ82(14),.0+4,.028,.04,0x647887)
  for(let s of [-1,1]){
- box(x+s*2,.01,11,.08,.016,5.8,gold)
- box(x+s*2,.5,13.66,.16,1,.16,gold)
+ box(x+s*2,.01,crossZ82(11),.08,.016,5.8,gold)
+ box(x+s*2,.5,crossZ82(13.66),.16,1,.16,gold)
  }
 }
 warehouseDetails82()
 flush()
 const roof=new T.Mesh(cube,new T.MeshLambertMaterial({color:0xbac8d2}))
-roof.scale.set(hallWidth82,.15,60);roof.position.set(0,roofHeight82,-15);scene.add(roof)
+roof.scale.set(hallWidth82,.15,hallDepth82);roof.position.set(0,roofHeight82,hallCenter82);scene.add(roof)
 const atlas=texture(2048,2048,(g)=>{
  g.textAlign='center';g.textBaseline='middle'
  for(let n=0;n<640;n++){
@@ -583,6 +608,7 @@ function depot(){
   pallets:trainingDecks82.map((slot,i)=>({...slot,yaw:0,kg:[20,220,420,20][i]}))
  }
 }
+migrateCrossAisles82()
 migrateLayout82()
 const fleet=player.fleet??=depot(),rigs=[],decks=[]
 const unit=()=>fleet.units[fleet.driver],held81=new Set()
@@ -964,7 +990,7 @@ for(const b of el('ctrl').querySelectorAll('button')){
 }
 el('ride').onclick=handle81
 el('fleet').onclick=()=>{
- clear();fleet.driver=-1;const orderDeck={...orderPallet82()};Object.assign(fleet,depot());if(palletClaimed82())Object.assign(orderPallet82(),orderDeck);weigh82();Object.assign(player,{x:parking82[0].x,z:8.25,yaw:Math.PI,pitch:-.32});dirty81=true;job();save();dialog.close()
+ clear();fleet.driver=-1;const orderDeck={...orderPallet82()};Object.assign(fleet,depot());if(palletClaimed82())Object.assign(orderPallet82(),orderDeck);weigh82();Object.assign(player,{x:parking82[0].x,z:crossZ82(8.25),yaw:Math.PI,pitch:-.32});dirty81=true;job();save();dialog.close()
 }
 
 function clear(){pumpQueued=pumpHeld=lowerManual=false;keys.clear();held81.clear();velocity=0;stroke81=lever=0;dirty81=true;sx=sz=vx=vz=0;look=touch=null;el('nub').style.transform=''}
@@ -1050,6 +1076,46 @@ function workAnimation82(kind,complete,animate,cleanup){
   }
  }
  requestAnimationFrame(frame)
+}
+
+function palletHeight82(product){
+ if(product.half)return .18
+ return [.34,.32,.27,.25,.30,.23,.27,.24][product.r%8]
+}
+function palletProfiles82(columns,nextHeight){
+ const canvas=document.createElement('canvas')
+ canvas.width=480;canvas.height=174
+ canvas.className='palletProfiles82'
+ canvas.setAttribute('role','img')
+ canvas.setAttribute('aria-label','Профили паллета спереди и справа. Высота секций: '+columns.map(pile=>Math.round(pile.reduce((sum,b)=>sum+b.h,0)*100)+' см').join(', '))
+ const g=canvas.getContext('2d')
+ const max=Math.max(nextHeight,...columns.map(pile=>pile.reduce((sum,b)=>sum+b.h,0)),.45)
+ const scale=108/max,base=143
+ g.font='bold 15px Arial'
+ for(const [offset,title,slots,behind] of [[0,'Спереди',[2,3],[0,1]],[240,'Справа',[3,1],[2,0]]]){
+  g.fillStyle='#192e3d';g.fillRect(offset+2,0,234,174)
+  g.fillStyle='#e7edf1';g.fillText(title,offset+16,23)
+  g.fillStyle='#926d46';g.fillRect(offset+39,base,164,9)
+  slots.forEach((slot,i)=>{
+   const x=offset+45+i*77
+   let y=base
+   for(const box of columns[slot]){
+    const height=box.h*scale
+    g.fillStyle='#dfb37d';g.fillRect(x,y-height,70,height)
+    g.strokeStyle='#6b4d38';g.strokeRect(x,y-height,70,height)
+    y-=height
+   }
+   const backHeight=columns[behind[i]].reduce((sum,b)=>sum+b.h,0)*scale
+   if(backHeight>base-y+1){
+    g.strokeStyle='#a8d1db';g.setLineDash([4,3])
+    g.strokeRect(x+2,base-backHeight,66,backHeight);g.setLineDash([])
+   }
+   g.fillStyle='#cedbe2';g.font='12px Arial'
+   g.fillText(Math.round((base-y)/scale*100)+' см',x+2,166)
+   g.font='bold 15px Arial'
+  })
+ }
+ return canvas
 }
 
 const hadOrder82=!!player.pick82
@@ -1238,10 +1304,11 @@ function reader82(n,item){
 }
 function layout82(){
  const n=pick.carry,t=stock[n]
+ const columns=Array.from({length:4},(_,slot)=>pick.stack.filter(box=>box.slot===slot))
  const slots=['Слева вдали','Справа вдали','Слева вблизи','Справа вблизи']
  const actions=slots.map((label,slot)=>{
-  const pile=pick.stack.filter(b=>b.slot===slot)
-  const y=pile.reduce((a,b)=>a+b.h,.167),h=t.half?.18:.30
+  const pile=columns[slot]
+  const y=pile.reduce((a,b)=>a+b.h,.167),h=palletHeight82(t)
   // Одинаковое основание обеспечивает полную опору внутри секции.
   let load=t.grams,error=''
   for(const b of pile.slice().reverse()){
@@ -1250,7 +1317,7 @@ function layout82(){
    load+=base.grams
   }
   if(y+h>1.45)error='Высоко'
-  return [label+' · '+(error||pile.length+' шт.'),()=>{
+  return [error||pile.length+' шт. · '+Math.round((y-.167)*100)+' см',()=>{
    if(error)return
    const box={n,slot,y,h}
    pick.stack.push(box);pick.carry=null;draw82(box);weigh82()
@@ -1258,7 +1325,18 @@ function layout82(){
    update82()
   },{disabled:!!error}]
  })
- menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)
+ menu82('Укладка на поддон',t.product+' · '+t.grams/1000+' кг · '+Math.round(palletHeight82(t)*100)+' см',actions,true)
+ const grid=scanner82.querySelector('.choices')
+ grid.classList.add('palletTop82')
+ grid.querySelectorAll('button').forEach((button,slot)=>{
+  button.dataset.loaded=columns[slot].length>0
+  button.setAttribute('aria-label',slots[slot]+': '+button.textContent)
+ })
+ const caption=document.createElement('p')
+ caption.className='palletCaption82'
+ caption.textContent='Вид сверху · вилы снизу'
+ grid.before(caption)
+ grid.after(palletProfiles82(columns,palletHeight82(t)))
 }
 
 function nextOrderReady82(){
@@ -1303,21 +1381,21 @@ function startNewOrder82(){
 // Pallet fork pockets run on local Z. Rotate them along the cross aisle.
 const stackYaw82=Math.PI/2
 const palletStations82=[
- {x:3.85,z:5.31,spawnX:3.85,spawnZ:3.55,count:5,name:'Поддоны · стена у VH'},
- {x:X(9)+2.45,z:5.31,spawnX:X(9)+2.45,spawnZ:3.55,count:7,name:'Поддоны · стена у VJ'},
- {x:X(4)+2.35,z:-44.06,spawnX:X(4)+2.35,spawnZ:-42.34,count:10,name:'Поддоны · дальняя стена VE'}
+ {x:3.85,z:crossZ82(5.31),spawnX:3.85,spawnZ:crossZ82(3.55),count:5,name:'Поддоны · стена у VH'},
+ {x:X(9)+2.45,z:crossZ82(5.31),spawnX:X(9)+2.45,spawnZ:crossZ82(3.55),count:7,name:'Поддоны · стена у VJ'},
+ {x:X(4)+2.35,z:crossZ82(-44.06),spawnX:X(4)+2.35,spawnZ:crossZ82(-42.34),count:10,name:'Поддоны · дальняя стена VE'}
 ]
 const printers82=[
- {x:X(1)+2.38,z:5.56,yaw:Math.PI,name:'Принтер · начало ВБ'},
- {x:X(10)+2.38,z:5.56,yaw:Math.PI,name:'Принтер · начало ВК'},
- {x:X(12)+2.38,z:-44.31,yaw:0,name:'Принтер · конец ВМ'}
+ {x:X(1)+2.38,z:crossZ82(5.56),yaw:Math.PI,name:'Принтер · начало ВБ'},
+ {x:X(10)+2.38,z:crossZ82(5.56),yaw:Math.PI,name:'Принтер · начало ВК'},
+ {x:X(12)+2.38,z:crossZ82(-44.31),yaw:0,name:'Принтер · конец ВМ'}
 ]
-const gate82={x:2.5,z:12.65,name:'Ворота 5'}
+const gate82={x:2.5,z:crossZ82(12.65),name:'Ворота 5'}
 const orderPallet82=()=>fleet.pallets[0]
 const palletClaimed82=()=>pick.station!==null
 // The painted bay spans the lane in front of door 5.
-const gateBay82={left:.45,right:4.55,near:8.1,far:14.1}
-const gateMark82=part(scene,2.5,.015,11.1,4.1,.008,6,0x55d8ad)
+const gateBay82={left:.45,right:4.55,near:crossZ82(8.1),far:crossZ82(14.1)}
+const gateMark82=part(scene,2.5,.015,crossZ82(11.1),4.1,.008,6,0x55d8ad)
 gateMark82.castShadow=false
 gateMark82.material.transparent=true
 gateMark82.material.opacity=.24
@@ -1531,7 +1609,7 @@ for(const popup of [dialog,scanner82]){
 
 el('go').onclick=()=>dialog.close()
 el('menu').onclick=settings
-el('home').onclick=()=>{if(unit())park81();if(unit()){dialog.close();return}fleet.route=-1;Object.assign(player,{x:0,z:3.95,yaw:0,pitch:-.08,step:0});job();save();dialog.close()}
+el('home').onclick=()=>{if(unit())park81();if(unit()){dialog.close();return}fleet.route=-1;Object.assign(player,{x:0,z:crossZ82(3.95),yaw:0,pitch:-.08,step:0});job();save();dialog.close()}
 el('quality').onclick=()=>{player.level=(player.level+1)%3;size();save()}
 el('view').onclick=()=>{player.mode=(player.mode+1)%3;mode()}
 el('act').onclick=check
@@ -1639,7 +1717,7 @@ function walk(dt){
  if(unit()&&!picking())return
  if(!unit())job()
  const g=goal(),pin=el('marker'),btn=el('act')
- let place=p.z>6?'Экспедиция':p.z<=0&&p.z>=-40?'Ряд '+row(clamp(Math.round(p.x/pitch)+7,0,14)):'Поперечный проход'
+ let place=p.z>hallFront82?'Экспедиция':p.z<=0&&p.z>=-40?'Ряд '+row(clamp(Math.round(p.x/pitch)+7,0,14)):'Поперечный проход'
  if(g){
  const a=g.x-p.x,b=g.z-p.z
  distance=Math.hypot(a,b)
@@ -1648,11 +1726,11 @@ function walk(dt){
  if(g.t.door){
  const exit=warehouseExit82(p)
  if(exit){tx=exit.x;tz=exit.z;via=exit.name}
- }else if(p.z>5.7){tx=0;tz=p.z>7.2?7:4.7;via='На склад'}
+ }else if(p.z>crossZ82(5.7)){tx=0;tz=p.z>crossZ82(7.2)?crossZ82(7):crossZ82(4.7);via='На склад'}
  else if(p.z<0&&p.z>-40&&aisle!==to){
- tx=aisle*pitch;tz=p.z+g.z<-40?-42:2;via='Выход'
+ tx=aisle*pitch;tz=p.z+g.z<-40?crossZ82(-42):crossZ82(2);via='Выход'
  }else if((p.z>=0||p.z<=-40)&&Math.abs(p.x-to*pitch)>1.55){
- tx=to*pitch;tz=p.z<=-40?-42:2;via=row(to+7)
+ tx=to*pitch;tz=p.z<=-40?crossZ82(-42):crossZ82(2);via=row(to+7)
  }
  const proj=new T.Vector3(tx,via?1:g.y,tz).project(cam)
  const inside=proj.z<1&&proj.z>-1&&Math.abs(proj.x)<.8&&Math.abs(proj.y)<.76
@@ -1669,7 +1747,7 @@ function walk(dt){
  }else{pin.hidden=true;btn.disabled=false;btn.textContent='Итоги заказа'}
 if(fleet.route>=0){
  const u=fleet.units[fleet.route]
- const exit=u.z>=6.6?warehouseExit82(p):null
+ const exit=u.z>=crossZ82(6.6)?warehouseExit82(p):null
  const target=exit||u,a=target.x-p.x,b=target.z-p.z
  const dir=Math.atan2(a*cs-b*sn,-a*sn-b*cs)
  place=(exit?.name||types[vehicleType82(fleet.route)])+' · '+'↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8]+' '+Math.ceil(Math.hypot(a,b))+' м'
@@ -1768,17 +1846,17 @@ function shelfPoint82(id){
 
 function crewRoute82(agent,target){
  const path=[]
- const fromHall=agent.z>6.5,toHall=target.z>6.5
+ const fromHall=agent.z>crossZ82(6.5),toHall=target.z>crossZ82(6.5)
  if(agent.z<0&&target.r!==agent.r){
-  path.push({x:X(agent.r),z:agent.z},{x:X(agent.r),z:2.55})
+  path.push({x:X(agent.r),z:agent.z},{x:X(agent.r),z:crossZ82(2.55)})
  }
  if(fromHall&&!toHall){
-  path.push({x:-1.1,z:8.5},{x:-1.1,z:3.85})
+  path.push({x:-1.1,z:crossZ82(8.5)},{x:-1.1,z:crossZ82(3.85)})
  }else if(!fromHall&&toHall){
-  path.push({x:1.1,z:3.85},{x:1.1,z:8.5})
+  path.push({x:1.1,z:crossZ82(3.85)},{x:1.1,z:crossZ82(8.5)})
  }
  if(target.r!==undefined&&(target.r!==agent.r||fromHall)){
-  path.push({x:X(target.r),z:2.55})
+  path.push({x:X(target.r),z:crossZ82(2.55)})
  }
  if(target.r!==undefined&&target.z<0)path.push({x:X(target.r),z:target.z})
  path.push(target)
@@ -1890,7 +1968,7 @@ function nextCrewPick82(agent){
    agent.order.shift()
    agent.boxes++
    if(agent.order.length)return nextCrewPick82(agent)
-   const gate={x:(agent.lane+1.5)*5,z:11.5}
+   const gate={x:(agent.lane+1.5)*5,z:crossZ82(11.5)}
    sendCrew82(agent,gate,()=>{
     teamStats82.orders++
     agent.staged={...gate,yaw:agent.yaw}
@@ -1913,7 +1991,7 @@ const crewPickers82=teamRows82.map((r,lane)=>{
 })
 
 const inbound82=teamRows82.map((_,i)=>({
- lane:i,point:{x:(i-3.5)*5,z:11.75},cargo:crewPallet82(0xbb9a69),
+ lane:i,point:{x:(i-3.5)*5,z:crossZ82(11.75)},cargo:crewPallet82(0xbb9a69),
  phase:'scheduled',delay:2+i*4,id:null
 }))
 
@@ -1931,7 +2009,7 @@ function nextReceipt82(agent){
  })
 }
 const crewReceivers82=[0,1].map(lane=>{
- const agent=crewAgent82({x:-19+lane*11,z:12.9},0x349eb0,2.05,true)
+ const agent=crewAgent82({x:-19+lane*11,z:crossZ82(12.9)},0x349eb0,2.05,true)
  crewName82(agent,'Приёмщица')
  agent.lane=lane
  crewWait82(agent,1,()=>nextReceipt82(agent))
@@ -1982,7 +2060,7 @@ function nextCrewDrive82(agent){
 }
 
 const crewDrivers82=teamRows82.map((_,lane)=>{
- const agent=crewAgent82({x:-19+lane*5,z:8.2,yaw:Math.PI},0xdf6342,3.8)
+ const agent=crewAgent82({x:-19+lane*5,z:crossZ82(8.2),yaw:Math.PI},0xdf6342,3.8)
  crewName82(agent,'Водитель')
  Object.assign(agent,{lane,rig:crewRig82(2),lot:null,lift:.12,lifting:null,refill:null,
   refillCargo:crewPallet82(0xbb9a69)})

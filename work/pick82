@@ -184,10 +184,11 @@ function reader82(n,item){
 }
 function layout82(){
  const n=pick.carry,t=stock[n]
+ const columns=Array.from({length:4},(_,slot)=>pick.stack.filter(box=>box.slot===slot))
  const slots=['Слева вдали','Справа вдали','Слева вблизи','Справа вблизи']
  const actions=slots.map((label,slot)=>{
-  const pile=pick.stack.filter(b=>b.slot===slot)
-  const y=pile.reduce((a,b)=>a+b.h,.167),h=t.half?.18:.30
+  const pile=columns[slot]
+  const y=pile.reduce((a,b)=>a+b.h,.167),h=palletHeight82(t)
   // Одинаковое основание обеспечивает полную опору внутри секции.
   let load=t.grams,error=''
   for(const b of pile.slice().reverse()){
@@ -196,7 +197,7 @@ function layout82(){
    load+=base.grams
   }
   if(y+h>1.45)error='Высоко'
-  return [label+' · '+(error||pile.length+' шт.'),()=>{
+  return [error||pile.length+' шт. · '+Math.round((y-.167)*100)+' см',()=>{
    if(error)return
    const box={n,slot,y,h}
    pick.stack.push(box);pick.carry=null;draw82(box);weigh82()
@@ -204,7 +205,18 @@ function layout82(){
    update82()
   },{disabled:!!error}]
  })
- menu82('Поддон 1 · укладка',t.product+' · '+t.grams/1000+' кг. Выберите секцию со стороны вил.',actions,true)
+ menu82('Укладка на поддон',t.product+' · '+t.grams/1000+' кг · '+Math.round(palletHeight82(t)*100)+' см',actions,true)
+ const grid=scanner82.querySelector('.choices')
+ grid.classList.add('palletTop82')
+ grid.querySelectorAll('button').forEach((button,slot)=>{
+  button.dataset.loaded=columns[slot].length>0
+  button.setAttribute('aria-label',slots[slot]+': '+button.textContent)
+ })
+ const caption=document.createElement('p')
+ caption.className='palletCaption82'
+ caption.textContent='Вид сверху · вилы снизу'
+ grid.before(caption)
+ grid.after(palletProfiles82(columns,palletHeight82(t)))
 }
 
 function nextOrderReady82(){
